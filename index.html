@@ -1,0 +1,4094 @@
+<!doctype html>
+<html lang="en" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mind Games</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+
+</head>
+<body>
+<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Mind Games" data-srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;Mind Games&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 16px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;,
+    Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;,
+    &quot;Segoe UI Symbol&quot;;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 8px);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-weight: var(--font-weight-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+.table {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-size: calc(var(--font-size-base) * 1.5);
+  line-height: 1.3333333333;
+}
+
+h2 {
+  font-size: calc(var(--font-size-base) * 1.25);
+  line-height: 1.4;
+}
+h3 {
+  font-size: calc(var(--font-size-base) * 1.125);
+  line-height: 1.5555555556;
+}
+h4 {
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+h5,
+h6 {
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+pre,
+pre code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--font-size-base) * 0.875);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-family: var(--font-sans);
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.table :is(th, td):not(:last-child) {
+  padding-inline-end: calc(var(--font-size-base) * 1.5);
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead :is(th, td) {
+  border-bottom-color: var(--border-strong, var(--input));
+  padding-block: calc(var(--font-size-base) / 2);
+  line-height: var(--font-size-base);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.table tbody :is(th, td) {
+  padding-block: calc(var(--font-size-base) * 0.625);
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 8px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget &gt; :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  border: 1px solid var(--border);
+  corner-shape: var(--corner-shape);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  padding: 5px 12px;
+  border-color: color-mix(
+    in oklab,
+    light-dark(var(--primary-foreground), var(--foreground)) 5%,
+    transparent
+  );
+  border-radius: var(--radius-2xl);
+  color: light-dark(var(--primary-foreground), var(--foreground));
+  background: light-dark(var(--foreground), var(--popover));
+  box-shadow: 0 8px 18px rgb(15 23 42 / 20%);
+  letter-spacing: -0.15px;
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+}
+
+small,
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+/* Match inline alignment without overriding a containing flex or grid layout. */
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.form-range,
+.form-check {
+  vertical-align: middle;
+}
+
+.btn,
+.nav-link {
+  --btn-size: calc(12px + 2 * var(--control-spacing, 12px));
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: inherit;
+  font-family: var(--font-sans);
+  height: fit-content;
+  min-height: var(--btn-size);
+  padding-inline: var(--control-spacing, 12px);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.btn {
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+
+/* Codex Button size=&quot;compact&quot;; appearance stays with the button variant. */
+.btn-sm {
+  --btn-size: 24px;
+  padding-inline: 8px;
+  font-size: calc(var(--font-size-base) * 12 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 12 / 16), 1px);
+  line-height: 16px;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-link:not(:disabled):not([aria-disabled=&quot;true&quot;]):hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.btn-primary {
+  border-color: var(--border);
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: border-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: border-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--muted-foreground);
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(&gt; .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel &gt; [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel &gt; [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host&#x27;s design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker &gt; summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-picker &gt; summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls &gt; button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker &gt; summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls &gt; button &gt; svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls &gt; button::before,
+.viz-carousel-picker &gt; summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: &quot;&quot;;
+  pointer-events: none;
+}
+
+.viz-carousel-controls &gt; button:hover::before,
+.viz-carousel-picker &gt; summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker &gt; summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker &gt; summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options &gt; button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options &gt; [aria-current=&quot;true&quot;],
+.viz-carousel-options &gt; button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled=&quot;true&quot;] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding-inline: calc(4px + var(--control-spacing, 12px) / 2);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popover) 96%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4285714286;
+}
+.form-control:is(
+  [type=&quot;file&quot;],
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;],
+  [type=&quot;color&quot;]
+) {
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  line-height: 18px;
+}
+.form-control:is(
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;]
+) {
+  padding-inline: var(--control-spacing, 12px);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+  padding: 0;
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+  min-height: calc(10px + 2 * var(--control-spacing, 12px));
+  padding-inline: var(--control-spacing, 12px);
+  margin-inline-end: var(--control-spacing, 12px);
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  resize: vertical;
+  min-height: 96px;
+  padding: 8px 10px;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: none;
+}
+.form-control:disabled {
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  opacity: 1;
+}
+.form-control[aria-invalid=&quot;true&quot;] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 20%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: fit-content;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  margin: 0;
+  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
+  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  padding: 0 calc(16px + var(--icon-size)) 0 12px;
+  outline: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    calc(100% - 12px - var(--icon-size) / 2) 50%,
+    calc(100% - 12px - var(--icon-size) * 0.18) 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--icon-size) * 0.32) calc(var(--icon-size) * 0.32);
+  cursor: var(--cursor-interaction, default);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.form-select :is(option, optgroup) {
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+}
+
+.form-select :is(option, optgroup):disabled {
+  color: var(--muted-foreground);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.form-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.form-select:disabled {
+  opacity: 0.4;
+}
+
+.form-check {
+  display: flex;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  width: calc(10px + var(--control-spacing, 12px) / 2);
+  height: calc(10px + var(--control-spacing, 12px) / 2);
+  border-color: var(--border-strong, var(--input));
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:is(:checked, :indeterminate) {
+  border-color: var(--border-strong, var(--input));
+  background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+  background-color: var(--foreground);
+}
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:indeterminate::before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 65%;
+  height: 6.65%;
+  margin: auto;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  mask: none;
+  content: &quot;&quot;;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  border-radius: var(--radius-full);
+  width: 16px;
+  height: 16px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--primary-foreground) 0 3px,
+    var(--foreground) 3px
+  );
+  box-shadow: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;radio&quot;]:disabled,
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;radio&quot;]:disabled
+  + .form-check-label {
+  opacity: 0.5;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  border-color: #fff;
+  background: #fff;
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--blue);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+  outline: none;
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  outline: none;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: transparent;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: -9px;
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Outline the native track and thumb, preserving the larger input hit area. */
+.form-range:focus-visible::-webkit-slider-runnable-track {
+  outline: 2px auto Highlight;
+  outline-color: -webkit-focus-ring-color;
+}
+
+.form-range::-moz-range-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.form-range:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed=&quot;true&quot;],
+  [aria-selected=&quot;true&quot;],
+  .is-selected
+) {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--blue);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Web recipes are the default, including on renderers without inline style queries. */
+@supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
+  /* Match the host&#x27;s proportional text-sm scale at every text preference. */
+  .tooltip,
+  .viz-badge,
+  .btn,
+  .nav-link,
+  .form-control,
+  .form-select {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 14 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 13 / 14), 1px)
+    );
+  }
+
+  .btn-sm {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 12 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 12 / 14), 1px)
+    );
+  }
+
+  .btn,
+  .nav-link,
+  .form-select {
+    border-radius: if(
+      style(--corner-shape: round): var(--radius-full); else: var(--radius-lg)
+    );
+  }
+
+  .form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+    border-radius: if(
+      style(--corner-shape: round): calc(var(--radius-sm) / 2);
+        else: calc(var(--radius-lg) * 0.4)
+    );
+  }
+
+  .tooltip {
+    font-weight: if(
+      style(--corner-shape: round): 600; else: var(--font-weight-normal)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(&gt; .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker &gt; summary,
+  .form-control,
+  .form-select {
+    --btn-size: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+  .form-control:is(
+    [type=&quot;file&quot;],
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;week&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;color&quot;]
+  ) {
+    height: 44px;
+    min-height: 44px;
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+
+  .form-control[type=&quot;file&quot;]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type=&quot;color&quot;] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;week&quot;]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: &quot;&quot;;
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
+&lt;script&gt;(() =&gt; {
+  const root = document.documentElement;
+  const mediaQuery = globalThis.matchMedia(&quot;(prefers-color-scheme: dark)&quot;);
+  const apply = Reflect.apply;
+  const isArray = Array.isArray;
+  const hasOwn = Object.hasOwn;
+  const parentWindow = globalThis.parent;
+  const stringify = JSON.stringify;
+  const parse = JSON.parse;
+  const encode = TextEncoder.prototype.encode.bind(new TextEncoder());
+  const initialStateElement = document.getElementById(
+    &quot;codex-visualization-widget-state&quot;,
+  );
+  const initialGlobals = parse(initialStateElement?.textContent ?? &quot;{}&quot;);
+  initialStateElement?.remove();
+  /** @type {Record&lt;string, unknown&gt; | null} */
+  let state = initialGlobals.widgetState ?? null;
+  const statePersistence = initialGlobals.statePersistence ?? &quot;none&quot;;
+  let nextStateRequestId = 0;
+  /** @type {Map&lt;number, { resolve: () =&gt; void; reject: (error: Error) =&gt; void; timeout: ReturnType&lt;typeof globalThis.setTimeout&gt;; serializedState: string }&gt;} */
+  const pendingStateWrites = new Map();
+  const persistenceError = () =&gt;
+    Object.assign(
+      new Error(&quot;The host could not persist the widget state update&quot;),
+      {
+        code: -32000,
+        data: { code: &quot;widget_state_persistence_failed&quot;, retryable: false },
+      },
+    );
+  /**
+   * @param {object} prototype
+   * @param {string} property
+   */
+  const getPrototypeGetter = (prototype, property) =&gt; {
+    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
+    const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
+    if (getter == null) {
+      throw new Error(`Missing ${property} getter`);
+    }
+    return getter;
+  };
+  const getMessageData = getPrototypeGetter(MessageEvent.prototype, &quot;data&quot;);
+  const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, &quot;ports&quot;);
+  const getMessageSource = getPrototypeGetter(MessageEvent.prototype, &quot;source&quot;);
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const addHostMessageListener = MessagePort.prototype.addEventListener;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const postHostMessage = MessagePort.prototype.postMessage;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const startHostPort = MessagePort.prototype.start;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
+  /** @type {MessagePort | null} */
+  let hostPort = null;
+  const postToHost = (type, payload) =&gt; {
+    if (hostPort != null) {
+      apply(postHostMessage, hostPort, [{ type, ...payload }]);
+    }
+  };
+  const openExternal = ({ href }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;open-external&quot;, { href });
+    }
+  };
+  const sendFollowUpMessage = ({ context, prompt, title }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;follow-up&quot;, { context, prompt, title });
+    }
+    return Promise.resolve();
+  };
+  /**
+   * @param {Record&lt;string, unknown&gt; | ((previous: Record&lt;string, unknown&gt; | null) =&gt; Record&lt;string, unknown&gt;)} next
+   * @returns {Promise&lt;void&gt;}
+   */
+  const setWidgetState = async (next) =&gt; {
+    const nextState = typeof next === &quot;function&quot; ? next(state) : next;
+    if (
+      nextState == null ||
+      typeof nextState !== &quot;object&quot; ||
+      isArray(nextState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const inputState = stringify(
+      nextState,
+      (_key, /** @type {unknown} */ value) =&gt; {
+        if (
+          typeof value === &quot;undefined&quot; ||
+          typeof value === &quot;function&quot; ||
+          typeof value === &quot;symbol&quot; ||
+          (typeof value === &quot;number&quot; &amp;&amp; !Number.isFinite(value))
+        ) {
+          throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+        }
+        return value;
+      },
+    );
+    const parsedState = parse(inputState);
+    if (
+      parsedState == null ||
+      typeof parsedState !== &quot;object&quot; ||
+      isArray(parsedState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const storedState = {
+      modelContent: null,
+      privateContent: null,
+      ...parsedState,
+    };
+    const serializedState = stringify(storedState);
+    if (encode(serializedState).length &gt; 16 * 1024) {
+      throw new TypeError(
+        &quot;Widget state must be a JSON object of at most 16 KiB&quot;,
+      );
+    }
+    if (
+      hasOwn(storedState, &quot;imageIds&quot;) &amp;&amp;
+      (!isArray(storedState.imageIds) ||
+        storedState.imageIds.some(
+          (/** @type {unknown} */ id) =&gt; typeof id !== &quot;string&quot;,
+        ))
+    ) {
+      throw new TypeError(&quot;Widget state imageIds must be an array of strings&quot;);
+    }
+    if (storedState.imageIds?.length &gt; 0) {
+      throw Object.assign(
+        new TypeError(&quot;Visualization state does not support image attachments&quot;),
+        { code: -32602, data: { code: &quot;images_unsupported&quot; } },
+      );
+    }
+    state = storedState;
+    globalThis.openai.widgetState = state;
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: { widgetState: state } },
+      }),
+    );
+    if (statePersistence === &quot;none&quot;) {
+      throw persistenceError();
+    }
+    const id = ++nextStateRequestId;
+    return new Promise((resolve, reject) =&gt; {
+      const timeout = globalThis.setTimeout(() =&gt; {
+        pendingStateWrites.delete(id);
+        reject(persistenceError());
+      }, 30_000);
+      pendingStateWrites.set(id, { resolve, reject, timeout, serializedState });
+      postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+    });
+  };
+  const bindingElement = document.getElementById(&quot;codex-visualization-bindings&quot;);
+  const mockElement = document.getElementById(&quot;codex-connector-mocks&quot;);
+  const fileElement = document.getElementById(&quot;codex-preview-files&quot;);
+  const connectorGlobals = {};
+  if (bindingElement != null || mockElement != null || fileElement != null) {
+    const bindings = parse(bindingElement?.textContent ?? &quot;{}&quot;);
+    bindingElement?.remove();
+    const values = new Map();
+    for (const [name, binding] of Object.entries(bindings)) {
+      if (binding.type === &quot;json&quot;) values.set(name, structuredClone(binding.value));
+    }
+    const pending = [bindings];
+    while (pending.length) {
+      const object = pending.pop();
+      Object.freeze(object);
+      for (const child of Object.values(object)) {
+        if (child !== null &amp;&amp; typeof child === &quot;object&quot;) pending.push(child);
+      }
+    }
+    const updates = [];
+    if (mockElement != null) {
+      const mocks = Object.entries(parse(mockElement.textContent));
+      mockElement.remove();
+      for (const [name, value] of mocks) {
+        values.set(name, value);
+        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;json&quot;, value } });
+      }
+    }
+    if (fileElement != null) {
+      const files = parse(fileElement.textContent);
+      fileElement.remove();
+      const blobs = new Map();
+      const urls = [];
+      for (const [name, binding] of Object.entries(bindings)) {
+        if (binding.type !== &quot;file&quot; || !hasOwn(files, binding.path)) continue;
+        const file = files[binding.path];
+        let blob = blobs.get(binding.path);
+        if (blob == null) {
+          const bytes = Uint8Array.fromBase64?.(file.base64) ??
+            Uint8Array.from(atob(file.base64), (char) =&gt; char.charCodeAt(0));
+          blob = new Blob([bytes], { type: file.mimeType });
+          blobs.set(binding.path, blob);
+        }
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        values.set(name, { name: file.name, blob, url });
+        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;file&quot;, ...file } });
+      }
+      globalThis.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
+        // A persisted pagehide can restore this same document and its subscriptions.
+        if (event.persisted) return;
+        for (const url of urls) URL.revokeObjectURL(url);
+        urls.length = 0;
+      });
+    }
+    if (mockElement != null || fileElement != null) connectorGlobals.visualizationData = { updates };
+    connectorGlobals.visualization = {
+      get bindings() {
+        return bindings;
+      },
+      /** @param {string} name @param {(value: unknown) =&gt; void} callback */
+      onData(name, callback) {
+        if (typeof callback !== &quot;function&quot;) {
+          throw new TypeError(&quot;onData requires a callback&quot;);
+        }
+        try {
+          callback(values.get(name));
+        } catch (error) {
+          // oxlint-disable-next-line no-console -- Keep authored callback failures local.
+          console.error(&quot;Live visualization data callback failed&quot;, error);
+        }
+        // A static preview delivers the current value once per subscription.
+        return () =&gt; {};
+      },
+    };
+  }
+  const syncTheme = () =&gt; {
+    const theme = mediaQuery.matches ? &quot;dark&quot; : &quot;light&quot;;
+    root.dataset.theme = theme;
+    globalThis.openai = {
+      ...globalThis.openai,
+      ...connectorGlobals,
+      openExternal,
+      sendFollowUpMessage,
+      setWidgetState,
+      theme,
+      visualizationStyleVariables: {},
+      visualizationTheme: theme,
+      widgetState: state,
+      statePersistence,
+      stateModelContext: &quot;none&quot;,
+    };
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: globalThis.openai },
+      }),
+    );
+  };
+  const sendHeight = () =&gt; {
+    postToHost(&quot;height&quot;, {
+      height: Math.ceil(
+        Math.max(
+          document.body.scrollHeight,
+          document.body.getBoundingClientRect().height,
+        ),
+      ),
+    });
+  };
+
+  globalThis.addEventListener(
+    &quot;message&quot;,
+    (event) =&gt; {
+      const data = apply(getMessageData, event, []);
+      const ports = apply(getMessagePorts, event, []);
+      const source = apply(getMessageSource, event, []);
+      if (
+        hostPort != null ||
+        source !== parentWindow ||
+        typeof data !== &quot;object&quot; ||
+        data?.type !== &quot;codex-visualization-initialize&quot; ||
+        !isArray(ports) ||
+        ports.length !== 1
+      ) {
+        return;
+      }
+      apply(stopMessagePropagation, event, []);
+      const nextHostPort = ports[0];
+      try {
+        apply(addHostMessageListener, nextHostPort, [
+          &quot;message&quot;,
+          (event) =&gt; {
+            const data = apply(getMessageData, event, []);
+            if (typeof data === &quot;object&quot; &amp;&amp; data?.type === &quot;measure&quot;) {
+              sendHeight();
+            } else if (
+              typeof data === &quot;object&quot; &amp;&amp;
+              data?.type === &quot;widget-state-result&quot;
+            ) {
+              /** @type {unknown} */
+              const id = data.id;
+              if (typeof id !== &quot;number&quot;) {
+                return;
+              }
+              const pending = pendingStateWrites.get(id);
+              if (pending != null) {
+                pendingStateWrites.delete(id);
+                globalThis.clearTimeout(pending.timeout);
+                if (data.ok === true) {
+                  pending.resolve();
+                } else {
+                  pending.reject(persistenceError());
+                }
+              }
+            }
+          },
+        ]);
+        apply(startHostPort, nextHostPort, []);
+      } catch {
+        return;
+      }
+      hostPort = nextHostPort;
+      for (const [id, { serializedState }] of pendingStateWrites) {
+        postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+      }
+      sendHeight();
+    },
+    { capture: true },
+  );
+  document.currentScript?.remove();
+  mediaQuery.addEventListener(&quot;change&quot;, syncTheme);
+  globalThis.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.defaultPrevented) {
+      return;
+    }
+    let element = null;
+    if (event.target instanceof globalThis.Element) {
+      element = event.target;
+    } else if (event.target instanceof globalThis.Node) {
+      element = event.target.parentElement;
+    }
+    const link = element?.closest(&quot;a[href]&quot;);
+    const href = link?.getAttribute(&quot;href&quot;);
+    if (href == null) {
+      return;
+    }
+    if (href.startsWith(&quot;#&quot;)) {
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        return;
+      }
+      const target = id.length === 0 ? root : document.getElementById(id);
+      if (
+        target == null ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      event.preventDefault();
+      postToHost(&quot;scroll-to&quot;, {
+        top: target.getBoundingClientRect().top + globalThis.scrollY,
+      });
+      return;
+    }
+    event.preventDefault();
+    openExternal({ href });
+  });
+  new ResizeObserver(sendHeight).observe(document.body);
+  syncTheme();
+})();
+&lt;/script&gt;
+&lt;style&gt;
+#mind-games {
+  color-scheme: light dark;
+  --mg-paper: light-dark(#f3f1e8,#181a16);
+  --mg-panel: light-dark(#fffdf5,#242720);
+  --mg-ink: light-dark(#20261f,#f3f1e8);
+  --mg-muted: light-dark(#595e52,#b3b9a9);
+  --mg-line: light-dark(#d9d9ca,#424a3c);
+  --mg-action: light-dark(#273c2e,#dceaa5);
+  --mg-on-action: light-dark(#f7fbdf,#26301e);
+  --mg-green: light-dark(#dce9bd,#39452e);
+  --mg-blue: light-dark(#dce9eb,#30454a);
+  --mg-peach: light-dark(#f2dfce,#542f26);
+  --mg-purple: light-dark(#e7dff0,#433550);
+  --mg-gold: light-dark(#f3e5b6,#504629);
+  --mg-alert: light-dark(#7b382c,#f1a899);
+  font: 15px/1.45 system-ui, sans-serif;
+  color: var(--mg-ink);
+  background: var(--mg-paper);
+  border: 1px solid var(--mg-line);
+  border-radius: 20px;
+  overflow: clip;
+}
+#mind-games * { box-sizing: border-box; }
+#mind-games [hidden] { display: none !important; }
+#mind-games button, #mind-games input, #mind-games select { font: inherit; }
+#mind-games button { cursor: var(--cursor-interaction, pointer); }
+#mind-games button:disabled { cursor: default; opacity: .57; }
+#mind-games h1, #mind-games h2, #mind-games h3, #mind-games p { margin: 0; }
+#mind-games h1, #mind-games h2 {
+  font-family: Georgia, &#x27;Times New Roman&#x27;, serif;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -.065em;
+}
+#mind-games h1 { font-size: clamp(47px, 8vw, 88px); }
+#mind-games h2 { font-size: clamp(32px, 5vw, 52px); max-width: 20ch; }
+#mind-games .mg-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  border-bottom: 1px solid var(--mg-line); padding: 13px clamp(14px, 5vw, 50px);
+}
+#mind-games .mg-top-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#mind-games .mg-brand { display: flex; align-items: center; gap: 8px; font-weight: 750; }
+#mind-games .mg-mark {
+  display: inline-grid; place-items: center; width: 28px; height: 28px;
+  background: var(--mg-action); color: var(--mg-on-action); border-radius: 8px;
+}
+#mind-games .mg-main { padding: clamp(15px, 5vw, 52px); }
+#mind-games .mg-home {
+  display: grid; grid-template-columns: 1fr minmax(185px, .8fr); align-items: center;
+  gap: 22px; min-height: 285px;
+}
+#mind-games .mg-home p { margin: 15px 0 24px; color: var(--mg-muted); max-width: 33ch; }
+#mind-games .mg-button, #mind-games .mg-choice, #mind-games .mg-small {
+  background: var(--mg-panel); border: 1px solid var(--mg-line);
+  color: var(--mg-ink); border-radius: 10px; min-height: 42px;
+  padding: 8px 14px; font-weight: 650;
+}
+#mind-games .mg-small { padding: 5px 11px; min-height: 34px; font-size: 13px; }
+#mind-games .mg-button:hover, #mind-games .mg-choice:hover, #mind-games .mg-small:hover { border-color: var(--mg-muted); }
+#mind-games .mg-primary { background: var(--mg-action); color: var(--mg-on-action); border-color: var(--mg-action); }
+#mind-games .mg-start { min-width: 130px; }
+#mind-games .mg-deck {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; width: 100%; max-width: 355px;
+  justify-self: end; transform: rotate(-5deg); padding: 9px;
+}
+#mind-games .mg-deck span {
+  display: grid; place-items: center; aspect-ratio: 1.19; border-radius: 12px;
+  font: clamp(25px, 5vw, 52px)/1 Georgia, serif;
+}
+#mind-games .mg-deck span:nth-child(1) { background: var(--mg-gold); }
+#mind-games .mg-deck span:nth-child(2), #mind-games .mg-deck span:nth-child(6) { background: var(--mg-green); }
+#mind-games .mg-deck span:nth-child(3) { background: var(--mg-purple); }
+#mind-games .mg-deck span:nth-child(4) { background: var(--mg-blue); }
+#mind-games .mg-deck span:nth-child(5) { background: var(--mg-peach); }
+#mind-games .mg-help {
+  padding: 13px clamp(14px, 5vw, 50px); background: var(--mg-green);
+  border-bottom: 1px solid var(--mg-line);
+}
+#mind-games .mg-clip {
+  padding: 14px clamp(14px, 5vw, 50px);
+  border-bottom: 1px solid var(--mg-line);
+  background: var(--mg-blue);
+}
+#mind-games .mg-clip-stage {
+  display: grid; align-content: center; gap: 8px;
+  padding: 12px; margin: 8px 0; min-height: 138px;
+  max-width: 470px; border-radius: 10px; background: var(--mg-panel);
+}
+#mind-games .mg-clip-frame {
+  margin: 0; font: 650 15px/1.4 ui-monospace, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#mind-games .mg-clip-grid table {
+  border-collapse: separate; border-spacing: 3px; table-layout: fixed;
+  width: min(100%, 236px); text-align: center; font-weight: 650;
+}
+#mind-games .mg-clip-grid th { border-radius: 4px; background: var(--mg-blue); padding: 3px 0; }
+#mind-games .mg-clip-grid th.mg-clip-active-clue { background: var(--mg-gold); }
+#mind-games .mg-clip-grid td { padding: 0; }
+#mind-games .mg-clip-square {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1;
+  border: 1px solid var(--mg-line); border-radius: 4px; background: var(--mg-paper);
+}
+#mind-games .mg-clip-square.mg-clip-tap {
+  background: var(--mg-gold); border: 2px solid var(--mg-ink);
+}
+#mind-games .mg-clip-square.mg-clip-filled {
+  color: var(--mg-on-action); background: var(--mg-action); border-color: var(--mg-action);
+}
+#mind-games .mg-clip-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#mind-games .mg-progress {
+  display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; margin: 9px 0 18px;
+}
+#mind-games .mg-progress span { height: 5px; background: var(--mg-line); border-radius: 5px; }
+#mind-games .mg-progress .done { background: var(--mg-action); }
+#mind-games .mg-progress .current { background: var(--mg-muted); }
+#mind-games .mg-between, #mind-games .mg-actions, #mind-games .mg-row {
+  display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+#mind-games .mg-row { justify-content: flex-start; margin: 5px 0; }
+#mind-games .mg-meta { color: var(--mg-muted); font-size: 13px; font-weight: 650; }
+#mind-games .mg-card {
+  border: 1px solid var(--mg-line); border-radius: 17px; background: var(--mg-panel);
+  padding: clamp(13px, 4vw, 32px);
+}
+#mind-games .mg-format {
+  display: inline-block; background: var(--mg-green); border-radius: 6px;
+  padding: 3px 8px; margin-bottom: 10px; font-size: 12px; font-weight: 750;
+}
+#mind-games .mg-format.words { background: var(--mg-purple); }
+#mind-games .mg-format.logic { background: var(--mg-blue); }
+#mind-games .mg-format.chess { background: var(--mg-peach); }
+#mind-games .mg-format.hunt { background: var(--mg-gold); }
+#mind-games .mg-task { margin-top: 13px; }
+#mind-games .mg-task p { margin: 0 0 10px; }
+#mind-games .mg-task ol { padding-left: 23px; }
+#mind-games .mg-task li { margin: 4px 0; }
+#mind-games .mg-task fieldset { padding: 0; margin: 0 0 11px; border: 0; }
+#mind-games .mg-task legend { padding: 0; margin-bottom: 5px; font-weight: 650; }
+#mind-games .mg-label { display: grid; gap: 4px; margin: 8px 0; max-width: 360px; }
+#mind-games input:not([type=radio]), #mind-games select {
+  width: 100%; min-height: 42px; padding: 7px 10px; color: var(--mg-ink);
+  background: var(--mg-panel); border: 1px solid var(--mg-line); border-radius: 8px;
+  font-size: 16px;
+}
+#mind-games .mg-choice:has(input:checked), #mind-games button[aria-pressed=true] {
+  color: var(--mg-on-action); background: var(--mg-action); border-color: var(--mg-action);
+}
+#mind-games .mg-choice { display: inline-flex; align-items: center; gap: 6px; }
+#mind-games input[type=radio] { accent-color: var(--mg-action); }
+#mind-games .mg-actions { margin-top: 16px; }
+#mind-games .mg-secondary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#mind-games .mg-feedback:not(:empty) { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--mg-line); }
+#mind-games .mg-feedback[data-kind=error] { color: var(--mg-alert); }
+#mind-games .mg-hint:not(:empty) {
+  margin-top: 12px; background: var(--mg-gold); border-radius: 9px; padding: 10px 12px;
+}
+#mind-games .mg-clues { background: var(--mg-gold); padding: 8px 12px 8px 31px; border-radius: 9px; }
+#mind-games .mg-map { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 365px; gap: 6px; }
+#mind-games .mg-map .mg-choice { min-height: 68px; flex-direction: column; justify-content: center; }
+#mind-games .mg-emoji { font-size: 25px; line-height: 1; }
+#mind-games .mg-matrix { border-collapse: collapse; margin: 10px 0; }
+#mind-games .mg-matrix th, #mind-games .mg-matrix td { border: 1px solid var(--mg-line); text-align: center; padding: 2px; }
+#mind-games .mg-matrix .mg-box { border-right: 2px solid var(--mg-muted); }
+#mind-games .mg-matrix .mg-box-row &gt; * { border-bottom: 2px solid var(--mg-muted); }
+#mind-games .mg-matrix th { background: var(--mg-blue); font-size: 13px; min-width: 28px; }
+#mind-games .mg-matrix input:not([type=radio]) { width: 33px; min-height: 34px; padding: 2px; text-align: center; }
+#mind-games .mg-matrix .mg-given { display: grid; place-items: center; min-height: 34px; min-width: 33px; font-weight: 750; background: var(--mg-blue); }
+#mind-games .mg-pixel {
+  display: block; width: 35px; height: 35px; border: 1px solid transparent; color: var(--mg-ink);
+  background: var(--mg-paper); border-radius: 4px; padding: 0;
+}
+#mind-games .mg-pixel[aria-pressed=true] { background: var(--mg-action); color: var(--mg-on-action); }
+#mind-games .mg-loop {
+  display: grid; grid-template-columns: 14px 59px 14px 59px 14px;
+  grid-template-rows: 14px 53px 14px 53px 14px; gap: 2px; margin: 12px 0;
+}
+#mind-games .mg-dot { align-self: center; justify-self: center; width: 6px; height: 6px; background: var(--mg-ink); border-radius: 50%; }
+#mind-games .mg-loop-number { align-self: center; justify-self: center; }
+#mind-games .mg-edge {
+  display: grid; place-items: center; border: 0; padding: 0; background: transparent; color: var(--mg-muted);
+}
+#mind-games .mg-edge::before { content: &#x27;&#x27;; display: block; width: 95%; height: 4px; background: currentColor; border-radius: 4px; opacity: .4; }
+#mind-games .mg-edge.vertical::before { width: 4px; height: 95%; }
+#mind-games .mg-edge[aria-pressed=true] { background: transparent; color: var(--mg-action); }
+#mind-games .mg-edge[aria-pressed=true]::before { opacity: 1; }
+#mind-games .mg-chessboard {
+  display: grid; grid-template-columns: repeat(8,1fr);
+  width: min(100%, 330px); margin: 10px 0; border: 1px solid var(--mg-line);
+}
+#mind-games .mg-square {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 0; border: 0; color: #1f281e;
+  background: #e7ecd0; font: clamp(18px, 4.5vw, 32px)/1 Georgia, &#x27;Apple Symbols&#x27;, serif;
+}
+#mind-games .mg-square.dark { background: #91a37b; }
+#mind-games .mg-square[aria-pressed=true] { background: #ffd46c; color: #222719; }
+#mind-games .mg-square small { position: absolute; inset: auto 2px 1px auto; font: 9px/1 system-ui, sans-serif; }
+#mind-games .mg-square .white-piece { color: #fffceb; text-shadow: -1px 0 #20261f, 0 1px #20261f, 1px 0 #20261f, 0 -1px #20261f; }
+#mind-games .mg-results p { margin: 11px 0 18px; color: var(--mg-muted); }
+@media (max-width: 580px) {
+  #mind-games .mg-home { min-height: 0; grid-template-columns: 1fr; gap: 16px; }
+  #mind-games .mg-deck { grid-template-columns: repeat(6,1fr); max-width: none; transform: none; padding: 0; }
+  #mind-games .mg-deck span { border-radius: 6px; }
+  #mind-games .mg-small { min-height: 38px; }
+}
+@media (pointer: coarse) {
+  #mind-games .mg-small { min-height: 44px; }
+}
+&lt;/style&gt;
+&lt;div id=&quot;mind-games&quot; aria-label=&quot;Mind Games interactive demo&quot;&gt;
+  &lt;header class=&quot;mg-top&quot;&gt;
+    &lt;div class=&quot;mg-brand&quot;&gt;&lt;span class=&quot;mg-mark&quot; aria-hidden=&quot;true&quot;&gt;✦&lt;/span&gt; Mind Games&lt;/div&gt;
+    &lt;div class=&quot;mg-top-actions&quot;&gt;
+      &lt;button class=&quot;mg-small&quot; id=&quot;mg-help-button&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;mg-help&quot;&gt;How to Play&lt;/button&gt;
+      &lt;button class=&quot;mg-small&quot; id=&quot;mg-clip-button&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;mg-clip&quot; hidden&gt;Still confused?&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+  &lt;aside class=&quot;mg-help&quot; id=&quot;mg-help&quot; aria-label=&quot;How to Play&quot; hidden&gt;&lt;/aside&gt;
+  &lt;section class=&quot;mg-clip&quot; id=&quot;mg-clip&quot; aria-labelledby=&quot;mg-clip-title&quot; hidden&gt;
+    &lt;h3 id=&quot;mg-clip-title&quot;&gt;&lt;/h3&gt;
+    &lt;div class=&quot;mg-clip-stage&quot; id=&quot;mg-clip-stage&quot; aria-live=&quot;off&quot;&gt;
+      &lt;pre class=&quot;mg-clip-frame&quot; id=&quot;mg-clip-frame&quot;&gt;&lt;/pre&gt;
+      &lt;div class=&quot;mg-clip-grid&quot; id=&quot;mg-clip-grid&quot; hidden&gt;&lt;/div&gt;
+      &lt;p id=&quot;mg-clip-caption&quot;&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;mg-clip-controls&quot;&gt;
+      &lt;button class=&quot;mg-small&quot; id=&quot;mg-clip-play&quot; type=&quot;button&quot;&gt;Play clip&lt;/button&gt;
+      &lt;button class=&quot;mg-small&quot; id=&quot;mg-clip-next&quot; type=&quot;button&quot;&gt;Next step&lt;/button&gt;
+      &lt;span class=&quot;mg-meta&quot; id=&quot;mg-clip-step&quot;&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;div class=&quot;mg-main&quot;&gt;
+    &lt;section class=&quot;mg-home&quot; id=&quot;mg-home&quot;&gt;
+      &lt;div&gt;
+        &lt;h1&gt;Mind Games&lt;/h1&gt;
+        &lt;p&gt;15 challenges in every round. Play through trivia, word games, logic grids and a chess tactic.&lt;/p&gt;
+        &lt;button class=&quot;mg-button mg-primary mg-start&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play &amp;nbsp; →&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;mg-deck&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;?&lt;/span&gt;&lt;span&gt;♞&lt;/span&gt;&lt;span&gt;Aa&lt;/span&gt;&lt;span&gt;▦&lt;/span&gt;&lt;span&gt;✧&lt;/span&gt;&lt;span&gt;◈&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section id=&quot;mg-round&quot; hidden&gt;
+      &lt;div class=&quot;mg-between&quot;&gt;&lt;span id=&quot;mg-progress-label&quot; class=&quot;mg-meta&quot;&gt;&lt;/span&gt;&lt;button class=&quot;mg-small&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play a new round&lt;/button&gt;&lt;/div&gt;
+      &lt;div id=&quot;mg-progress&quot; class=&quot;mg-progress&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+      &lt;article class=&quot;mg-card&quot;&gt;
+        &lt;span id=&quot;mg-format&quot; class=&quot;mg-format&quot;&gt;&lt;/span&gt;
+        &lt;h2 id=&quot;mg-title&quot;&gt;&lt;/h2&gt;
+        &lt;div id=&quot;mg-task&quot; class=&quot;mg-task&quot;&gt;&lt;/div&gt;
+        &lt;div id=&quot;mg-feedback&quot; class=&quot;mg-feedback&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+        &lt;div id=&quot;mg-hint&quot; class=&quot;mg-hint&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;mg-actions&quot;&gt;
+          &lt;div class=&quot;mg-secondary-actions&quot;&gt;
+            &lt;button class=&quot;mg-button&quot; id=&quot;mg-skip&quot; data-action=&quot;skip&quot; type=&quot;button&quot;&gt;Skip&lt;/button&gt;
+            &lt;button class=&quot;mg-button&quot; id=&quot;mg-hint-button&quot; data-action=&quot;hint&quot; type=&quot;button&quot; aria-controls=&quot;mg-hint&quot;&gt;Hint&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;button class=&quot;mg-button mg-primary&quot; id=&quot;mg-check&quot; data-action=&quot;check&quot; type=&quot;button&quot;&gt;Check answer&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/section&gt;
+    &lt;section id=&quot;mg-results&quot; class=&quot;mg-results mg-card&quot; hidden&gt;
+      &lt;h2&gt;Round complete&lt;/h2&gt;
+      &lt;p id=&quot;mg-summary&quot;&gt;&lt;/p&gt;
+      &lt;button class=&quot;mg-button mg-primary&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play again &amp;nbsp; →&lt;/button&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+(() =&gt; {
+  const root = document.getElementById(&#x27;mind-games&#x27;);
+  const el = id =&gt; root.querySelector(&#x27;#mg-&#x27; + id);
+  const task = el(&#x27;task&#x27;);
+  const normalize = value =&gt; String(value ?? &#x27;&#x27;).normalize(&#x27;NFD&#x27;).replace(/[\u0300-\u036f]/g, &#x27;&#x27;).toLowerCase().trim().replace(/[^a-z0-9]/g, &#x27;&#x27;);
+  const matches = (value, answers) =&gt; answers.split(&#x27;|&#x27;).some(answer =&gt; normalize(value) === normalize(answer));
+  const shuffle = list =&gt; {
+    const result = [...list];
+    for (let index = result.length - 1; index &gt; 0; index--) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [result[index], result[swap]] = [result[swap], result[index]];
+    }
+    return result;
+  };
+  const escape = value =&gt; String(value).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, char =&gt; ({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;})[char]);
+  const field = (name, label, options = &#x27;&#x27;, maxLength = 128) =&gt; &#x27;&lt;label class=&quot;mg-label&quot;&gt;&#x27; + escape(label) +
+    &#x27;&lt;input name=&quot;&#x27; + name + &#x27;&quot; autocomplete=&quot;off&quot; maxlength=&quot;&#x27; + maxLength + &#x27;&quot; &#x27; + options + &#x27;&gt;&lt;/label&gt;&#x27;;
+  const read = name =&gt; task.querySelector(&#x27;[name=&quot;&#x27; + name + &#x27;&quot;]:checked&#x27;)?.value ??
+    task.querySelector(&#x27;input:not([type=radio])[name=&quot;&#x27; + name + &#x27;&quot;],select[name=&quot;&#x27; + name + &#x27;&quot;]&#x27;)?.value ?? &#x27;&#x27;;
+  const choices = (name, items, className = &#x27;mg-row&#x27;) =&gt; &#x27;&lt;div class=&quot;&#x27; + className + &#x27;&quot;&gt;&#x27; + items.map(
+    ([value, label]) =&gt; &#x27;&lt;label class=&quot;mg-choice&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;&#x27; + name + &#x27;&quot; value=&quot;&#x27; + escape(value) + &#x27;&quot;&gt;&#x27; + label + &#x27;&lt;/label&gt;&#x27;
+  ).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  const options = (name, label, items) =&gt; &#x27;&lt;label class=&quot;mg-label&quot;&gt;&#x27; + escape(label) + &#x27;&lt;select name=&quot;&#x27; + name +
+    &#x27;&quot;&gt;&lt;option value=&quot;&quot;&gt;Choose…&lt;/option&gt;&#x27; + items.map(item =&gt; &#x27;&lt;option&gt;&#x27; + escape(item) + &#x27;&lt;/option&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/select&gt;&lt;/label&gt;&#x27;;
+  const button = (action, label) =&gt; &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-small&quot; data-action=&quot;&#x27; + action + &#x27;&quot;&gt;&#x27; + label + &#x27;&lt;/button&gt;&#x27;;
+  const correct = (text, points = 1) =&gt; ({solved:true, text, points});
+  const wrong = text =&gt; ({text});
+  const incomplete = text =&gt; ({text, incomplete:true});
+  const bank = [
+    { title:&#x27;Quick Quiz&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Answer both questions. Choose one option for each.&#x27;, variants:[
+      [&#x27;Which gas makes up most of Earth’s atmosphere?&#x27;, [&#x27;Oxygen&#x27;,&#x27;Nitrogen&#x27;,&#x27;Carbon dioxide&#x27;], &#x27;Nitrogen&#x27;,&#x27;Sound travels faster in water than in air.&#x27;, &#x27;True&#x27;],
+      [&#x27;What is the largest ocean?&#x27;, [&#x27;Atlantic&#x27;,&#x27;Indian&#x27;,&#x27;Pacific&#x27;],&#x27;Pacific&#x27;,&#x27;A hexagon has eight sides.&#x27;,&#x27;False&#x27;],
+      [&#x27;Which instrument normally has six strings?&#x27;, [&#x27;Trumpet&#x27;,&#x27;Guitar&#x27;,&#x27;Clarinet&#x27;],&#x27;Guitar&#x27;,&#x27;The chemical symbol for gold is Au.&#x27;,&#x27;True&#x27;],
+      [&#x27;What is the hardest natural mineral on the Mohs scale?&#x27;, [&#x27;Quartz&#x27;,&#x27;Diamond&#x27;,&#x27;Topaz&#x27;],&#x27;Diamond&#x27;,&#x27;Venus is closer to the Sun than Mercury.&#x27;,&#x27;False&#x27;]
+    ]},
+    { title:&#x27;Recall &amp; List&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Type the short answer and two different valid items for the list.&#x27;, variants:[
+      [&#x27;What is the largest continent by area?&#x27;, &#x27;Asia&#x27;, &#x27;Name two other continents using the seven-continent model.&#x27;, &#x27;africa,antarctica,australia|oceania,europe,north america,south america&#x27;],
+      [&#x27;What planet is nicknamed the Red Planet?&#x27;, &#x27;Mars&#x27;,&#x27;Name two other planets in our Solar System.&#x27;, &#x27;mercury,venus,earth,jupiter,saturn,uranus,neptune&#x27;],
+      [&#x27;What chess piece moves in an L shape?&#x27;, &#x27;Knight|Knights&#x27;,&#x27;Name two other kinds of chess piece.&#x27;,&#x27;king|kings,queen|queens,rook|rooks,bishop|bishops,pawn|pawns&#x27;],
+      [&#x27;What element has the symbol O?&#x27;, &#x27;Oxygen&#x27;,&#x27;Name two noble gases.&#x27;,&#x27;helium,neon,argon,krypton,xenon,radon,oganesson&#x27;]
+    ]},
+    { title:&#x27;Picture Map&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Use the pictured landmarks to orient yourself, then select a square. North is the top of this map.&#x27;, variants:[
+      [&#x27;Where is the shark?&#x27;, &#x27;🦈&#x27;, [[&#x27;🐢&#x27;,&#x27;Turtle&#x27;],[&#x27;🦈&#x27;,&#x27;Shark&#x27;],[&#x27;🪼&#x27;,&#x27;Jellyfish&#x27;],[&#x27;🐙&#x27;,&#x27;Octopus&#x27;]]],
+      [&#x27;Find the landmark one square north of the tent.&#x27;, &#x27;north&#x27;, [[&#x27;⛺&#x27;,&#x27;Tent&#x27;],[&#x27;🛶&#x27;,&#x27;Canoe&#x27;],[&#x27;🌲&#x27;,&#x27;Pine&#x27;],[&#x27;🌉&#x27;,&#x27;Bridge&#x27;]]],
+      [&#x27;Find the landmark one square east of the lighthouse.&#x27;, &#x27;east&#x27;, [[&#x27;🗼&#x27;,&#x27;Lighthouse&#x27;],[&#x27;⛵&#x27;,&#x27;Sailboat&#x27;],[&#x27;🏝️&#x27;,&#x27;Island&#x27;],[&#x27;🐚&#x27;,&#x27;Shell&#x27;]]],
+      [&#x27;Where is the telescope?&#x27;, &#x27;🔭&#x27;, [[&#x27;🌙&#x27;,&#x27;Moon&#x27;],[&#x27;🛰️&#x27;,&#x27;Satellite&#x27;],[&#x27;🔭&#x27;,&#x27;Telescope&#x27;],[&#x27;🪐&#x27;,&#x27;Ringed planet&#x27;]]]
+    ]},
+    { title:&#x27;Order &amp; Estimate&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Rank the three events from oldest to newest, then give a numerical estimate. The accepted range is explained after you solve.&#x27;, variants:[
+      [[&#x27;First powered Wright flight&#x27;,&#x27;First human in space&#x27;,&#x27;First crewed Moon landing&#x27;], &#x27;In what year was the first crewed Moon landing?&#x27;, 1969, 5],
+      [[&#x27;Telephone patent&#x27;,&#x27;First powered Wright flight&#x27;,&#x27;First iPhone release&#x27;], &#x27;In what year did the first iPhone go on sale?&#x27;, 2007, 4],
+      [[&#x27;Magna Carta sealed&#x27;,&#x27;First modern Olympic Games&#x27;,&#x27;First crewed Moon landing&#x27;], &#x27;In what year were the first modern Olympics held?&#x27;, 1896, 10],
+      [[&#x27;First modern Olympic Games&#x27;,&#x27;First FIFA World Cup&#x27;,&#x27;First human in space&#x27;], &#x27;In what year was the first FIFA World Cup?&#x27;, 1930, 8]
+    ]},
+    { title:&#x27;Same Answer&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Guess the answer shared by three clues. Start with 3 possible points. Revealed clues and optional hints can bring that down to 2 or 1.&#x27;, variants:[
+      [[&#x27;My day is shorter than ten Earth hours.&#x27;,&#x27;Ganymede orbits me.&#x27;,&#x27;I am the largest planet in the Solar System.&#x27;],&#x27;Jupiter&#x27;],
+      [[&#x27;My upper section includes an exposed iron lattice.&#x27;,&#x27;I opened in 1889.&#x27;,&#x27;I am a tower named for my engineer in Paris.&#x27;],&#x27;Eiffel Tower|the Eiffel Tower&#x27;],
+      [[&#x27;I was created in the 19th century.&#x27;,&#x27;I am usually played with an oval ball.&#x27;,&#x27;In my union format, each side fields 15 players.&#x27;],&#x27;rugby|rugby union&#x27;],
+      [[&#x27;I can sublimate under everyday pressure.&#x27;,&#x27;I am solid carbon dioxide.&#x27;,&#x27;My two-word name begins with the opposite of wet.&#x27;],&#x27;dry ice&#x27;]
+    ]},
+    { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Pick a category and a 1–3 point wager. A first-try solve earns the wager. A miss loses it once, then you can keep solving with hints.&#x27;, variants:[
+      [[&#x27;Nature&#x27;,&#x27;What animal is the largest living land mammal?&#x27;, &#x27;African elephant|African bush elephant|elephant|African savanna elephant&#x27;], [&#x27;Science&#x27;,&#x27;What is the center of an atom called?&#x27;, &#x27;nucleus|atomic nucleus&#x27;], [&#x27;Arts&#x27;,&#x27;Who painted The Starry Night?&#x27;, &#x27;Vincent van Gogh|van Gogh|van Gogh, Vincent&#x27;]],
+      [[&#x27;Space&#x27;,&#x27;What was the first artificial satellite to orbit Earth?&#x27;, &#x27;Sputnik 1|Sputnik|Sputnik I&#x27;], [&#x27;Games&#x27;,&#x27;How many faces does a cube have?&#x27;, &#x27;6|six|6 faces|six faces&#x27;], [&#x27;Geography&#x27;,&#x27;Which country has Ottawa as its capital?&#x27;, &#x27;Canada&#x27;]],
+      [[&#x27;Food&#x27;,&#x27;Which legume is the main ingredient in traditional hummus?&#x27;, &#x27;chickpea|chickpeas|garbanzo bean|garbanzo beans|garbanzo|garbanzos&#x27;], [&#x27;History&#x27;,&#x27;In which city were the first modern Olympic Games held?&#x27;, &#x27;Athens|Athens Greece&#x27;], [&#x27;Words&#x27;,&#x27;What is the term for a word that reads the same forward and backward?&#x27;, &#x27;palindrome&#x27;, 10]],
+      [[&#x27;Ocean&#x27;,&#x27;What is the largest animal alive today?&#x27;, &#x27;blue whale|blue whales&#x27;], [&#x27;Space&#x27;,&#x27;Which planet is best known for its bright, broad rings?&#x27;, &#x27;Saturn&#x27;], [&#x27;Music&#x27;,&#x27;How many keys does a standard full-size piano have?&#x27;, &#x27;88|eighty eight|88 keys|eighty eight keys&#x27;]]
+    ]},
+    { title:&#x27;Mini Crossword&#x27;, family:&#x27;Wordplay&#x27;, how:&#x27;Solve one straight clue and one cryptic clue. Both three-letter answers cross at their middle letter.&#x27;, variants:[
+      [&#x27;Household pet that purrs.&#x27;,&#x27;Pub found in embargo (3).&#x27;,&#x27;CAT&#x27;,&#x27;BAR&#x27;],
+      [&#x27;Pet that barks.&#x27;,&#x27;Small bed hidden in apricot (3).&#x27;,&#x27;DOG&#x27;,&#x27;COT&#x27;],
+      [&#x27;Star at the centre of the Solar System.&#x27;,&#x27;Drinking vessel hidden in hiccup (3).&#x27;,&#x27;SUN&#x27;,&#x27;CUP&#x27;],
+      [&#x27;Tool used to cut wood.&#x27;,&#x27;Rodent hidden in a crate (3).&#x27;,&#x27;SAW&#x27;,&#x27;RAT&#x27;]
+    ]},
+    { title:&#x27;Four-Step Word Path&#x27;, family:&#x27;Wordplay&#x27;, how:&#x27;Choose three words between the start and finish. At each of the four steps, exactly one letter must change.&#x27;, variants:[
+      [&#x27;COLD&#x27;,&#x27;WARM&#x27;,[&#x27;CORD&#x27;,&#x27;CARD&#x27;,&#x27;WARD&#x27;,&#x27;BARN&#x27;,&#x27;GOLD&#x27;,&#x27;BOLD&#x27;,&#x27;CARE&#x27;,&#x27;WORM&#x27;,&#x27;HARD&#x27;]],
+      [&#x27;HEAD&#x27;,&#x27;TALL&#x27;,[&#x27;HEAL&#x27;,&#x27;TEAL&#x27;,&#x27;TELL&#x27;,&#x27;TAIL&#x27;,&#x27;SAIL&#x27;,&#x27;HELD&#x27;,&#x27;MAIL&#x27;,&#x27;TALE&#x27;,&#x27;HAIL&#x27;]],
+      [&#x27;LOVE&#x27;,&#x27;HATE&#x27;,[&#x27;HOVE&#x27;,&#x27;HAVE&#x27;,&#x27;HIVE&#x27;,&#x27;HATE&#x27;,&#x27;COVE&#x27;,&#x27;CAVE&#x27;,&#x27;LATE&#x27;,&#x27;LIVE&#x27;,&#x27;DOVE&#x27;]],
+      [&#x27;MIND&#x27;,&#x27;SALE&#x27;,[&#x27;MINE&#x27;,&#x27;MILE&#x27;,&#x27;MALE&#x27;,&#x27;MILD&#x27;,&#x27;SAND&#x27;,&#x27;SALT&#x27;,&#x27;MINT&#x27;,&#x27;SAME&#x27;,&#x27;SOLD&#x27;]]
+    ]},
+    { title:&#x27;Sudoku&#x27;, family:&#x27;Logic&#x27;, how:&#x27;Fill the empty cells so each row, column and outlined 2×2 box contains 1, 2, 3 and 4 once.&#x27;, variants:[
+      [&#x27;1030&#x27;, &#x27;0402&#x27;, &#x27;2040&#x27;, &#x27;0301&#x27;], [&#x27;0102&#x27;, &#x27;4030&#x27;, &#x27;0304&#x27;, &#x27;2010&#x27;], [&#x27;4010&#x27;, &#x27;0302&#x27;, &#x27;2030&#x27;, &#x27;0104&#x27;], [&#x27;0403&#x27;, &#x27;2010&#x27;, &#x27;0102&#x27;, &#x27;3040&#x27;]
+    ]},
+    { title:&#x27;Kakuro&#x27;, family:&#x27;Logic&#x27;, how:&#x27;Use digits 1–9. Each row and column must add to its clue. A digit cannot repeat within a row or column.&#x27;, variants:[
+      [3,7,4,6],[4,7,3,8],[6,4,7,3],[17,5,9,13]
+    ]},
+    { title:&#x27;Slitherlink&#x27;, family:&#x27;Logic&#x27;, how:&#x27;Tap edges to draw one continuous loop, with no branches. Each cell must have exactly the shown number of selected sides.&#x27;, variants:[
+      [3,1,3,1],[3,3,1,1],[4,1,1,0],[2,2,2,2]
+    ]},
+    { title:&#x27;Nonogram&#x27;, family:&#x27;Logic&#x27;, how:&#x27;Fill squares to match the run lengths on each row and column. Leave at least one empty square between runs.&#x27;, variants:[
+      [&#x27;00100&#x27;,&#x27;01110&#x27;,&#x27;11111&#x27;,&#x27;00100&#x27;,&#x27;00100&#x27;], [&#x27;11111&#x27;,&#x27;10001&#x27;,&#x27;10001&#x27;,&#x27;10001&#x27;,&#x27;11111&#x27;],
+      [&#x27;01110&#x27;,&#x27;11011&#x27;,&#x27;11111&#x27;,&#x27;01110&#x27;,&#x27;00100&#x27;], [&#x27;10000&#x27;,&#x27;11000&#x27;,&#x27;11100&#x27;,&#x27;11110&#x27;,&#x27;11111&#x27;]
+    ]},
+    { title:&#x27;Secret Code&#x27;, family:&#x27;Logic&#x27;, how:&#x27;Guess a three-digit sequence from 1–6 with no repeated digits. Feedback counts correct positions and correct digits in different positions.&#x27;, variants:[
+      &#x27;254&#x27;,&#x27;361&#x27;,&#x27;526&#x27;,&#x27;142&#x27;,&#x27;416&#x27;,&#x27;235&#x27;,&#x27;654&#x27;,&#x27;513&#x27;,&#x27;162&#x27;,&#x27;436&#x27;,&#x27;624&#x27;,&#x27;325&#x27;
+    ]},
+    { title:&#x27;Second Pass&#x27;, family:&#x27;Puzzle Hunt&#x27;, how:&#x27;For each clue, enter the full answer or just the requested letter. Put the three letters together in order for the final answer.&#x27;, variants:[
+      [[&#x27;Earth’s natural satellite.&#x27;, &#x27;Common one-word name for the killer whale.&#x27;, &#x27;Flat green part of a typical plant.&#x27;], [&#x27;MOON&#x27;,&#x27;ORCA&#x27;,&#x27;LEAF&#x27;], [1,1,3], &#x27;An extinct flightless bird from New Zealand.&#x27;],
+      [[&#x27;The opposite of day.&#x27;, &#x27;Yellow citrus fruit used in lemonade.&#x27;, &#x27;Past tense of run.&#x27;], [&#x27;NIGHT&#x27;,&#x27;LEMON&#x27;,&#x27;RAN&#x27;], [4,2,3], &#x27;A female chicken.&#x27;],
+      [[&#x27;A liquid that falls from clouds.&#x27;, &#x27;The largest land animal, in general.&#x27;, &#x27;A bright object that twinkles in the night sky.&#x27;], [&#x27;RAIN&#x27;,&#x27;ELEPHANT&#x27;,&#x27;STAR&#x27;], [1,6,2], &#x27;A long-tailed rodent.&#x27;],
+      [[&#x27;What a spider spins.&#x27;, &#x27;Month between April and June.&#x27;, &#x27;The opposite of down.&#x27;], [&#x27;WEB&#x27;,&#x27;MAY&#x27;,&#x27;UP&#x27;], [2,1,1], &#x27;A large flightless bird from Australia.&#x27;]
+    ]},
+    { title:&#x27;Chess Tactic&#x27;, family:&#x27;Chess&#x27;, how:&#x27;White to move. Tap a white piece, then its destination. Find the move that leaves Black in check with no legal escape.&#x27;, variants:[
+      [&#x27;c6&#x27;,&#x27;b6&#x27;,&#x27;a8&#x27;,&#x27;b6-b7&#x27;], [&#x27;f6&#x27;,&#x27;g6&#x27;,&#x27;h8&#x27;,&#x27;g6-g7&#x27;], [&#x27;c3&#x27;,&#x27;b3&#x27;,&#x27;a1&#x27;,&#x27;b3-b2&#x27;], [&#x27;f3&#x27;,&#x27;g3&#x27;,&#x27;h1&#x27;,&#x27;g3-g2&#x27;],
+      [&#x27;f6&#x27;,&#x27;f7&#x27;,&#x27;h8&#x27;,&#x27;f7-g7&#x27;], [&#x27;c6&#x27;,&#x27;c7&#x27;,&#x27;a8&#x27;,&#x27;c7-b7&#x27;]
+    ]}
+  ];
+
+  const nonogramPractice = [
+    [[&#x27;.....&#x27;,&#x27;.....&#x27;,&#x27;+++++&#x27;,&#x27;.....&#x27;,&#x27;.....&#x27;],&#x27;The middle row’s clue is 5. Tap all five outlined squares to fill that row.&#x27;],
+    [[&#x27;+....&#x27;,&#x27;+....&#x27;,&#x27;#####&#x27;,&#x27;+....&#x27;,&#x27;+....&#x27;],&#x27;The left column also has a 5. Tap its four outlined squares. The middle one is already filled.&#x27;],
+    [[&#x27;#...+&#x27;,&#x27;#...+&#x27;,&#x27;#####&#x27;,&#x27;#...+&#x27;,&#x27;#...+&#x27;],&#x27;Fill the right column the same way. The outlines mark the four squares still to tap.&#x27;],
+    [[&#x27;#...#&#x27;,&#x27;#...#&#x27;,&#x27;#####&#x27;,&#x27;#...#&#x27;,&#x27;#...#&#x27;],&#x27;The practice grid is solved. A row marked 1 1 has two single filled squares with a gap between them.&#x27;]
+  ];
+
+  const clips = [
+    [
+      [&#x27;How many sides does a triangle have?\n○ 2   ○ 3   ○ 4&#x27;,&#x27;Choose one option for the multiple-choice question.&#x27;],
+      [&#x27;● 3\nA square has four sides.\n○ True   ○ False&#x27;,&#x27;Then choose whether the second statement is true or false.&#x27;],
+      [&#x27;● 3   ·   ● True\nCheck answer ✓&#x27;,&#x27;Check when you have selected both answers.&#x27;]
+    ],
+    [
+      [&#x27;What animal says “meow”?&#x27;,&#x27;Type the short answer first.&#x27;],
+      [&#x27;CAT ✓\nName two other common pets.&#x27;,&#x27;Use two different examples that fit the list.&#x27;],
+      [&#x27;CAT  ·  DOG  ·  RABBIT\nCheck answer ✓&#x27;,&#x27;Dog and rabbit fit. Repeating dog would count as one item.&#x27;]
+    ],
+    [
+      [&#x27;        ↑ North\n🎡 Wheel   🎠 Carousel\n🎪 Tent    🚪 Gate&#x27;,&#x27;On this map, find the landmark one square north of the tent.&#x27;],
+      [&#x27;        ↑ North\n🎡 Wheel ← target\n🎪 Tent  ← start&#x27;,&#x27;Find the tent, then move one square up.&#x27;],
+      [&#x27;● 🎡 Wheel\nCheck answer ✓&#x27;,&#x27;Select the wheel, then check your answer.&#x27;]
+    ],
+    [
+      [&#x27;Order these events\nPanama Canal opens\nBerlin Wall falls\nSuez Canal opens&#x27;,&#x27;Use the menus to rank the events from earliest to latest.&#x27;],
+      [&#x27;1869 · Suez Canal opens\n1914 · Panama Canal opens\n1989 · Berlin Wall falls&#x27;,&#x27;Choose one different event for each position.&#x27;],
+      [&#x27;Suez Canal opening: 1870\nActual year: 1869&#x27;,&#x27;Enter your best guess. A close year can count.&#x27;]
+    ],
+    [
+      [&#x27;Clue 1: I have two handles.\nGuess now for 3 points.&#x27;,&#x27;Try an early guess if you know what the clues share.&#x27;],
+      [&#x27;Clue 2: I pivot on a screw.\nGuess now for 2 points.&#x27;,&#x27;Reveal another clue when you need more information.&#x27;],
+      [&#x27;Clue 3: My two blades cut paper.\nSCISSORS ✓&#x27;,&#x27;Each additional clue lowers the possible points.&#x27;]
+    ],
+    [
+      [&#x27;Categories: Food · Music\nWager: 1  ②  3&#x27;,&#x27;Pick a category and stake points before seeing the question.&#x27;],
+      [&#x27;Food · 2-point wager\nWhat fruit is dried to make raisins?&#x27;,&#x27;Reveal the clue and enter a matching answer.&#x27;],
+      [&#x27;GRAPE ✓  → +2 points\nA first miss → −2 points&#x27;,&#x27;A miss costs the wager once. You can keep solving with hints.&#x27;]
+    ],
+    [
+      [&#x27;Across: opposite of wet (3)\nDown: Limb hidden in charming (3)&#x27;,&#x27;For a hidden-word clue, look inside a word in the clue.&#x27;],
+      [&#x27;  _\nD R Y\n  _&#x27;,&#x27;Fill DRY across. The middle R also belongs to the Down answer.&#x27;],
+      [&#x27;  A\nD R Y\n  M&#x27;,&#x27;ARM is hidden in chARMing. Both words share the R.&#x27;]
+    ],
+    [
+      [&#x27;CAT → ___ → ___ → DOG&#x27;,&#x27;Choose real words that connect the start and finish.&#x27;],
+      [&#x27;CAT → COT → ___ → DOG&#x27;,&#x27;Change just one letter. CAT becomes COT when A becomes O.&#x27;],
+      [&#x27;CAT → COT → DOT → DOG&#x27;,&#x27;Repeat until you reach the goal. The game card uses four moves.&#x27;]
+    ],
+    [
+      [&#x27;4  │  2  │  □  │  1&#x27;,&#x27;A row must contain 1, 2, 3 and 4 exactly once.&#x27;],
+      [&#x27;4  │  2  │ [3] │  1&#x27;,&#x27;Three is the only missing digit in this example row.&#x27;],
+      [&#x27;Row ✓   Column ✓   Box ✓&#x27;,&#x27;Before placing a digit, check its column and 2×2 box too.&#x27;]
+    ],
+    [
+      [&#x27;      ↓ 7\n4 →   □  □\n      6&#x27;,&#x27;A row with sum 4 needs two different digits that add to 4.&#x27;],
+      [&#x27;Row pairs: 1 + 3 or 3 + 1\nColumn: □ + 6 = 7&#x27;,&#x27;The first square also belongs to a column that needs a total of 7.&#x27;],
+      [&#x27;4 →  [1] [3]\n      6\n      ↑ column total 7&#x27;,&#x27;Put 1 above 6. The rest of the row must be 3.&#x27;]
+    ],
+    [
+      [&#x27;•   •   •\n  3   3\n•   •   •&#x27;,&#x27;A 3 means exactly three edges of its cell must be selected.&#x27;],
+      [&#x27;┌───────┐\n│ 3   3 │\n•   •   •&#x27;,&#x27;Draw edges by tapping the lines between points.&#x27;],
+      [&#x27;┌───────┐\n│ 3   3 │\n└───────┘&#x27;,&#x27;Both cells have three sides. The selected edges form one closed loop.&#x27;]
+    ],
+    nonogramPractice,
+    [
+      [&#x27;Guess: 1 2 3\nHidden code: • • •&#x27;,&#x27;Enter three different digits from 1 to 6.&#x27;],
+      [&#x27;1 in place · 1 elsewhere&#x27;,&#x27;A digit can be right in its slot or right in the wrong slot.&#x27;],
+      [&#x27;Example solve: 1 5 2&#x27;,&#x27;Here 1 stayed in place. The 2 moved to the last slot.&#x27;]
+    ],
+    [
+      [&#x27;Plate of food → DISH\nFrozen water → ICE\nFood at dinner → MEAL&#x27;,&#x27;Solve each clue. This example asks for the first letter of each answer.&#x27;],
+      [&#x27;[D]ISH · [I]CE · [M]EAL&#x27;,&#x27;Enter the full clue answers or the requested letters.&#x27;],
+      [&#x27;D + I + M → DIM\nFinal clue: faintly lit&#x27;,&#x27;Put the letters together in clue order to get the final answer.&#x27;]
+    ],
+    [
+      [&#x27;Black king: e8\nWhite king: e6 · Rook: a7&#x27;,&#x27;For mate in one, give check and leave Black no legal escape.&#x27;],
+      [&#x27;Select rook at a7\nTap a8 → Ra8#&#x27;,&#x27;The rook on a8 attacks across the entire last rank.&#x27;],
+      [&#x27;a8 ♜ ─────→ ♚ e8\nWhite king covers d7–f7&#x27;,&#x27;Black cannot stay on the last rank or move down to safety.&#x27;]
+    ]
+  ];
+
+  const current = () =&gt; state.deck[state.position];
+  const variant = () =&gt; bank[current().type].variants[current().index];
+  const rules = () =&gt; bank[current().type];
+  const newCard = () =&gt; ({revealed:1, attempts:[], from:&#x27;&#x27;, to:&#x27;&#x27;, category:null, stake:0, misses:0, hintsUsed:0, hintText:&#x27;&#x27;, draft:{}});
+  const initial = () =&gt; ({bags:bank.map(() =&gt; []), previous:[], deck:[], position:0, solved:0, score:0, number:0, card:newCard(), feedback:null, finished:false});
+  let state = initial();
+
+  const quickGroup = (prompt, name, values) =&gt; &#x27;&lt;fieldset&gt;&lt;legend&gt;&#x27; + escape(prompt) + &#x27;&lt;/legend&gt;&#x27; +
+    choices(name, values.map(value =&gt; [value, escape(value)])) + &#x27;&lt;/fieldset&gt;&#x27;;
+  const prompt = text =&gt; &#x27;&lt;p&gt;&#x27; + escape(text) + &#x27;&lt;/p&gt;&#x27;;
+  const digit = &#x27;inputmode=&quot;numeric&quot; pattern=&quot;[0-9]*&quot;&#x27;;
+  const judge = (ok, yes, no) =&gt; ok ? correct(yes) : wrong(no);
+  const mainAnswer = answers =&gt; answers.split(&#x27;|&#x27;)[0];
+  const withoutArticle = value =&gt; value.trim().replace(/^(?:a|an|the)\s+/i,&#x27;&#x27;);
+  const matchesName = (value, answers) =&gt; matches(value,answers) || matches(withoutArticle(value),answers);
+  const huntLetters = (answers,indexes) =&gt; answers.map((answer,i) =&gt; answer[indexes[i]-1]);
+  const incorrectHuntClue = (answers,letters) =&gt; answers.findIndex((answer,i) =&gt;
+    !matches(read(&#x27;hunt&#x27;+i),answer+&#x27;|&#x27;+letters[i]));
+  const isOneLetter = (a,b) =&gt; a.length === b.length &amp;&amp; [...a].filter((letter,index) =&gt; letter !== b[index]).length === 1;
+  const hasRun = (start, end, words, steps, seen = [start]) =&gt; {
+    if (steps === 1) return isOneLetter(start,end) ? [end] : null;
+    for (const word of words) {
+      if (!seen.includes(word) &amp;&amp; word !== end &amp;&amp; isOneLetter(start,word)) {
+        const route = hasRun(word,end,words,steps-1,[...seen,word]);
+        if (route) return [word,...route];
+      }
+    }
+    return null;
+  };
+  const column = (items, index) =&gt; items.map(row =&gt; row[index]);
+  const sudokuUnits = [
+    ...Array.from({length:4}, (_, row) =&gt; Array.from({length:4}, (_, col) =&gt; row * 4 + col)),
+    ...Array.from({length:4}, (_, col) =&gt; Array.from({length:4}, (_, row) =&gt; row * 4 + col)),
+    [0,1,4,5],[2,3,6,7],[8,9,12,13],[10,11,14,15]
+  ];
+  const solveSudoku = givens =&gt; {
+    const board = [...givens];
+    const fill = index =&gt; {
+      if (index === board.length) return true;
+      if (board[index] !== &#x27;0&#x27;) return fill(index + 1);
+      const used = sudokuUnits.filter(unit =&gt; unit.includes(index)).flatMap(unit =&gt; unit.map(pos =&gt; board[pos]));
+      for (const number of &#x27;1234&#x27;) {
+        if (used.includes(number)) continue;
+        board[index] = number;
+        if (fill(index + 1)) return true;
+        board[index] = &#x27;0&#x27;;
+      }
+      return false;
+    };
+    return fill(0) ? board.join(&#x27;&#x27;) : &#x27;&#x27;;
+  };
+  const kakuroValid = (clues, values) =&gt; {
+    const [a,b,c,d] = values.map(Number);
+    return values.length === 4 &amp;&amp; values.every(value =&gt; /^[1-9]$/.test(value)) &amp;&amp;
+      a !== b &amp;&amp; c !== d &amp;&amp; a !== c &amp;&amp; b !== d &amp;&amp;
+      a+b === clues[0] &amp;&amp; c+d === clues[1] &amp;&amp; a+c === clues[2] &amp;&amp; b+d === clues[3];
+  };
+  const solveKakuro = clues =&gt; {
+    for (let a = 1; a &lt;= 9; a++) {
+      const b = clues[0] - a;
+      const c = clues[2] - a;
+      const d = clues[1] - c;
+      const grid = [a,b,c,d].map(String);
+      if (kakuroValid(clues,grid)) return grid.join(&#x27;&#x27;);
+    }
+    return &#x27;&#x27;;
+  };
+
+  const loopEdges = [];
+  const loopCells = [];
+  const loopLayout = Array.from({length:25}, (_, index) =&gt; {
+    const row = Math.floor(index / 5), col = index % 5;
+    if (row % 2 === 0 &amp;&amp; col % 2 === 0) return {type:&#x27;dot&#x27;};
+    if (row % 2 === 1 &amp;&amp; col % 2 === 1) {
+      loopCells.push([index-5,index+5,index-1,index+1]);
+      return {type:&#x27;clue&#x27;, index:loopCells.length-1};
+    }
+    const offset = row % 2 === 0 ? 1 : 5;
+    loopEdges.push({index, ends:[index-offset,index+offset]});
+    return {type:offset === 1 ? &#x27;horizontal&#x27; : &#x27;vertical&#x27;, index};
+  });
+  const edgeName = edge =&gt; {
+    const point = index =&gt; &#x27;ABC&#x27;[Math.floor(index / 5 / 2)] + (index % 5 / 2 + 1);
+    return edge.ends.map(point).join(&#x27;–&#x27;);
+  };
+  const loopValid = (clues, selected) =&gt; {
+    if (!selected.length || !loopCells.every((edges,i) =&gt; edges.filter(id =&gt; selected.includes(id)).length === clues[i])) return false;
+    const graph = new Map();
+    for (const {index,ends:[a,b]} of loopEdges) {
+      if (!selected.includes(index)) continue;
+      graph.set(a,[...(graph.get(a) ?? []),b]);
+      graph.set(b,[...(graph.get(b) ?? []),a]);
+    }
+    if ([...graph.values()].some(neighbors =&gt; neighbors.length !== 2)) return false;
+    const visited = new Set(), pending = [graph.keys().next().value];
+    while (pending.length) {
+      const point = pending.pop();
+      if (visited.has(point)) continue;
+      visited.add(point);
+      pending.push(...graph.get(point));
+    }
+    return visited.size === graph.size;
+  };
+  const solveLoop = clues =&gt; {
+    for (let mask=1; mask &lt; 2 ** loopEdges.length; mask++) {
+      const edges = loopEdges.filter((_,i) =&gt; mask &amp; (1 &lt;&lt; i));
+      if (loopValid(clues,edges.map(edge =&gt; edge.index))) return edges.map(edgeName).join(&#x27;, &#x27;);
+    }
+    return &#x27;&#x27;;
+  };
+  const runs = pixels =&gt; pixels.join(&#x27;&#x27;).match(/1+/g)?.map(run =&gt; run.length).join(&#x27; &#x27;) ?? &#x27;0&#x27;;
+  const chessFiles = &#x27;abcdefgh&#x27;;
+  const pieces = {wk:[&#x27;♚&#x27;,&#x27;White king&#x27;], wq:[&#x27;♛&#x27;,&#x27;White queen&#x27;], bk:[&#x27;♚&#x27;,&#x27;Black king&#x27;]};
+  const chessBoard = ([king,queen,black,move], card) =&gt; {
+    const squarePieces = {[king]:&#x27;wk&#x27;,[queen]:&#x27;wq&#x27;,[black]:&#x27;bk&#x27;};
+    if (state.feedback?.solved) {
+      const [from,to] = move.split(&#x27;-&#x27;);
+      delete squarePieces[from];
+      squarePieces[to] = &#x27;wq&#x27;;
+    }
+    return &#x27;&lt;div class=&quot;mg-chessboard&quot; aria-label=&quot;Chessboard&quot;&gt;&#x27; + Array.from({length:64}, (_,i) =&gt; {
+      const row = Math.floor(i / 8), col = i % 8, square = chessFiles[col] + (8-row);
+      const piece = squarePieces[square];
+      return &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-square&#x27; + ((row+col)%2 ? &#x27; dark&#x27; : &#x27;&#x27;) +
+        &#x27;&quot; data-action=&quot;square&quot; data-square=&quot;&#x27; + square + &#x27;&quot; aria-label=&quot;&#x27; + square +
+        (piece ? &#x27;, &#x27; + pieces[piece][1] : &#x27;&#x27;) + &#x27;&quot; aria-pressed=&quot;&#x27; + (square === card.from || square === card.to) + &#x27;&quot;&gt;&#x27; +
+        (piece ? &#x27;&lt;span class=&quot;&#x27; + (piece[0] === &#x27;w&#x27; ? &#x27;white-piece&#x27; : &#x27;&#x27;) + &#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + pieces[piece][0] + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;) +
+        &#x27;&lt;small aria-hidden=&quot;true&quot;&gt;&#x27; + (col === 0 ? 8-row : &#x27;&#x27;) + (row === 7 ? chessFiles[col] : &#x27;&#x27;) + &#x27;&lt;/small&gt;&lt;/button&gt;&#x27;;
+    }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  };
+
+  const games = [
+    {
+      draw: ([question,answers,,tf]) =&gt; quickGroup(question,&#x27;quick&#x27;,shuffle(answers)) + quickGroup(tf,&#x27;tf&#x27;,[&#x27;True&#x27;,&#x27;False&#x27;]),
+      check: ([,,answer,,tfAnswer]) =&gt; {
+        if (!read(&#x27;quick&#x27;) || !read(&#x27;tf&#x27;)) return incomplete(&#x27;Choose an answer for both questions.&#x27;);
+        return judge(read(&#x27;quick&#x27;)===answer &amp;&amp; read(&#x27;tf&#x27;)===tfAnswer,&#x27;Both answers are right.&#x27;,&#x27;One or both answers need another look.&#x27;);
+      },
+      solution: ([,,answer,,tf]) =&gt; answer + &#x27; · &#x27; + tf
+    },
+    {
+      draw: ([question,,list]) =&gt; field(&#x27;recall&#x27;,question) + prompt(list) + field(&#x27;list1&#x27;,&#x27;First item&#x27;) + field(&#x27;list2&#x27;,&#x27;Second item&#x27;),
+      check: ([,answer,,items]) =&gt; {
+        if ([&#x27;recall&#x27;,&#x27;list1&#x27;,&#x27;list2&#x27;].some(name =&gt; !read(name).trim())) return incomplete(&#x27;Fill in the short answer and both list items.&#x27;);
+        const groups = items.split(&#x27;,&#x27;);
+        const indexes = [&#x27;list1&#x27;,&#x27;list2&#x27;].map(name =&gt; groups.findIndex(group =&gt; matchesName(read(name),group)));
+        if (indexes[0]&gt;=0 &amp;&amp; indexes[0]===indexes[1]) return incomplete(&#x27;Both entries name the same item. Enter two different items.&#x27;);
+        return judge(matchesName(read(&#x27;recall&#x27;),answer) &amp;&amp; indexes.every(i =&gt; i &gt;= 0),
+          &#x27;Short answer and both list items are right.&#x27;,&#x27;Check the short answer and give two different list items.&#x27;);
+      },
+      solution: ([,answer,,items]) =&gt; answer + &#x27; · For example, &#x27; + items.split(&#x27;,&#x27;).slice(0,2).map(mainAnswer).join(&#x27; and &#x27;)
+    },
+    {
+      draw: ([question,,items]) =&gt; {
+        const positions = current().permutation.map(index =&gt; items[index]);
+        return prompt(question) + &#x27;&lt;p class=&quot;mg-meta&quot;&gt;↑ North&lt;/p&gt;&#x27; + choices(&#x27;map&#x27;, positions.map(([icon,label],i) =&gt; [
+          String(i), &#x27;&lt;span class=&quot;mg-emoji&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + icon + &#x27;&lt;/span&gt; &#x27; + escape(label)
+        ]),&#x27;mg-map&#x27;);
+      },
+      target: ([,target,items]) =&gt; {
+        const landmark = [&#x27;north&#x27;,&#x27;east&#x27;].includes(target) ? 0 : items.findIndex(([icon]) =&gt; icon===target);
+        const index = current().permutation.indexOf(landmark);
+        return index + (target===&#x27;north&#x27; ? -2 : target===&#x27;east&#x27; ? 1 : 0);
+      },
+      check(variant) {
+        if (!read(&#x27;map&#x27;)) return incomplete(&#x27;Select a square on the map.&#x27;);
+        return judge(read(&#x27;map&#x27;) === String(this.target(variant)),&#x27;You found it.&#x27;,&#x27;Check the landmark and its position.&#x27;);
+      },
+      solution(variant) { return variant[2][current().permutation[this.target(variant)]][1]; }
+    },
+    {
+      draw: ([events,question]) =&gt; {
+        const order = current().permutation.map(index =&gt; events[index]);
+        return prompt(&#x27;Put these events in chronological order.&#x27;) + [&#x27;Oldest&#x27;,&#x27;Middle&#x27;,&#x27;Newest&#x27;].map((label,i) =&gt; options(&#x27;order&#x27;+i,label,order)).join(&#x27;&#x27;) +
+          field(&#x27;year&#x27;,question,digit);
+      },
+      check: ([events,,year,margin]) =&gt; {
+        const orderCorrect = events.every((event,i) =&gt; read(&#x27;order&#x27;+i)===event);
+        const guess = read(&#x27;year&#x27;).trim();
+        if (![&#x27;order0&#x27;,&#x27;order1&#x27;,&#x27;order2&#x27;].every(read) || !/^\d{4}$/.test(guess)) return incomplete(&#x27;Choose all three events and enter a four-digit year.&#x27;);
+        const yearCorrect = /^\d{4}$/.test(guess) &amp;&amp; Math.abs(Number(guess)-year) &lt;= margin;
+        return judge(orderCorrect &amp;&amp; yearCorrect,&#x27;Correct order. The year was &#x27; + year + &#x27; (within &#x27; + margin + &#x27; years accepted).&#x27;,
+          !orderCorrect ? &#x27;The event order needs another look.&#x27; : &#x27;Try a closer four-digit year.&#x27;);
+      },
+      solution: ([events,,year]) =&gt; events.join(&#x27; → &#x27;) + &#x27; · &#x27; + year
+    },
+    {
+      draw: ([clues]) =&gt; &#x27;&lt;ol class=&quot;mg-clues&quot; id=&quot;mg-clues&quot;&gt;&#x27; + clues.slice(0,state.card.revealed).map(clue =&gt; &#x27;&lt;li&gt;&#x27; + escape(clue) + &#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;) +
+        &#x27;&lt;/ol&gt;&lt;button class=&quot;mg-small&quot; data-action=&quot;clue&quot; type=&quot;button&quot;&#x27; + (state.card.revealed===3 ? &#x27; disabled&#x27; : &#x27;&#x27;) + &#x27;&gt;Reveal next clue&lt;/button&gt;&#x27; +
+        field(&#x27;progressive&#x27;,&#x27;Your answer&#x27;),
+      check: ([,answer]) =&gt; {
+        if (!read(&#x27;progressive&#x27;).trim()) return incomplete(&#x27;Enter a guess first.&#x27;);
+        const points = Math.max(1, 4 - Math.max(state.card.revealed, state.card.hintsUsed + 1));
+        return matches(read(&#x27;progressive&#x27;),answer) ? correct(mainAnswer(answer) + &#x27; · +&#x27; + points + (points===1 ? &#x27; point.&#x27; : &#x27; points.&#x27;),points) : wrong(&#x27;Try a different answer or reveal another clue.&#x27;);
+      },
+      solution: ([,answer]) =&gt; mainAnswer(answer)
+    },
+    {
+      draw: list =&gt; {
+        if (state.card.category !== null) {
+          const [category,question,,letters] = list[state.card.category];
+          return &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27; + escape(category) + &#x27; · &#x27; + state.card.stake + &#x27; point wager&lt;/p&gt;&#x27; +
+            field(&#x27;wager-answer&#x27;,question + (letters ? &#x27; (&#x27;+letters+&#x27; letters)&#x27; : &#x27;&#x27;));
+        }
+        return prompt(&#x27;Choose a category and a wager before revealing the question.&#x27;) +
+          choices(&#x27;category&#x27;,list.map(([category],i) =&gt; [String(i),escape(category)])) +
+          options(&#x27;stake&#x27;,&#x27;Points to wager&#x27;,[&#x27;1&#x27;,&#x27;2&#x27;,&#x27;3&#x27;]);
+      },
+      check: list =&gt; {
+        if (state.card.category === null) {
+          const category = read(&#x27;category&#x27;), stake = Number(read(&#x27;stake&#x27;));
+          if (category === &#x27;&#x27; || !stake) return incomplete(&#x27;Choose a category and a wager first.&#x27;);
+          state.card.category = Number(category);
+          state.card.stake = stake;
+          return {redraw:true};
+        }
+        const [,,answer,letters] = list[state.card.category];
+        const stake = state.card.stake;
+        const guess = read(&#x27;wager-answer&#x27;);
+        if (!guess.trim()) return incomplete(&#x27;Enter an answer to settle the wager.&#x27;);
+        const isCorrect = matchesName(guess,answer);
+        const term = normalize(withoutArticle(guess));
+        if (!isCorrect &amp;&amp; letters &amp;&amp; (term.length!==letters || /[0-9]/.test(term))) {
+          return incomplete(&#x27;Enter the &#x27;+letters+&#x27;-letter term.&#x27; + (state.card.misses ? &#x27;&#x27; : &#x27; Your wager is still in play.&#x27;));
+        }
+        return isCorrect ?
+          state.card.misses ? correct(&#x27;Correct: &#x27; + mainAnswer(answer) + &#x27;.&#x27;,0) :
+            correct(mainAnswer(answer) + &#x27; · +&#x27; + stake + (stake===1 ? &#x27; point.&#x27; : &#x27; points.&#x27;),stake) :
+          wrong(&#x27;Try another answer.&#x27;);
+      },
+      solution: list =&gt; state.card.category === null ? &#x27;&#x27; : mainAnswer(list[state.card.category][2])
+    },
+    {
+      draw: ([across,down]) =&gt; {
+        const coords = [null,&#x27;d0&#x27;,null,&#x27;a0&#x27;,&#x27;middle&#x27;,&#x27;a2&#x27;,null,&#x27;d2&#x27;,null];
+        return prompt(&#x27;Across — &#x27; + across) + prompt(&#x27;Down — &#x27; + down) + &#x27;&lt;table class=&quot;mg-matrix&quot; aria-label=&quot;Crossword grid&quot;&gt;&lt;tbody&gt;&#x27; +
+          [0,1,2].map(row =&gt; &#x27;&lt;tr&gt;&#x27; + coords.slice(row*3,row*3+3).map(id =&gt; id ?
+            &#x27;&lt;td&gt;&lt;input name=&quot;&#x27; + id + &#x27;&quot; maxlength=&quot;1&quot; aria-label=&quot;&#x27; +
+            ({d0:&#x27;Down first letter&#x27;,d2:&#x27;Down last letter&#x27;,a0:&#x27;Across first letter&#x27;,a2:&#x27;Across last letter&#x27;,middle:&#x27;Shared middle letter&#x27;})[id] + &#x27;&quot;&gt;&lt;/td&gt;&#x27; :
+            &#x27;&lt;td aria-hidden=&quot;true&quot;&gt;&lt;/td&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;;
+      },
+      check: ([,,a,d]) =&gt; judge(matches(read(&#x27;a0&#x27;)+read(&#x27;middle&#x27;)+read(&#x27;a2&#x27;),a) &amp;&amp;
+        matches(read(&#x27;d0&#x27;)+read(&#x27;middle&#x27;)+read(&#x27;d2&#x27;),d),&#x27;Both words cross correctly.&#x27;,&#x27;Check each word and the shared middle letter.&#x27;),
+      solution: ([,,a,d]) =&gt; &#x27;Across &#x27; + a + &#x27; · Down &#x27; + d
+    },
+    {
+      draw: ([start,end,words]) =&gt; prompt(start + &#x27; → ? → ? → ? → &#x27; + end) +
+        [1,2,3].map(pos =&gt; options(&#x27;step&#x27;+pos,&#x27;Step &#x27;+pos,[...words].sort())).join(&#x27;&#x27;),
+      check: ([start,end]) =&gt; {
+        const path = [start,read(&#x27;step1&#x27;),read(&#x27;step2&#x27;),read(&#x27;step3&#x27;),end];
+        return judge(new Set(path).size===5 &amp;&amp; path.slice(1).every((word,i) =&gt; isOneLetter(path[i],word)),
+          path.join(&#x27; → &#x27;),&#x27;Use three different words and change one letter at each step.&#x27;);
+      },
+      solution: ([start,end,words]) =&gt; [start,...hasRun(start,end,words,4)].join(&#x27; → &#x27;)
+    },
+    {
+      draw: rows =&gt; &#x27;&lt;table class=&quot;mg-matrix&quot; aria-label=&quot;Four by four Sudoku&quot;&gt;&lt;tbody&gt;&#x27; +
+        rows.map((row,r) =&gt; &#x27;&lt;tr&#x27; + (r===1 ? &#x27; class=&quot;mg-box-row&quot;&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; +
+          [...row].map((number,c) =&gt; &#x27;&lt;td&#x27; + (c===1 ? &#x27; class=&quot;mg-box&quot;&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; +
+            (number===&#x27;0&#x27; ? &#x27;&lt;input name=&quot;s&#x27; + (4*r+c) + &#x27;&quot; &#x27; + digit + &#x27; maxlength=&quot;1&quot; aria-label=&quot;Row &#x27; + (r+1) + &#x27;, column &#x27; + (c+1) + &#x27;&quot;&gt;&#x27; :
+            &#x27;&lt;span class=&quot;mg-given&quot;&gt;&#x27; + number + &#x27;&lt;/span&gt;&#x27;) + &#x27;&lt;/td&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;,
+      check: rows =&gt; {
+        const values = [...rows.join(&#x27;&#x27;)].map((value,i) =&gt; value===&#x27;0&#x27; ? read(&#x27;s&#x27;+i) : value);
+        return judge(sudokuUnits.every(unit =&gt; unit.map(i =&gt; values[i]).sort().join(&#x27;&#x27;)===&#x27;1234&#x27;),&#x27;Every row, column and box checks out.&#x27;,&#x27;Each row, column and box needs 1–4 exactly once.&#x27;);
+      },
+      solution: rows =&gt; solveSudoku(rows.join(&#x27;&#x27;)).match(/.{4}/g)?.join(&#x27; / &#x27;) ?? &#x27;&#x27;
+    },
+    {
+      draw: clues =&gt; &#x27;&lt;table class=&quot;mg-matrix&quot; aria-label=&quot;Kakuro sum grid&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;th scope=&quot;col&quot;&gt;↓ &#x27; + clues[2] +
+        &#x27;&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;↓ &#x27; + clues[3] + &#x27;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + [0,1].map(r =&gt; &#x27;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&#x27; + clues[r] +
+        &#x27; →&lt;/th&gt;&#x27; + [0,1].map(c =&gt; &#x27;&lt;td&gt;&lt;input name=&quot;k&#x27; + (r*2+c) + &#x27;&quot; &#x27; + digit + &#x27; maxlength=&quot;1&quot; aria-label=&quot;Kakuro row &#x27; + (r+1) + &#x27;, column &#x27; + (c+1) + &#x27;&quot;&gt;&lt;/td&gt;&#x27;).join(&#x27;&#x27;) +
+        &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;,
+      check: clues =&gt; judge(kakuroValid(clues,[0,1,2,3].map(i =&gt; read(&#x27;k&#x27;+i))),&#x27;All four sums are correct.&#x27;,&#x27;Check each sum and avoid repeating a digit in the same row or column.&#x27;),
+      solution: clues =&gt; solveKakuro(clues).match(/.{2}/g)?.join(&#x27; / &#x27;) ?? &#x27;&#x27;
+    },
+    {
+      draw: clues =&gt; &#x27;&lt;div class=&quot;mg-loop&quot; aria-label=&quot;Loop grid&quot;&gt;&#x27; + loopLayout.map(({type,index}) =&gt; {
+        if (type===&#x27;dot&#x27;) return &#x27;&lt;span class=&quot;mg-dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&#x27;;
+        if (type===&#x27;clue&#x27;) return &#x27;&lt;span class=&quot;mg-loop-number&quot;&gt;&#x27; + clues[index] + &#x27;&lt;/span&gt;&#x27;;
+        return &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-edge &#x27; + type + &#x27;&quot; data-action=&quot;toggle&quot; data-edge=&quot;&#x27; + index + &#x27;&quot; aria-label=&quot;Edge &#x27; +
+          edgeName(loopEdges.find(edge =&gt; edge.index===index)) + &#x27;&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;&#x27;;
+      }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;,
+      check: clues =&gt; judge(loopValid(clues,[...task.querySelectorAll(&#x27;[data-edge][aria-pressed=true]&#x27;)].map(edge =&gt; Number(edge.dataset.edge))),
+        &#x27;One closed loop matches every clue.&#x27;,&#x27;Check the side counts and make sure the lines form one closed loop.&#x27;),
+      solution: clues =&gt; solveLoop(clues)
+    },
+    {
+      draw: rows =&gt; {
+        const pixels = rows.map(row =&gt; [...row]);
+        return &#x27;&lt;table class=&quot;mg-matrix&quot; aria-label=&quot;Nonogram&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&#x27; +
+          pixels.map((_,i) =&gt; &#x27;&lt;th scope=&quot;col&quot;&gt;&#x27; + runs(column(pixels,i)) + &#x27;&lt;/th&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; +
+          pixels.map((row,r) =&gt; &#x27;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&#x27; + runs(row) + &#x27;&lt;/th&gt;&#x27; + row.map((_,c) =&gt;
+            &#x27;&lt;td&gt;&lt;button class=&quot;mg-pixel&quot; type=&quot;button&quot; data-action=&quot;toggle&quot; aria-label=&quot;Fill row &#x27; + (r+1) + &#x27;, column &#x27; + (c+1) +
+            &#x27;&quot; aria-pressed=&quot;false&quot;&gt;·&lt;/button&gt;&lt;/td&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;;
+      },
+      check: rows =&gt; {
+        const expected = rows.map(row =&gt; [...row]);
+        const pixels = [...task.querySelectorAll(&#x27;.mg-pixel&#x27;)].map(cell =&gt; cell.getAttribute(&#x27;aria-pressed&#x27;)===&#x27;true&#x27; ? &#x27;1&#x27; : &#x27;0&#x27;);
+        const grid = Array.from({length:5},(_,i) =&gt; pixels.slice(i*5,i*5+5));
+        return judge(grid.every((row,i) =&gt; runs(row)===runs(expected[i]) &amp;&amp; runs(column(grid,i))===runs(column(expected,i))),
+          &#x27;Your picture matches all the clues.&#x27;,&#x27;At least one row or column has different runs from its clue.&#x27;);
+      },
+      solution: rows =&gt; rows.join(&#x27; / &#x27;) + &#x27; (1 = filled)&#x27;
+    },
+    {
+      draw: () =&gt; field(&#x27;code&#x27;,&#x27;Three different digits, 1–6&#x27;,digit,3) + &#x27;&lt;ol id=&quot;mg-attempts&quot; aria-label=&quot;Previous guesses&quot;&gt;&#x27; +
+        state.card.attempts.map(({guess,exact,other}) =&gt; &#x27;&lt;li&gt;&#x27; + guess + &#x27; — &#x27; + exact + &#x27; in place, &#x27; + other + &#x27; elsewhere&lt;/li&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/ol&gt;&#x27;,
+      check: code =&gt; {
+        const guess = read(&#x27;code&#x27;).trim();
+        if (!/^[1-6]{3}$/.test(guess) || new Set(guess).size!==3) return incomplete(&#x27;Use three different digits from 1 to 6.&#x27;);
+        const exact = [...guess].filter((digit,index) =&gt; code[index]===digit).length;
+        if (exact===3) return correct(&#x27;You cracked the code: &#x27; + code + &#x27;.&#x27;);
+        const other = [...guess].filter(digit =&gt; code.includes(digit)).length - exact;
+        if (!state.card.attempts.some(attempt =&gt; attempt.guess===guess)) {
+          state.card.attempts.push({guess,exact,other});
+          el(&#x27;attempts&#x27;).insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;li&gt;&#x27; + guess + &#x27; — &#x27; + exact + &#x27; in place, &#x27; + other + &#x27; elsewhere&lt;/li&gt;&#x27;);
+        }
+        return wrong(exact + &#x27; in the right position · &#x27; + other + &#x27; elsewhere. Try another guess.&#x27;);
+      },
+      solution: code =&gt; code
+    },
+    {
+      draw: ([clues,,indexes,final]) =&gt; prompt(&#x27;Enter each full answer or just its requested letter.&#x27;) +
+        clues.map((clue,i) =&gt; field(&#x27;hunt&#x27;+i,&#x27;Clue &#x27;+(i+1)+&#x27; — &#x27;+clue+&#x27; Take letter &#x27;+indexes[i]+&#x27;.&#x27;)).join(&#x27;&#x27;) +
+        field(&#x27;final&#x27;,&#x27;Final answer — &#x27;+final),
+      check: ([,answers,indexes]) =&gt; {
+        const letters = huntLetters(answers,indexes);
+        const index = incorrectHuntClue(answers,letters);
+        if (index&gt;=0) return wrong(&#x27;Check the entry for clue &#x27;+(index+1)+&#x27;.&#x27;);
+        if (!read(&#x27;final&#x27;).trim()) return incomplete(&#x27;The three clue entries are right. Enter the final answer.&#x27;);
+        const final = letters.join(&#x27;&#x27;);
+        return judge(matches(read(&#x27;final&#x27;),final),&#x27;The extracted letters spell &#x27;+final+&#x27;.&#x27;,&#x27;The three clue entries are right. Check the final answer.&#x27;);
+      },
+      solution: ([,answers,indexes]) =&gt; {
+        const letters = huntLetters(answers,indexes);
+        return answers.map((answer,i) =&gt; answer+&#x27; (&#x27;+letters[i]+&#x27;)&#x27;).join(&#x27; · &#x27;)+&#x27; → &#x27;+letters.join(&#x27;&#x27;);
+      }
+    },
+    {
+      draw: position =&gt; prompt(&#x27;White to move · Checkmate in one&#x27;) + chessBoard(position,state.card) +
+        &#x27;&lt;p id=&quot;mg-move&quot; class=&quot;mg-meta&quot; aria-live=&quot;polite&quot;&gt;Choose a white piece.&lt;/p&gt;&#x27;,
+      check: ([,,,move]) =&gt; {
+        const {from,to} = state.card;
+        if (!from || !to) return incomplete(&#x27;Choose a white piece and its destination.&#x27;);
+        return judge(from+&#x27;-&#x27;+to===move,&#x27;Checkmate. The queen covers the escapes and the king protects her.&#x27;,&#x27;That move does not deliver checkmate. Try another.&#x27;);
+      },
+      solution: ([,,,move]) =&gt; &#x27;Q&#x27; + move.split(&#x27;-&#x27;)[1] + &#x27;# (&#x27; + move.replace(&#x27;-&#x27;,&#x27; → &#x27;) + &#x27;)&#x27;
+    }
+  ];
+
+  const begins = (answer, length = 1) =&gt; {
+    const word = mainAnswer(answer);
+    return word.length &lt;= length ? word : word.slice(0,length) + &#x27;…&#x27;;
+  };
+  const ordinal = [&#x27;first&#x27;,&#x27;second&#x27;,&#x27;third&#x27;];
+  const squareLabel = (index,width) =&gt; &#x27;Row &#x27; + (Math.floor(index/width)+1) + &#x27;, column &#x27; + (index%width+1);
+  const hints = [
+    ([,choices,answer,,truth], level) =&gt; {
+      if (read(&#x27;quick&#x27;)!==answer) {
+        const context = [&#x27;Think of the gas that makes up roughly four-fifths of air.&#x27;,
+          &#x27;Think of the ocean between Asia and the Americas.&#x27;,
+          &#x27;Look for a string instrument among the options.&#x27;,
+          &#x27;Look for the mineral used to scratch other hard materials.&#x27;][current().index];
+        return [context,&#x27;Rule out &#x27; + choices.find(option =&gt; option!==answer &amp;&amp; option!==read(&#x27;quick&#x27;)) + &#x27;.&#x27;,
+          &#x27;The multiple-choice answer begins with &#x27; + begins(answer,2) + &#x27;.&#x27;][level];
+      }
+      return [&#x27;Your multiple-choice answer is right. Recheck the true/false statement.&#x27;,
+        [&#x27;Sound travels at different speeds depending on the material it passes through.&#x27;,
+          &#x27;The prefix hexa- means six.&#x27;,&#x27;The symbol comes from the Latin word aurum.&#x27;,
+          &#x27;Mercury and Venus are the two innermost planets.&#x27;][current().index],
+        &#x27;The statement is &#x27; + truth.toLowerCase() + &#x27;.&#x27;][level];
+    },
+    ([,answer,,items], level) =&gt; {
+      if (!matchesName(read(&#x27;recall&#x27;),answer)) {
+        return [[&#x27;Think of the continent containing China and India.&#x27;,&#x27;Think of the planet immediately beyond Earth.&#x27;,
+          &#x27;This piece can jump over others.&#x27;,&#x27;This element makes up about one fifth of Earth’s air.&#x27;][current().index],
+          &#x27;The short answer begins with &#x27; + begins(answer) + &#x27;.&#x27;,
+          &#x27;The short answer has &#x27; + mainAnswer(answer).length + &#x27; letters and begins with &#x27; + begins(answer,3) + &#x27;.&#x27;][level];
+      }
+      const groups = items.split(&#x27;,&#x27;);
+      const firstItem = groups.find(group =&gt; matchesName(read(&#x27;list1&#x27;),group));
+      const secondItem = groups.find(group =&gt; matchesName(read(&#x27;list2&#x27;),group));
+      if (firstItem &amp;&amp; secondItem &amp;&amp; firstItem!==secondItem) return &#x27;You’ve entered two different items. Check your answers when ready.&#x27;;
+      const changeFirst = !firstItem;
+      const example = mainAnswer(groups.find(group =&gt; group !== (changeFirst ? secondItem : firstItem)));
+      const item = changeFirst ? &#x27;first&#x27; : &#x27;second&#x27;;
+      const category = [&#x27;Use the seven-continent model and leave out Asia.&#x27;,
+        &#x27;Choose a planet in our Solar System other than Mars.&#x27;,
+        &#x27;Choose a standard piece other than the knight.&#x27;,
+        &#x27;Noble gases are in the far-right column of the periodic table.&#x27;][current().index];
+      const nudge = firstItem &amp;&amp; secondItem ? &#x27;Both entries name the same item. Change one.&#x27; :
+        &#x27;The &#x27; + item + &#x27; list item needs another look. &#x27; + category;
+      return [&#x27;The short answer is right. &#x27; + nudge,
+        &#x27;One valid choice for the &#x27; + item + &#x27; list item starts with &#x27; + begins(example) + &#x27;.&#x27;,
+        &#x27;Try &#x27; + example + &#x27; for the &#x27; + item + &#x27; list item.&#x27;][level];
+    },
+    (data,level) =&gt; {
+      const target = games[2].target(data);
+      const direction = {north:&#x27;Start at the tent and move one square up.&#x27;,east:&#x27;Start at the lighthouse and move one square right.&#x27;}[data[1]];
+      const column = target%2 ? &#x27;right&#x27; : &#x27;left&#x27;;
+      const row = target&lt;2 ? &#x27;top&#x27; : &#x27;bottom&#x27;;
+      return [direction ?? &#x27;Match the object in the question to one of the illustrated landmarks.&#x27;,
+        &#x27;Look in the &#x27; + row + &#x27; row.&#x27;, &#x27;Choose the &#x27; + row + &#x27;-&#x27; + column + &#x27; square.&#x27;][level];
+    },
+    ([events,,year,margin],level) =&gt; {
+      const mismatch = events.findIndex((event,index) =&gt; read(&#x27;order&#x27;+index)!==event);
+      if (!read(&#x27;year&#x27;).trim() &amp;&amp; mismatch&lt;0) return &#x27;The year was in the &#x27; + Math.floor(year/10)*10 + &#x27;s.&#x27;;
+      const guess = Number(read(&#x27;year&#x27;));
+      if (mismatch&lt;0 || (level&gt;0 &amp;&amp; Math.abs(guess-year)&gt;margin)) {
+        return [&#x27;The year was &#x27; + (guess&lt;year ? &#x27;later&#x27; : &#x27;earlier&#x27;) + &#x27; than your guess.&#x27;,
+          &#x27;The year was in the &#x27; + Math.floor(year/10)*10 + &#x27;s.&#x27;,
+          &#x27;The year was &#x27; + year + &#x27;.&#x27;][level];
+      }
+      return [&#x27;Recheck which event happened &#x27; + ordinal[mismatch] + &#x27;.&#x27;,
+        &#x27;Put &#x27; + events[mismatch] + &#x27; in the &#x27; + ordinal[mismatch] + &#x27; position.&#x27;,
+        &#x27;The order is &#x27; + events.join(&#x27; → &#x27;) + &#x27;.&#x27;][level];
+    },
+    ([clues,answer],level) =&gt; {
+      const nextClue = Math.max(level+1,state.card.revealed);
+      if (nextClue&lt;clues.length &amp;&amp; level&lt;2) return clues[nextClue];
+      return &#x27;The answer starts with &#x27; + begins(answer,level+1) + &#x27;.&#x27;;
+    },
+    (categories,level) =&gt; {
+      const answer = categories[state.card.category][2];
+      const key = mainAnswer(answer);
+      return [&#x27;The clue is in &#x27; + categories[state.card.category][0] + &#x27;. &#x27; +
+        (/^\d/.test(key) ? &#x27;Think of a number.&#x27; : &#x27;The answer starts with &#x27; + begins(answer) + &#x27;.&#x27;),
+        /^\d/.test(key) ? &#x27;The answer has &#x27; + key.length + &#x27; digit&#x27; + (key.length===1 ? &#x27;.&#x27; : &#x27;s.&#x27;) :
+          &#x27;It starts with &#x27; + begins(answer,2) + &#x27; and has &#x27; + key.split(&#x27; &#x27;).map(word =&gt; word.length).join(&#x27;–&#x27;) + &#x27; letters&#x27; + (key.includes(&#x27; &#x27;) ? &#x27; across its words.&#x27; : &#x27;.&#x27;),
+        &#x27;The answer is &#x27; + (/^\d/.test(key) ? key : begins(answer,Math.max(3,key.length-2))) + &#x27;.&#x27;][level];
+    },
+    ([,,across,down],level) =&gt; {
+      const acrossRight = matches(read(&#x27;a0&#x27;)+read(&#x27;middle&#x27;)+read(&#x27;a2&#x27;),across);
+      const downRight = matches(read(&#x27;d0&#x27;)+read(&#x27;middle&#x27;)+read(&#x27;d2&#x27;),down);
+      if (level===0) return downRight ? &#x27;Down is right. Recheck the Across definition.&#x27; :
+        &#x27;Find the Down answer inside another word in its clue.&#x27;;
+      if (level===1) return &#x27;Both answers share &#x27; + across[1] + &#x27; in the center square.&#x27;;
+      return acrossRight ? &#x27;Down begins with &#x27; + down.slice(0,2) + &#x27;…&#x27; :
+        &#x27;Across begins with &#x27; + across.slice(0,2) + &#x27;… The Down answer starts with &#x27; + down[0] + &#x27;.&#x27;;
+    },
+    ([start,end,words],level) =&gt; {
+      const route = hasRun(start,end,words,4);
+      const path = [start,read(&#x27;step1&#x27;),read(&#x27;step2&#x27;),read(&#x27;step3&#x27;),end];
+      const badLink = path.slice(1).findIndex((word,i) =&gt; !isOneLetter(path[i],word));
+      if (badLink&lt;0 &amp;&amp; new Set(path).size===5) return &#x27;Your path changes one letter at every step. Check it when ready.&#x27;;
+      return [badLink&lt;0 ? &#x27;Use a different word at each step.&#x27; : &#x27;Check the one-letter change at step &#x27; + (badLink+1) + &#x27;.&#x27;,
+        &#x27;One path starts &#x27; + start + &#x27; → &#x27; + route[0] + &#x27;.&#x27;,
+        &#x27;Try &#x27; + start + &#x27; → &#x27; + route.slice(0,2).join(&#x27; → &#x27;) + &#x27; → … → &#x27; + end + &#x27;.&#x27;][level];
+    },
+    (rows,level) =&gt; {
+      const givens = rows.join(&#x27;&#x27;);
+      const solution = solveSudoku(givens);
+      const index = [...givens].findIndex((value,i) =&gt; value===&#x27;0&#x27; &amp;&amp; read(&#x27;s&#x27;+i)!==solution[i]);
+      if (index&lt;0) return &#x27;The grid is filled. Check it when ready.&#x27;;
+      const cell = squareLabel(index,4);
+      return [&#x27;Start by checking the row containing the first cell that needs work.&#x27;,
+        cell + &#x27; needs attention. Compare its row, column and 2×2 box.&#x27;,
+        cell + &#x27; should contain &#x27; + solution[index] + &#x27;.&#x27;][level];
+    },
+    (clues,level) =&gt; {
+      const solution = solveKakuro(clues);
+      const index = [...solution].findIndex((number,i) =&gt; read(&#x27;k&#x27;+i)!==number);
+      if (index&lt;0) return &#x27;The grid is filled. Check it when ready.&#x27;;
+      const cell = squareLabel(index,2);
+      return [&#x27;Start with the smallest sum and list the different digit pairs that could make it.&#x27;,
+        cell + &#x27; must fit both the row sum of &#x27; + clues[Math.floor(index/2)] + &#x27; and the column sum of &#x27; + clues[2+index%2] + &#x27;.&#x27;,
+        cell + &#x27; should contain &#x27; + solution[index] + &#x27;.&#x27;][level];
+    },
+    (clues,level) =&gt; {
+      const selected = [...task.querySelectorAll(&#x27;[data-edge][aria-pressed=true]&#x27;)].map(edge =&gt; Number(edge.dataset.edge));
+      const index = loopCells.findIndex((edges,i) =&gt; edges.filter(id =&gt; selected.includes(id)).length!==clues[i]);
+      const names = solveLoop(clues).split(&#x27;, &#x27;);
+      const edge = loopEdges.find(edge =&gt; names.includes(edgeName(edge))!==selected.includes(edge.index));
+      if (!edge) return &#x27;The loop is drawn. Check it when ready.&#x27;;
+      const cell = loopCells.findIndex(edges =&gt; edges.includes(edge.index));
+      const side = [&#x27;top&#x27;,&#x27;bottom&#x27;,&#x27;left&#x27;,&#x27;right&#x27;][loopCells[cell].indexOf(edge.index)];
+      return [clues.includes(4) ? &#x27;A cell marked 4 needs all four edges.&#x27; : &#x27;Count the selected sides around each cell.&#x27;,
+        index&lt;0 ? &#x27;Each side count matches. Check whether you have a single unbranched loop.&#x27; :
+          squareLabel(index,2) + &#x27; needs exactly &#x27; + clues[index] + &#x27; selected sides.&#x27;,
+        (selected.includes(edge.index) ? &#x27;Clear&#x27; : &#x27;Select&#x27;) + &#x27; the &#x27; + side + &#x27; edge of the cell at &#x27; + squareLabel(cell,2).toLowerCase() + &#x27;.&#x27;][level];
+    },
+    (rows,level) =&gt; {
+      const pixels = [...task.querySelectorAll(&#x27;.mg-pixel&#x27;)];
+      const image = rows.join(&#x27;&#x27;);
+      const index = [...image].findIndex((value,i) =&gt; (pixels[i]?.getAttribute(&#x27;aria-pressed&#x27;)===&#x27;true&#x27;)!==(value===&#x27;1&#x27;));
+      if (index&lt;0) return &#x27;The picture is filled. Check it when ready.&#x27;;
+      const row = Math.floor(index/5);
+      return [&#x27;Start with a row or column whose runs fill the whole line.&#x27;,
+        &#x27;Recheck row &#x27; + (row+1) + &#x27;. Its filled runs should be &#x27; + runs([...rows[row]]) + &#x27;.&#x27;,
+        squareLabel(index,5) + &#x27; should be &#x27; + (image[index]===&#x27;1&#x27; ? &#x27;filled.&#x27; : &#x27;empty.&#x27;)][level];
+    },
+    (code,level) =&gt; [
+      state.card.attempts.length ? &#x27;Keep the digits already in the right position and try moving any correct digits that are elsewhere.&#x27; :
+        &#x27;Try any three different digits from 1 to 6 to learn how many are in the code.&#x27;,
+      &#x27;One digit in the code is &#x27; + code[0] + &#x27;.&#x27;,
+      &#x27;The code starts &#x27; + code.slice(0,2) + &#x27;…&#x27;][level],
+    ([,answers,indexes],level) =&gt; {
+      const letters = huntLetters(answers,indexes);
+      const index = incorrectHuntClue(answers,letters);
+      if (index&gt;=0) {
+        const label = &#x27;Clue &#x27; + (index+1);
+        return [&#x27;Look for the full word, then count to letter &#x27;+indexes[index]+&#x27;.&#x27;,
+          label + &#x27; has a &#x27; + answers[index].length + &#x27;-letter answer starting with &#x27; + begins(answers[index]) + &#x27;.&#x27;,
+          label + &#x27; is &#x27; + answers[index] + &#x27;. Take letter &#x27; + indexes[index] + &#x27;.&#x27;][level];
+      }
+      return [&#x27;Put the requested letters together in clue order.&#x27;,
+        &#x27;The first extracted letter is &#x27; + letters[0] + &#x27;.&#x27;,
+        &#x27;The three letters, in order, are &#x27; + letters.join(&#x27; · &#x27;) + &#x27;.&#x27;][level];
+    },
+    ([king,queen,black,move],level) =&gt; [
+      &#x27;Look for a queen move that checks the cornered king while your king protects the queen.&#x27;,
+      &#x27;Move the queen from &#x27; + queen + &#x27; to a square adjacent to both kings (&#x27; + king + &#x27; and &#x27; + black + &#x27;).&#x27;,
+      &#x27;Try moving the queen to &#x27; + move.split(&#x27;-&#x27;)[1] + &#x27;.&#x27;][level]
+  ];
+
+  const makeItem = (type,index) =&gt; {
+    let permutation = [];
+    const data = bank[type].variants[index];
+    if (type===2) {
+      permutation = shuffle([0,1,2,3]);
+      const landmark = permutation.indexOf(0);
+      if (data[1]===&#x27;north&#x27; &amp;&amp; landmark&lt;2) [permutation[landmark],permutation[landmark+2]] = [permutation[landmark+2],0];
+      if (data[1]===&#x27;east&#x27; &amp;&amp; landmark%2===1) [permutation[landmark],permutation[landmark-1]] = [permutation[landmark-1],0];
+    }
+    if (type===3) {
+      permutation = shuffle([0,1,2]);
+      if (permutation.join(&#x27;&#x27;)===&#x27;012&#x27;) permutation = [2,0,1];
+    }
+    return {type,index,permutation};
+  };
+
+  function play() {
+    closeClip();
+    const previousOpening = state.deck[0]?.type;
+    const types = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
+    const opener = shuffle(types.slice(0,3).filter(type =&gt; type!==previousOpening))[0];
+    const deck = [opener,...shuffle(types.filter(type =&gt; type!==opener))].map(type =&gt; {
+      const bag = state.bags[type];
+      if (!bag.length) {
+        bag.push(...shuffle(bank[type].variants.map((_,i) =&gt; i)));
+        if (bag.length&gt;1 &amp;&amp; bag.at(-1)===state.previous[type]) [bag[0],bag[bag.length-1]] = [bag[bag.length-1],bag[0]];
+      }
+      const index = bag.pop();
+      state.previous[type] = index;
+      return makeItem(type,index);
+    });
+    Object.assign(state,{deck,position:0,solved:0,score:0,number:state.number+1,card:newCard(),feedback:null,finished:false});
+    render();
+    el(&#x27;title&#x27;).setAttribute(&#x27;tabindex&#x27;,&#x27;-1&#x27;);
+    el(&#x27;title&#x27;).focus();
+    save();
+  }
+
+  function updateHelp() {
+    el(&#x27;help&#x27;).textContent = state.deck.length &amp;&amp; !state.finished ?
+      rules().title + &#x27; — &#x27; + rules().how :
+      &#x27;Press Play for 15 challenges. Tap Hint when you want help. Use Skip to see a solution and move on.&#x27;;
+  }
+
+  let clipStep = 0;
+  let clipTimer = null;
+
+  function pauseClip() {
+    if (clipTimer!==null) window.clearTimeout(clipTimer);
+    clipTimer = null;
+  }
+
+  function closeClip() {
+    pauseClip();
+    el(&#x27;clip&#x27;).hidden = true;
+    el(&#x27;clip-button&#x27;).setAttribute(&#x27;aria-expanded&#x27;,&#x27;false&#x27;);
+  }
+
+  function drawNonogramPractice(rows) {
+    const [answer] = nonogramPractice.at(-1);
+    const solution = answer.map(row =&gt; [...row].map(cell =&gt; cell===&#x27;#&#x27; ? &#x27;1&#x27; : &#x27;0&#x27;));
+    const cells = rows.map(row =&gt; [...row]);
+    const clue = (label, scope, marks) =&gt;
+      &#x27;&lt;th scope=&quot;&#x27;+scope+&#x27;&quot;&#x27;+(marks.filter(mark =&gt; mark===&#x27;+&#x27;).length&gt;1 ? &#x27; class=&quot;mg-clip-active-clue&quot;&#x27; : &#x27;&#x27;)+&#x27;&gt;&#x27;+label+&#x27;&lt;/th&gt;&#x27;;
+    const states = {
+      &#x27;.&#x27;:[&#x27;&#x27;,&#x27;Empty&#x27;,&#x27;&#x27;],
+      &#x27;+&#x27;:[&#x27; mg-clip-tap&#x27;,&#x27;Tap this square&#x27;,&#x27;•&#x27;],
+      &#x27;#&#x27;:[&#x27; mg-clip-filled&#x27;,&#x27;Filled&#x27;,&#x27;✓&#x27;]
+    };
+    return &#x27;&lt;table aria-label=&quot;Practice nonogram with row and column clues&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&#x27;+
+      solution[0].map((_,i) =&gt; clue(runs(column(solution,i)),&#x27;col&#x27;,column(cells,i))).join(&#x27;&#x27;)+
+      &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;+cells.map((row,i) =&gt; &#x27;&lt;tr&gt;&#x27;+clue(runs(solution[i]),&#x27;row&#x27;,row)+
+        row.map(mark =&gt; {
+          const [style,label,symbol] = states[mark];
+          return &#x27;&lt;td aria-label=&quot;&#x27;+label+&#x27;&quot;&gt;&lt;span class=&quot;mg-clip-square&#x27;+style+&#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+symbol+&#x27;&lt;/span&gt;&lt;/td&gt;&#x27;;
+        }).join(&#x27;&#x27;)+&#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;;
+  }
+
+  function showClipStep() {
+    const frames = clips[current().type];
+    const [frame,caption] = frames[clipStep];
+    const atEnd = clipStep===frames.length-1;
+    el(&#x27;clip-stage&#x27;).setAttribute(&#x27;aria-live&#x27;,clipTimer===null ? &#x27;polite&#x27; : &#x27;off&#x27;);
+    const isGrid = Array.isArray(frame);
+    el(&#x27;clip-frame&#x27;).hidden = isGrid;
+    el(&#x27;clip-grid&#x27;).hidden = !isGrid;
+    if (isGrid) el(&#x27;clip-grid&#x27;).innerHTML = drawNonogramPractice(frame);
+    else el(&#x27;clip-frame&#x27;).textContent = frame;
+    el(&#x27;clip-caption&#x27;).textContent = caption;
+    el(&#x27;clip-step&#x27;).textContent = &#x27;Step &#x27;+(clipStep+1)+&#x27; of &#x27;+frames.length;
+    el(&#x27;clip-next&#x27;).disabled = atEnd;
+    el(&#x27;clip-play&#x27;).textContent = clipTimer!==null ? &#x27;Pause clip&#x27; : atEnd ? &#x27;Replay clip&#x27; : &#x27;Play clip&#x27;;
+  }
+
+  function scheduleClipStep() {
+    clipTimer = window.setTimeout(() =&gt; {
+      clipStep++;
+      clipTimer = null;
+      if (clipStep&lt;clips[current().type].length-1) scheduleClipStep();
+      else showClipStep();
+    },4200);
+    showClipStep();
+  }
+
+  function toggleClip() {
+    if (!el(&#x27;clip&#x27;).hidden) {
+      closeClip();
+      return;
+    }
+    clipStep = 0;
+    el(&#x27;clip-title&#x27;).textContent = rules().title+&#x27; example&#x27;;
+    el(&#x27;clip&#x27;).hidden = false;
+    el(&#x27;clip-button&#x27;).setAttribute(&#x27;aria-expanded&#x27;,&#x27;true&#x27;);
+    if (window.matchMedia?.(&#x27;(prefers-reduced-motion: reduce)&#x27;)?.matches) showClipStep();
+    else scheduleClipStep();
+  }
+
+  function drawFeedback() {
+    const feedback = state.feedback;
+    el(&#x27;feedback&#x27;).dataset.kind = feedback?.kind ?? &#x27;&#x27;;
+    el(&#x27;feedback&#x27;).textContent = feedback?.text ?? &#x27;&#x27;;
+    const hintText = feedback?.complete ? &#x27;&#x27; : state.card.hintText;
+    if (el(&#x27;hint&#x27;).textContent!==hintText) el(&#x27;hint&#x27;).textContent = hintText;
+  }
+
+  function hintAvailable() {
+    return !state.feedback?.complete &amp;&amp; (current().type!==5 || state.card.category!==null);
+  }
+
+  function drawActions() {
+    const complete = state.feedback?.complete;
+    const control = el(&#x27;check&#x27;);
+    control.dataset.action = complete ? &#x27;next&#x27; : &#x27;check&#x27;;
+    control.textContent = complete ? (state.position===14 ? &#x27;See results&#x27; : &#x27;Next challenge →&#x27;) :
+      current().type===5 &amp;&amp; state.card.category===null ? &#x27;Reveal question&#x27; : &#x27;Check answer&#x27;;
+    el(&#x27;skip&#x27;).hidden = Boolean(complete);
+    const hintButton = el(&#x27;hint-button&#x27;);
+    const used = state.card.hintsUsed;
+    hintButton.hidden = !hintAvailable();
+    hintButton.disabled = used&gt;=4;
+    hintButton.textContent = [&#x27;Hint&#x27;,&#x27;Next hint&#x27;,&#x27;Next hint&#x27;,&#x27;Show solution&#x27;,&#x27;Solution shown&#x27;][used];
+    if (complete) task.querySelectorAll(&#x27;input,button,select&#x27;).forEach(input =&gt; { input.disabled = true; });
+  }
+
+  const draftFields = &#x27;input[name],select[name]&#x27;;
+
+  function render() {
+    const started = state.deck.length &gt; 0;
+    el(&#x27;home&#x27;).hidden = started;
+    el(&#x27;round&#x27;).hidden = !started || state.finished;
+    el(&#x27;results&#x27;).hidden = !state.finished;
+    el(&#x27;clip-button&#x27;).hidden = !started || state.finished;
+    updateHelp();
+    if (!started) return;
+    if (state.finished) {
+      el(&#x27;summary&#x27;).textContent = &#x27;You solved &#x27; + state.solved + &#x27; of 15 challenges and earned &#x27; + state.score + &#x27; points.&#x27;;
+      return;
+    }
+    const {type} = current();
+    const {title,family} = rules();
+    el(&#x27;progress-label&#x27;).textContent = &#x27;Challenge &#x27; + (state.position+1) + &#x27; of 15 · &#x27; + state.score + &#x27; pts&#x27;;
+    el(&#x27;progress&#x27;).innerHTML = state.deck.map((_,i) =&gt; &#x27;&lt;span class=&quot;&#x27; + (i&lt;state.position ? &#x27;done&#x27; : i===state.position ? &#x27;current&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+    el(&#x27;format&#x27;).textContent = family;
+    el(&#x27;format&#x27;).className = &#x27;mg-format &#x27; + ({&#x27;Wordplay&#x27;:&#x27;words&#x27;,&#x27;Logic&#x27;:&#x27;logic&#x27;,&#x27;Chess&#x27;:&#x27;chess&#x27;,&#x27;Puzzle Hunt&#x27;:&#x27;hunt&#x27;}[family] ?? &#x27;&#x27;);
+    el(&#x27;title&#x27;).textContent = title;
+    task.innerHTML = games[type].draw(variant());
+    for (const field of task.querySelectorAll(draftFields)) {
+      const value = state.card.draft[field.name];
+      if (typeof value !== &#x27;string&#x27;) continue;
+      if (field.type===&#x27;radio&#x27;) field.checked = field.value===value;
+      else field.value = value;
+    }
+    drawFeedback();
+    drawActions();
+  }
+
+  function check() {
+    if (state.feedback?.complete) return;
+    const {type} = current();
+    const game = games[type];
+    const data = variant();
+    const result = game.check(data);
+    if (result.redraw) {
+      state.feedback = null;
+      render();
+      task.querySelector(&#x27;input&#x27;)?.focus();
+      save();
+      return;
+    }
+    if (result.solved) {
+      state.feedback = {text:result.text,kind:&#x27;ok&#x27;,complete:true,solved:true};
+      state.score += result.points;
+      state.solved++;
+      if (type===14) render();
+    } else if (result.incomplete) {
+      state.feedback = {text:result.text,kind:&#x27;error&#x27;};
+    } else {
+      const wagerLost = type===5 &amp;&amp; state.card.misses===0;
+      if (wagerLost) state.score -= state.card.stake;
+      state.card.misses++;
+      const status = type===12 || type===13 ? result.text : &#x27;Incorrect. Try again.&#x27;;
+      state.feedback = {text:(wagerLost ? &#x27;Wager lost. &#x27; : &#x27;&#x27;)+status,kind:&#x27;error&#x27;};
+    }
+    el(&#x27;progress-label&#x27;).textContent = &#x27;Challenge &#x27; + (state.position+1) + &#x27; of 15 · &#x27; + state.score + &#x27; pts&#x27;;
+    drawFeedback();
+    drawActions();
+    save();
+  }
+
+  function requestHint() {
+    const level = state.card.hintsUsed;
+    if (!hintAvailable() || level&gt;=4) return;
+    const {type} = current();
+    const data = variant();
+    state.card.hintText = level===3 ? &#x27;Solution — &#x27;+games[type].solution(data) : &#x27;Hint &#x27;+(level+1)+&#x27; — &#x27;+hints[type](data,level);
+    state.card.hintsUsed++;
+    el(&#x27;hint&#x27;).textContent = state.card.hintText;
+    drawActions();
+    save();
+  }
+
+  function skip() {
+    const solution = games[current().type].solution(variant());
+    state.feedback = {text:solution ? &#x27;One answer — &#x27; + solution : &#x27;Challenge skipped.&#x27;,kind:&#x27;ok&#x27;,complete:true,solved:false};
+    drawFeedback();
+    drawActions();
+    el(&#x27;check&#x27;).focus();
+    save();
+  }
+
+  function next() {
+    closeClip();
+    state.finished = state.position===14;
+    if (!state.finished) state.position++;
+    state.card = newCard();
+    state.feedback = null;
+    render();
+    if (state.finished) el(&#x27;results&#x27;).querySelector(&#x27;button&#x27;).focus();
+    else el(&#x27;title&#x27;).focus();
+    save();
+  }
+
+  function pickSquare(square) {
+    const [king,queen] = variant();
+    const card = state.card;
+    if ([king,queen].includes(square)) {
+      card.from = card.from===square ? &#x27;&#x27; : square;
+      card.to = &#x27;&#x27;;
+    } else if (card.from) {
+      card.to = square;
+    }
+    task.querySelectorAll(&#x27;[data-square]&#x27;).forEach(cell =&gt; {
+      cell.setAttribute(&#x27;aria-pressed&#x27;,String([card.from,card.to].includes(cell.dataset.square)));
+    });
+    el(&#x27;move&#x27;).textContent = card.to ? card.from + &#x27; → &#x27; + card.to :
+      card.from ? card.from + &#x27; selected. Choose a destination.&#x27; : &#x27;Choose a white piece.&#x27;;
+    save();
+  }
+
+  function reveal(button) {
+    state.card.revealed++;
+    const li = document.createElement(&#x27;li&#x27;);
+    li.textContent = variant()[0][state.card.revealed-1];
+    el(&#x27;clues&#x27;).append(li);
+    button.disabled = state.card.revealed===3;
+    save();
+  }
+
+  function save() {
+    if (typeof window.openai?.setWidgetState === &#x27;function&#x27;) {
+      window.openai.setWidgetState({
+        modelContent:{round:state.number,challenge:state.finished ? &#x27;Round complete&#x27; : rules().title,solved:state.solved,points:state.score},
+        privateContent:{version:1,state}
+      }).catch(() =&gt; {});
+    }
+  }
+
+  function restore(snapshot) {
+    if (snapshot?.privateContent?.version!==1) return;
+    const saved = snapshot.privateContent.state;
+    if (!saved || saved.deck?.length!==15 || !saved.deck.every(({type,index}) =&gt; Boolean(bank[type]?.variants[index])) ||
+        !Number.isInteger(saved.position) || saved.position&lt;0 || saved.position&gt;=15 || saved.bags?.length!==bank.length) return;
+    state = {...saved,card:{...newCard(),...saved.card}};
+    if (state.feedback?.kind===&#x27;hint&#x27;) state.feedback = null;
+    el(&#x27;title&#x27;).setAttribute(&#x27;tabindex&#x27;,&#x27;-1&#x27;);
+    render();
+  }
+
+  el(&#x27;help-button&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    el(&#x27;help&#x27;).hidden = !el(&#x27;help&#x27;).hidden;
+    el(&#x27;help-button&#x27;).setAttribute(&#x27;aria-expanded&#x27;,String(!el(&#x27;help&#x27;).hidden));
+  });
+  el(&#x27;clip-button&#x27;).addEventListener(&#x27;click&#x27;,toggleClip);
+  el(&#x27;clip-play&#x27;).addEventListener(&#x27;click&#x27;,() =&gt; {
+    if (clipTimer!==null) {
+      pauseClip();
+      showClipStep();
+      return;
+    }
+    if (clipStep===clips[current().type].length-1) clipStep = 0;
+    scheduleClipStep();
+  });
+  el(&#x27;clip-next&#x27;).addEventListener(&#x27;click&#x27;,() =&gt; {
+    pauseClip();
+    clipStep = Math.min(clipStep+1,clips[current().type].length-1);
+    showClipStep();
+  });
+  task.addEventListener(&#x27;input&#x27;,({target}) =&gt; {
+    if (!target.matches(draftFields) || target.disabled || (target.type===&#x27;radio&#x27; &amp;&amp; !target.checked)) return;
+    if (target.value) state.card.draft[target.name] = target.value;
+    else delete state.card.draft[target.name];
+    save();
+  });
+  const handlers = {play,check,hint:requestHint,skip,next,clue:reveal,square:button =&gt; pickSquare(button.dataset.square),
+    toggle:button =&gt; button.setAttribute(&#x27;aria-pressed&#x27;,String(button.getAttribute(&#x27;aria-pressed&#x27;)!==&#x27;true&#x27;))};
+  root.addEventListener(&#x27;click&#x27;, event =&gt; {
+    const button = event.target.closest(&#x27;button[data-action]&#x27;);
+    if (button &amp;&amp; !button.disabled) handlers[button.dataset.action]?.(button);
+  });
+  root.addEventListener(&#x27;keydown&#x27;, event =&gt; {
+    if (event.key===&#x27;Enter&#x27; &amp;&amp; event.target.matches(&#x27;input:not([type=radio])&#x27;) &amp;&amp; !state.feedback?.complete) {
+      event.preventDefault();
+      check();
+    }
+  });
+  render();
+  restore(window.openai?.widgetState);
+  window.addEventListener(&#x27;openai:set_globals&#x27;,event =&gt; {
+    if (!state.deck.length) restore(event.detail?.globals?.widgetState);
+  });
+})();
+&lt;/script&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  let positioningReady = window.FloatingUIDOM
+    ? Promise.resolve(window.FloatingUIDOM)
+    : null;
+  const loadScript = (src) =&gt; new Promise((resolve, reject) =&gt; {
+    const script = document.createElement(&quot;script&quot;);
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () =&gt; {
+      script.remove();
+      reject(new Error(&quot;Could not load tooltip positioning&quot;));
+    };
+    document.head.appendChild(script);
+  });
+  const loadPositioning = async () =&gt; {
+    const domUrl = &quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;;
+    const preload = document.createElement(&quot;link&quot;);
+    preload.rel = &quot;preload&quot;;
+    preload.as = &quot;script&quot;;
+    preload.href = domUrl;
+    document.head.appendChild(preload);
+    try {
+      if (window.FloatingUICore == null) {
+        await loadScript(&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;);
+      }
+      await loadScript(domUrl);
+      return window.FloatingUIDOM;
+    } finally {
+      preload.remove();
+    }
+  };
+  const getPositioning = () =&gt; positioningReady ??= loadPositioning().catch((error) =&gt; {
+    positioningReady = null;
+    throw error;
+  });
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) =&gt; {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest(&quot;[data-tooltip]&quot;);
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating, { computePosition, flip, offset, shift, size }) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    const request = positionRequest;
+    void getPositioning().then((positioning) =&gt; {
+      if (request !== positionRequest || !trigger.isConnected) return;
+      autoUpdateCleanup = positioning.autoUpdate(trigger, floating, () =&gt; {
+        updatePosition(trigger, floating, positioning);
+      });
+    }).catch(() =&gt; {
+      if (request === positionRequest) closeTooltip(false);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handlePointer = (event) =&gt; {
+    lastPointerWasTouch =
+      event.type === &quot;pointerdown&quot; &amp;&amp; event.pointerType === &quot;touch&quot;;
+  };
+  const handleTouchClick = (event) =&gt; {
+    const isTouch = event.pointerType === &quot;touch&quot; || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch &amp;&amp; activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() =&gt; {
+      if (activeTrigger === trigger &amp;&amp; !trigger.isConnected) {
+        closeTooltip(false);
+      }
+    }, 0);
+  };
+  const handleLeave = (event) =&gt; {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) =&gt; {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  const discoverRoots = (node) =&gt; {
+    if (node.shadowRoot) listen(node.shadowRoot);
+    for (const element of node.querySelectorAll(&quot;*&quot;)) {
+      if (element.shadowRoot) listen(element.shadowRoot);
+    }
+  };
+  const listen = (root) =&gt; {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) =&gt; {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host &amp;&amp; !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger &amp;&amp; !activeTrigger.isConnected) closeTooltip(false);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    roots.set(root, () =&gt; {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-tabs&quot;&gt;
+(() =&gt; {
+  const selector = &#x27;.nav[role=&quot;tablist&quot;] [role=&quot;tab&quot;]&#x27;;
+  const disabled = &#x27;:disabled,[aria-disabled=&quot;true&quot;]&#x27;;
+  const selectTab = (selected) =&gt; {
+    const panelId = selected.getAttribute(&quot;aria-controls&quot;);
+    for (const tab of selected.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;)) {
+      const active = tab === selected;
+      tab.classList.toggle(&quot;active&quot;, active);
+      tab.setAttribute(&quot;aria-selected&quot;, String(active));
+      const id = tab.getAttribute(&quot;aria-controls&quot;);
+      const panel = id &amp;&amp; document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden &amp;&amp; selected.id) {
+          panel.setAttribute(&quot;aria-labelledby&quot;, selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) =&gt; {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === &quot;click&quot;) {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;),
+    ).filter((candidate) =&gt; !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === &quot;ArrowRight&quot; || event.key === &quot;ArrowDown&quot;) {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === &quot;ArrowLeft&quot; || event.key === &quot;ArrowUp&quot;) {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === &quot;Home&quot;) {
+      next = 0;
+    } else if (event.key === &quot;End&quot;) {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll(&#x27;.nav[role=&quot;tablist&quot;]&#x27;)) {
+    const selected =
+      list.querySelector(&#x27;[role=&quot;tab&quot;][aria-selected=&quot;true&quot;]&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;].active&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;]&#x27;);
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener(&quot;click&quot;, interact);
+  document.addEventListener(&quot;keydown&quot;, interact);
+  window.addEventListener(&quot;pagehide&quot;, () =&gt; {
+    document.removeEventListener(&quot;click&quot;, interact);
+    document.removeEventListener(&quot;keydown&quot;, interact);
+  }, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-carousel&quot;&gt;
+  (() =&gt; {
+    for (const root of document.querySelectorAll(&quot;.viz-carousel&quot;)) {
+      const panels = Array.from(
+        root.querySelectorAll(&quot;:scope &gt; [data-variant]&quot;),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute(&quot;role&quot;, &quot;group&quot;);
+      panels.forEach((panel, index) =&gt; {
+        panel.hidden = index !== 0;
+        panel.setAttribute(&quot;role&quot;, &quot;group&quot;);
+        if (!panel.hasAttribute(&quot;aria-label&quot;)) {
+          panel.setAttribute(&quot;aria-label&quot;, panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement(&quot;div&quot;);
+      controls.className = &quot;viz-carousel-controls&quot;;
+      // Portable copy of the settings dropdown&#x27;s legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-previous cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;details class=&quot;viz-carousel-picker&quot;&gt;
+        &lt;summary class=&quot;cursor-interaction&quot;&gt;
+          &lt;span class=&quot;viz-carousel-count tabular-nums&quot;&gt;&lt;/span&gt;
+          &lt;span class=&quot;viz-carousel-name&quot;&gt;&lt;/span&gt;
+          &lt;svg class=&quot;viz-carousel-caret&quot; width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 20 21&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+            &lt;path d=&quot;M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z&quot; fill=&quot;currentColor&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0.6&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/summary&gt;
+        &lt;div class=&quot;viz-carousel-options&quot;&gt;&lt;/div&gt;
+      &lt;/details&gt;
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-next cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+      const previous = controls.querySelector(&quot;.viz-carousel-previous&quot;);
+      const next = controls.querySelector(&quot;.viz-carousel-next&quot;);
+      const picker = controls.querySelector(&quot;.viz-carousel-picker&quot;);
+      const summary = picker.querySelector(&quot;summary&quot;);
+      const count = controls.querySelector(&quot;.viz-carousel-count&quot;);
+      const name = controls.querySelector(&quot;.viz-carousel-name&quot;);
+      const options = controls.querySelector(&quot;.viz-carousel-options&quot;);
+      const status = document.createElement(&quot;span&quot;);
+      status.className = &quot;sr-only&quot;;
+      status.setAttribute(&quot;role&quot;, &quot;status&quot;);
+      status.setAttribute(&quot;aria-live&quot;, &quot;polite&quot;);
+      status.setAttribute(&quot;aria-atomic&quot;, &quot;true&quot;);
+      previous.setAttribute(
+        &quot;aria-label&quot;,
+        root.dataset.previousLabel ?? &quot;Previous variant&quot;,
+      );
+      next.setAttribute(&quot;aria-label&quot;, root.dataset.nextLabel ?? &quot;Next variant&quot;);
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener(&quot;pointerdown&quot;, (event) =&gt; {
+        summaryPointerHandled =
+          event.pointerType === &quot;mouse&quot; &amp;&amp; event.button === 0 &amp;&amp; !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener(&quot;click&quot;, (event) =&gt; {
+        if (summaryPointerHandled &amp;&amp; event.detail &gt; 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) =&gt; {
+        const choice = document.createElement(&quot;button&quot;);
+        choice.type = &quot;button&quot;;
+        choice.className = &quot;cursor-interaction&quot;;
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener(&quot;click&quot;, () =&gt; {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener(&quot;pointerup&quot;, (event) =&gt; {
+          if (
+            picker.open &amp;&amp;
+            event.pointerType === &quot;mouse&quot; &amp;&amp;
+            event.button === 0 &amp;&amp;
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) =&gt; {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) =&gt; {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            &quot;aria-current&quot;,
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+        if (event.key === &quot;Escape&quot; &amp;&amp; picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === &quot;ArrowDown&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === &quot;ArrowUp&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open &amp;&amp; event.key === &quot;Home&quot;) {
+          nextIndex = 0;
+        } else if (picker.open &amp;&amp; event.key === &quot;End&quot;) {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) =&gt; {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () =&gt; {
+        mousePointerId = null;
+      };
+      const sizePicker = () =&gt; {
+        root.style.setProperty(
+          &quot;--viz-carousel-picker-height&quot;,
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener(&quot;toggle&quot;, sizePicker);
+      window.addEventListener(&quot;resize&quot;, sizePicker);
+      document.addEventListener(&quot;pointerdown&quot;, dismiss);
+      document.addEventListener(&quot;pointerup&quot;, endPointerSelection);
+      document.addEventListener(&quot;pointercancel&quot;, endPointerSelection);
+      window.addEventListener(&quot;blur&quot;, endPointerSelection);
+      window.addEventListener(
+        &quot;pagehide&quot;,
+        () =&gt; {
+          document.removeEventListener(&quot;pointerdown&quot;, dismiss);
+          document.removeEventListener(&quot;pointerup&quot;, endPointerSelection);
+          document.removeEventListener(&quot;pointercancel&quot;, endPointerSelection);
+          window.removeEventListener(&quot;blur&quot;, endPointerSelection);
+          window.removeEventListener(&quot;resize&quot;, sizePicker);
+        },
+        { once: true },
+      );
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+
+<script>(() => {
+  const frame = document.getElementById("codex-visualization");
+  if (!(frame instanceof HTMLIFrameElement)) {
+    return;
+  }
+  const isShare = document.documentElement.classList.contains(
+    "visualization-share-root",
+  );
+  let viewportHeight = globalThis.innerHeight;
+  let sizeFingerprint = null;
+  let sizeWriteTimeout;
+  let lastSize = null;
+  let pendingSize = null;
+  const storageKey = `codex:visualization-widget-state-v2:${JSON.stringify([
+    globalThis.location.pathname,
+    globalThis.location.search,
+  ])}`;
+  const sizeStorageKey = `${storageKey}:share-size-v1`;
+  const parseState = (serializedState) => {
+    if (
+      typeof serializedState !== "string" ||
+      new TextEncoder().encode(serializedState).length > 16 * 1024
+    ) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    /** @type {unknown} */
+    const state = JSON.parse(serializedState);
+    if (
+      state == null ||
+      typeof state !== "object" ||
+      Array.isArray(state) ||
+      ("imageIds" in state &&
+        (!Array.isArray(state.imageIds) || state.imageIds.length > 0))
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const storedState = { modelContent: null, privateContent: null, ...state };
+    const canonicalState = JSON.stringify(
+      storedState,
+      (_key, /** @type {unknown} */ value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          throw new TypeError("Widget state must contain finite numbers");
+        }
+        return value;
+      },
+    );
+    if (new TextEncoder().encode(canonicalState).length > 16 * 1024) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    return storedState;
+  };
+  let storage = null;
+  let state = null;
+  try {
+    const localStorage = globalThis.localStorage;
+    const probeKey = `${storageKey}:probe`;
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    storage = localStorage;
+    const savedState = storage.getItem(storageKey);
+    if (savedState != null) {
+      try {
+        state = parseState(savedState);
+      } catch {
+        // Invalid saved state does not disable future writes.
+      }
+    }
+  } catch {
+    storage = null;
+  }
+  const persistSize = () => {
+    globalThis.clearTimeout(sizeWriteTimeout);
+    if (pendingSize == null) {
+      return;
+    }
+    try {
+      storage?.setItem(sizeStorageKey, pendingSize);
+    } catch {
+      // A denied or full cache must not affect the visualization.
+    }
+    pendingSize = null;
+  };
+  if (isShare) {
+    globalThis.addEventListener("pagehide", persistSize);
+  }
+  const initialGlobals = {
+    widgetState: state,
+    statePersistence: storage == null ? "none" : "local",
+  };
+
+  const channel = new MessageChannel();
+  channel.port1.addEventListener("message", (event) => {
+    const data = event.data;
+    if (typeof data !== "object" || data == null) {
+      return;
+    }
+    if (data.type === "widget-state-write") {
+      if (!Number.isSafeInteger(data.id) || data.id <= 0) {
+        return;
+      }
+      let ok = false;
+      try {
+        if (storage != null) {
+          const state = parseState(data.state);
+          storage.setItem(storageKey, JSON.stringify(state));
+          ok = true;
+        }
+      } catch {
+        // Storage denial, quota limits, and invalid state return a failed receipt.
+      }
+      channel.port1.postMessage({
+        type: "widget-state-result",
+        id: data.id,
+        ok,
+      });
+      return;
+    }
+    if (data.type === "height") {
+      const height = data.height;
+      if (
+        typeof height !== "number" ||
+        !Number.isFinite(height) ||
+        height < 0
+      ) {
+        return;
+      }
+      if (height <= 10_000) {
+        const width = isShare && storage != null ? frame.clientWidth : null;
+        frame.style.height = Math.ceil(height) + "px";
+        if (isShare && storage != null) {
+          const size = JSON.stringify({
+            fingerprint: sizeFingerprint,
+            width,
+            viewportHeight: globalThis.innerHeight,
+            dark: globalThis.matchMedia("(prefers-color-scheme: dark)").matches,
+            scale: globalThis.devicePixelRatio,
+            height: Math.ceil(height),
+          });
+          if (size !== lastSize) {
+            lastSize = size;
+            pendingSize = size;
+            globalThis.clearTimeout(sizeWriteTimeout);
+            sizeWriteTimeout = globalThis.setTimeout(persistSize, 100);
+          }
+        }
+      }
+      if (isShare) {
+        // Keep unusually tall content accessible without accepting an unbounded height.
+        if (height > 10_000 && Number.parseFloat(frame.style.height) === 0) {
+          frame.style.removeProperty("height");
+        }
+        frame.scrolling = height > 10_000 ? "auto" : "no";
+        document.documentElement.classList.add("visualization-share-ready");
+      }
+      return;
+    }
+    if (data.type === "scroll-to") {
+      const top = data.top;
+      if (
+        typeof top === "number" &&
+        Number.isFinite(top) &&
+        top >= 0 &&
+        globalThis.navigator.userActivation?.isActive === true
+      ) {
+        globalThis.scrollTo({
+          top: Math.ceil(
+            globalThis.scrollY + frame.getBoundingClientRect().top + top,
+          ),
+        });
+      }
+      return;
+    }
+    if (data.type === "open-external") {
+      const rawHref = data.href;
+      if (typeof rawHref !== "string") {
+        return;
+      }
+      let href;
+      try {
+        const url = new URL(rawHref, document.baseURI);
+        if (url.protocol !== "https:") {
+          return;
+        }
+        href = url.href;
+      } catch {
+        return;
+      }
+      if (globalThis.navigator.userActivation?.isActive === true) {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      return;
+    }
+    if (data.type === "follow-up") {
+      const prompt = data.prompt;
+      if (
+        typeof prompt !== "string" ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      const title = data.title;
+      globalThis.prompt(typeof title === "string" ? title : prompt, prompt);
+    }
+  });
+  channel.port1.start();
+  const srcdoc = frame.dataset.srcdoc;
+  if (srcdoc == null) {
+    return;
+  }
+  globalThis.addEventListener("resize", () => {
+    const height = Number.parseFloat(frame.style.height);
+    if (!isShare && (!Number.isFinite(height) || height <= viewportHeight)) {
+      frame.style.removeProperty("height");
+    }
+    viewportHeight = globalThis.innerHeight;
+    channel.port1.postMessage({ type: "measure" });
+  });
+  frame.addEventListener(
+    "load",
+    () => {
+      frame.contentWindow?.postMessage(
+        { type: "codex-visualization-initialize" },
+        "*",
+        [channel.port2],
+      );
+    },
+    { once: true },
+  );
+  // Match the trusted bootstrap element, not the same text in an authored title.
+  const frameHtml = srcdoc.replace(
+    '<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__<\/script>',
+    () =>
+      '<script type="application/json" id="codex-visualization-widget-state">' +
+      JSON.stringify(initialGlobals).replaceAll("<", "\\u003c") +
+      "<\/script>",
+  );
+  if (isShare && storage != null) {
+    // Fingerprint the rendered document, including restored widget state, without
+    // storing its content. This is a layout cache, not a security identity.
+    let hash = 5381;
+    for (let index = 0; index < frameHtml.length; index += 1) {
+      hash = (hash * 33 + frameHtml.charCodeAt(index)) % 4_294_967_296;
+    }
+    sizeFingerprint = hash.toString(36);
+    try {
+      const size = JSON.parse(storage.getItem(sizeStorageKey) ?? "null");
+      if (
+        size?.fingerprint === sizeFingerprint &&
+        size.width === frame.clientWidth &&
+        size.viewportHeight === globalThis.innerHeight &&
+        size.dark ===
+          globalThis.matchMedia("(prefers-color-scheme: dark)").matches &&
+        size.scale === globalThis.devicePixelRatio &&
+        typeof size.height === "number" &&
+        Number.isFinite(size.height) &&
+        size.height >= 0 &&
+        size.height <= 10_000
+      ) {
+        frame.style.height = size.height + "px";
+      }
+    } catch {
+      // Ignore missing or invalid cache entries and measure the live frame.
+    }
+  }
+  frame.srcdoc = frameHtml;
+  delete frame.dataset.srcdoc;
+})();
+</script>
+</body>
+</html>
