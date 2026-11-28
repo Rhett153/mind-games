@@ -2049,8 +2049,9 @@ html&gt;body{padding:0}&lt;/style&gt;
 }
 #mind-games .mg-clues { background: var(--mg-gold); padding: 8px 12px 8px 31px; border-radius: 9px; }
 #mind-games .mg-map { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 365px; gap: 6px; }
-#mind-games .mg-map .mg-choice { min-height: 68px; flex-direction: column; justify-content: center; }
-#mind-games .mg-emoji { font-size: 25px; line-height: 1; }
+#mind-games .mg-map-item { display: grid; justify-items: center; gap: 4px; }
+#mind-games .mg-map .mg-picture { display: grid; place-items: center; width: 100%; min-height: 65px; }
+#mind-games .mg-emoji { font-size: 34px; line-height: 1; }
 #mind-games .mg-matrix { border-collapse: collapse; margin: 10px 0; }
 #mind-games .mg-matrix th, #mind-games .mg-matrix td { border: 1px solid var(--mg-line); text-align: center; padding: 2px; }
 #mind-games .mg-matrix .mg-box { border-right: 2px solid var(--mg-muted); }
@@ -2089,6 +2090,10 @@ html&gt;body{padding:0}&lt;/style&gt;
 #mind-games .mg-square small { position: absolute; inset: auto 2px 1px auto; font: 9px/1 system-ui, sans-serif; }
 #mind-games .mg-square .white-piece { color: #fffceb; text-shadow: -1px 0 #20261f, 0 1px #20261f, 1px 0 #20261f, 0 -1px #20261f; }
 #mind-games .mg-results p { margin: 11px 0 18px; color: var(--mg-muted); }
+#mind-games .mg-results .mg-final-score {
+  display: grid; gap: 5px; margin: 18px 0 0; color: var(--mg-ink);
+}
+#mind-games .mg-final-score strong { font: 700 clamp(34px, 8vw, 60px)/1 Georgia, serif; }
 @media (max-width: 580px) {
   #mind-games .mg-home { min-height: 0; grid-template-columns: 1fr; gap: 16px; }
   #mind-games .mg-deck { grid-template-columns: repeat(6,1fr); max-width: none; transform: none; padding: 0; }
@@ -2150,6 +2155,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;/section&gt;
     &lt;section id=&quot;mg-results&quot; class=&quot;mg-results mg-card&quot; hidden&gt;
       &lt;h2&gt;Round complete&lt;/h2&gt;
+      &lt;p class=&quot;mg-final-score&quot;&gt;&lt;span class=&quot;mg-meta&quot;&gt;Final score&lt;/span&gt;&lt;strong id=&quot;mg-final-score&quot;&gt;&lt;/strong&gt;&lt;/p&gt;
       &lt;p id=&quot;mg-summary&quot;&gt;&lt;/p&gt;
       &lt;button class=&quot;mg-button mg-primary&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play again &amp;nbsp; →&lt;/button&gt;
     &lt;/section&gt;
@@ -2161,7 +2167,10 @@ html&gt;body{padding:0}&lt;/style&gt;
   const el = id =&gt; root.querySelector(&#x27;#mg-&#x27; + id);
   const task = el(&#x27;task&#x27;);
   const normalize = value =&gt; String(value ?? &#x27;&#x27;).normalize(&#x27;NFD&#x27;).replace(/[\u0300-\u036f]/g, &#x27;&#x27;).toLowerCase().trim().replace(/[^a-z0-9]/g, &#x27;&#x27;);
-  const matches = (value, answers) =&gt; answers.split(&#x27;|&#x27;).some(answer =&gt; normalize(value) === normalize(answer));
+  const matches = (value, answers) =&gt; {
+    const key = normalize(value);
+    return answers.split(&#x27;|&#x27;).some(answer =&gt; key ? key === normalize(answer) : value.trim() === answer);
+  };
   const shuffle = list =&gt; {
     const result = [...list];
     for (let index = result.length - 1; index &gt; 0; index--) {
@@ -2179,7 +2188,10 @@ html&gt;body{padding:0}&lt;/style&gt;
     ([value, label]) =&gt; &#x27;&lt;label class=&quot;mg-choice&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;&#x27; + name + &#x27;&quot; value=&quot;&#x27; + escape(value) + &#x27;&quot;&gt;&#x27; + label + &#x27;&lt;/label&gt;&#x27;
   ).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
   const options = (name, label, items) =&gt; &#x27;&lt;label class=&quot;mg-label&quot;&gt;&#x27; + escape(label) + &#x27;&lt;select name=&quot;&#x27; + name +
-    &#x27;&quot;&gt;&lt;option value=&quot;&quot;&gt;Choose…&lt;/option&gt;&#x27; + items.map(item =&gt; &#x27;&lt;option&gt;&#x27; + escape(item) + &#x27;&lt;/option&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/select&gt;&lt;/label&gt;&#x27;;
+    &#x27;&quot;&gt;&lt;option value=&quot;&quot;&gt;Choose…&lt;/option&gt;&#x27; + items.map(item =&gt; {
+      const [value,text] = Array.isArray(item) ? item : [item,item];
+      return &#x27;&lt;option value=&quot;&#x27;+escape(value)+&#x27;&quot;&gt;&#x27;+escape(text)+&#x27;&lt;/option&gt;&#x27;;
+    }).join(&#x27;&#x27;) + &#x27;&lt;/select&gt;&lt;/label&gt;&#x27;;
   const button = (action, label) =&gt; &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-small&quot; data-action=&quot;&#x27; + action + &#x27;&quot;&gt;&#x27; + label + &#x27;&lt;/button&gt;&#x27;;
   const correct = text =&gt; ({solved:true, text});
   const wrong = text =&gt; ({text});
@@ -2197,11 +2209,14 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;What chess piece moves in an L shape?&#x27;, &#x27;Knight|Knights&#x27;,&#x27;Name two other kinds of chess piece.&#x27;,&#x27;king|kings,queen|queens,rook|rooks,bishop|bishops,pawn|pawns&#x27;],
       [&#x27;What element has the symbol O?&#x27;, &#x27;Oxygen&#x27;,&#x27;Name two noble gases.&#x27;,&#x27;helium,neon,argon,krypton,xenon,radon,oganesson&#x27;]
     ]},
-    { title:&#x27;Picture Map&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Use the pictured landmarks to orient yourself, then select a square. North is the top of this map.&#x27;, variants:[
-      [&#x27;Where is the shark?&#x27;, &#x27;🦈&#x27;, [[&#x27;🐢&#x27;,&#x27;Turtle&#x27;],[&#x27;🦈&#x27;,&#x27;Shark&#x27;],[&#x27;🪼&#x27;,&#x27;Jellyfish&#x27;],[&#x27;🐙&#x27;,&#x27;Octopus&#x27;]]],
+    { title:&#x27;Picture Map&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;The labels are mixed up. Tap the picture that fits the clue. North is the top of the map.&#x27;, variants:[
+      [&#x27;Tap the picture of the shark.&#x27;, &#x27;🦈&#x27;, [[&#x27;🐻&#x27;,&#x27;Bear&#x27;],[&#x27;🦈&#x27;,&#x27;Shark&#x27;],[&#x27;🪼&#x27;,&#x27;Jellyfish&#x27;],[&#x27;🐙&#x27;,&#x27;Octopus&#x27;]]],
       [&#x27;Find the landmark one square north of the tent.&#x27;, &#x27;north&#x27;, [[&#x27;⛺&#x27;,&#x27;Tent&#x27;],[&#x27;🛶&#x27;,&#x27;Canoe&#x27;],[&#x27;🌲&#x27;,&#x27;Pine&#x27;],[&#x27;🌉&#x27;,&#x27;Bridge&#x27;]]],
       [&#x27;Find the landmark one square east of the lighthouse.&#x27;, &#x27;east&#x27;, [[&#x27;🗼&#x27;,&#x27;Lighthouse&#x27;],[&#x27;⛵&#x27;,&#x27;Sailboat&#x27;],[&#x27;🏝️&#x27;,&#x27;Island&#x27;],[&#x27;🐚&#x27;,&#x27;Shell&#x27;]]],
-      [&#x27;Where is the telescope?&#x27;, &#x27;🔭&#x27;, [[&#x27;🌙&#x27;,&#x27;Moon&#x27;],[&#x27;🛰️&#x27;,&#x27;Satellite&#x27;],[&#x27;🔭&#x27;,&#x27;Telescope&#x27;],[&#x27;🪐&#x27;,&#x27;Ringed planet&#x27;]]]
+      [&#x27;Tap the picture of the telescope.&#x27;, &#x27;🔭&#x27;, [[&#x27;🌙&#x27;,&#x27;Moon&#x27;],[&#x27;🛰️&#x27;,&#x27;Satellite&#x27;],[&#x27;🔭&#x27;,&#x27;Telescope&#x27;],[&#x27;🪐&#x27;,&#x27;Ringed planet&#x27;]]],
+      [&#x27;Tap the picture of the headphones.&#x27;, &#x27;🎧&#x27;, [[&#x27;📷&#x27;,&#x27;Camera&#x27;],[&#x27;🎧&#x27;,&#x27;Headphones&#x27;],[&#x27;⌚&#x27;,&#x27;Watch&#x27;],[&#x27;🔋&#x27;,&#x27;Battery&#x27;]]],
+      [&#x27;Tap the picture of the trumpet.&#x27;, &#x27;🎺&#x27;, [[&#x27;🥁&#x27;,&#x27;Drum&#x27;],[&#x27;🎺&#x27;,&#x27;Trumpet&#x27;],[&#x27;🎻&#x27;,&#x27;Violin&#x27;],[&#x27;🎸&#x27;,&#x27;Guitar&#x27;]]],
+      [&#x27;Tap the picture of the mushroom.&#x27;, &#x27;🍄&#x27;, [[&#x27;🍂&#x27;,&#x27;Leaves&#x27;],[&#x27;🐿️&#x27;,&#x27;Chipmunk&#x27;],[&#x27;🍄&#x27;,&#x27;Mushroom&#x27;],[&#x27;🌰&#x27;,&#x27;Chestnut&#x27;]]]
     ]},
     { title:&#x27;Order &amp; Estimate&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Rank the three events from oldest to newest, then give a numerical estimate. The accepted range is explained after you solve.&#x27;, variants:[
       [[&#x27;First powered Wright flight&#x27;,&#x27;First human in space&#x27;,&#x27;First crewed Moon landing&#x27;], &#x27;In what year was the first crewed Moon landing?&#x27;, 1969, 5],
@@ -2215,7 +2230,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;I was created in the 19th century.&#x27;,&#x27;I am usually played with an oval ball.&#x27;,&#x27;In my union format, each side fields 15 players.&#x27;],&#x27;rugby|rugby union&#x27;],
       [[&#x27;I can sublimate under everyday pressure.&#x27;,&#x27;I am solid carbon dioxide.&#x27;,&#x27;My two-word name begins with the opposite of wet.&#x27;],&#x27;dry ice&#x27;]
     ]},
-    { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Pick a category and wager 25, 50, or 100 points. Your wager sets the starting reward. Each hint or wrong answer halves it, and the first wrong answer also costs the wager from your score.&#x27;, variants:[
+    { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Choose a category and wager 25 points for easy, 50 for medium, or 100 for hard. Each hint or wrong answer halves the reward. The first wrong answer also costs the wager.&#x27;, variants:[
       [[&#x27;Nature&#x27;,&#x27;What animal is the largest living land mammal?&#x27;, &#x27;African elephant|African bush elephant|elephant|African savanna elephant&#x27;], [&#x27;Science&#x27;,&#x27;What is the center of an atom called?&#x27;, &#x27;nucleus|atomic nucleus&#x27;], [&#x27;Arts&#x27;,&#x27;Who painted The Starry Night?&#x27;, &#x27;Vincent van Gogh|van Gogh|van Gogh, Vincent&#x27;]],
       [[&#x27;Space&#x27;,&#x27;What was the first artificial satellite to orbit Earth?&#x27;, &#x27;Sputnik 1|Sputnik|Sputnik I&#x27;], [&#x27;Games&#x27;,&#x27;How many faces does a cube have?&#x27;, &#x27;6|six|6 faces|six faces&#x27;], [&#x27;Geography&#x27;,&#x27;Which country has Ottawa as its capital?&#x27;, &#x27;Canada&#x27;]],
       [[&#x27;Food&#x27;,&#x27;Which legume is the main ingredient in traditional hummus?&#x27;, &#x27;chickpea|chickpeas|garbanzo bean|garbanzo beans|garbanzo|garbanzos&#x27;], [&#x27;History&#x27;,&#x27;In which city were the first modern Olympic Games held?&#x27;, &#x27;Athens|Athens Greece&#x27;], [&#x27;Words&#x27;,&#x27;What is the term for a word that reads the same forward and backward?&#x27;, &#x27;palindrome&#x27;, 10]],
@@ -2280,9 +2295,9 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;CAT  ·  DOG  ·  RABBIT\nCheck answer ✓&#x27;,&#x27;Dog and rabbit fit. Repeating dog would count as one item.&#x27;]
     ],
     [
-      [&#x27;        ↑ North\n🎡 Wheel   🎠 Carousel\n🎪 Tent    🚪 Gate&#x27;,&#x27;On this map, find the landmark one square north of the tent.&#x27;],
-      [&#x27;        ↑ North\n🎡 Wheel ← target\n🎪 Tent  ← start&#x27;,&#x27;Find the tent, then move one square up.&#x27;],
-      [&#x27;● 🎡 Wheel\nCheck answer ✓&#x27;,&#x27;Select the wheel, then check your answer.&#x27;]
+      [&#x27;        ↑ North\n🎡 Tent    🎠 Gate\n🎪 Wheel   🚪 Carousel&#x27;,&#x27;The captions are mixed up. Find the tent by looking at the pictures.&#x27;],
+      [&#x27;🎡 Tent ← target\n🎪 Wheel ← start&#x27;,&#x27;Move one square north from the tent picture to reach the wheel.&#x27;],
+      [&#x27;● 🎡    Tent\nCheck answer ✓&#x27;,&#x27;Tap the wheel picture above its misleading caption, then check.&#x27;]
     ],
     [
       [&#x27;Order these events\nPanama Canal opens\nBerlin Wall falls\nSuez Canal opens&#x27;,&#x27;Use the menus to rank the events from earliest to latest.&#x27;],
@@ -2295,7 +2310,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;Clue 3: My two blades cut paper.\nSCISSORS ✓  ·  +25 points&#x27;,&#x27;Each additional clue halves the points available.&#x27;]
     ],
     [
-      [&#x27;Categories: Food · Music\nWager: 25 / 50 / 100&#x27;,&#x27;Pick a category and stake points before seeing the question.&#x27;],
+      [&#x27;Category: Food\n25 Easy / 50 Medium / 100 Hard&#x27;,&#x27;Your wager determines the difficulty and starting reward.&#x27;],
       [&#x27;Food · 50-point wager\nWhat fruit is dried to make raisins?&#x27;,&#x27;Reveal the clue and enter a matching answer.&#x27;],
       [&#x27;GRAPE ✓  → +50 points\nFirst miss → −50 points&#x27;,&#x27;After a miss you can still solve for a smaller reward.&#x27;]
     ],
@@ -2345,15 +2360,258 @@ html&gt;body{padding:0}&lt;/style&gt;
   const current = () =&gt; state.deck[state.position];
   const variant = () =&gt; bank[current().type].variants[current().index];
   const rules = () =&gt; bank[current().type];
-  const newCard = () =&gt; ({revealed:1, attempts:[], from:&#x27;&#x27;, to:&#x27;&#x27;, category:null, stake:0, misses:0, hintsUsed:0, hintText:&#x27;&#x27;, draft:{}});
-  const initial = () =&gt; ({bags:bank.map(() =&gt; []), previous:[], deck:[], position:0, solved:0, score:0, number:0, card:newCard(), feedback:null, finished:false});
+  const newCard = () =&gt; ({revealed:1, attempts:[], from:&#x27;&#x27;, to:&#x27;&#x27;, category:null, questionIndex:null, stake:0, misses:0, hintsUsed:0, hintText:&#x27;&#x27;, draft:{}});
+  const initial = () =&gt; ({bags:bank.map(() =&gt; []), previous:[], wagerHistory:{}, deck:[], position:0, solved:0, score:0, number:0, card:newCard(), feedback:null, finished:false});
   let state = initial();
 
   const wagerValues = [25,50,100];
+  const wagerDifficulties = [&#x27;Easy&#x27;,&#x27;Medium&#x27;,&#x27;Hard&#x27;];
+  const wagerBank = {
+    Nature: [
+      [
+        [&#x27;What black-and-white bear is famous for eating bamboo?&#x27;,&#x27;giant panda|panda|panda bear&#x27;],
+        [&#x27;What do caterpillars of monarchs turn into?&#x27;,&#x27;butterfly|butterflies|monarch butterfly|monarch butterflies&#x27;],
+        [&#x27;Which tall African animal has a very long neck and spots?&#x27;,&#x27;giraffe|giraffes&#x27;],
+        [&#x27;What do honeybees make from nectar that people use as a sweetener?&#x27;,&#x27;honey&#x27;]
+      ],
+      [
+        [&#x27;What is the fastest land animal over short distances?&#x27;,&#x27;cheetah|cheetahs&#x27;],
+        [&#x27;What is the only group of mammals capable of sustained powered flight?&#x27;,&#x27;bats|bat&#x27;],
+        [&#x27;Which tree produces acorns?&#x27;,&#x27;oak|oaks|oak tree|oak trees&#x27;],
+        [&#x27;What is a group of lions called?&#x27;,&#x27;pride|pride of lions&#x27;]
+      ],
+      [
+        [&#x27;What is the biological term for a mammal that lays eggs?&#x27;,&#x27;monotreme|monotremes&#x27;],
+        [&#x27;What is the scientific name for the family that includes cats, lions and tigers?&#x27;,&#x27;Felidae&#x27;],
+        [&#x27;What is the term for an animal that is most active at dawn and dusk?&#x27;,&#x27;crepuscular&#x27;],
+        [&#x27;What is the term for a relationship in which both species benefit?&#x27;,&#x27;mutualism|mutualistic symbiosis&#x27;]
+      ]
+    ],
+    Science: [
+      [
+        [&#x27;What force pulls objects toward Earth?&#x27;,&#x27;gravity|gravitational force&#x27;],
+        [&#x27;What is the common name for H₂O?&#x27;,&#x27;water&#x27;],
+        [&#x27;What gas do plants take in to make sugars during photosynthesis?&#x27;,&#x27;carbon dioxide|CO2&#x27;],
+        [&#x27;What part of the body pumps blood?&#x27;,&#x27;heart&#x27;]
+      ],
+      [
+        [&#x27;What is the center of an atom called?&#x27;,&#x27;nucleus|atomic nucleus&#x27;],
+        [&#x27;What is the standard unit of electric current?&#x27;,&#x27;ampere|amperes|amp|amps|A&#x27;],
+        [&#x27;What is the process called when a liquid becomes a solid?&#x27;,&#x27;freezing|solidification&#x27;],
+        [&#x27;What blood cells primarily carry oxygen?&#x27;,&#x27;red blood cells|red blood cell|erythrocytes|erythrocyte|RBCs|RBC&#x27;]
+      ],
+      [
+        [&#x27;What is the SI derived unit of electrical capacitance?&#x27;,&#x27;farad|farads|F&#x27;],
+        [&#x27;What is the process called when a solid changes straight into a gas?&#x27;,&#x27;sublimation&#x27;],
+        [&#x27;What cell division produces gametes with half the original chromosome number?&#x27;,&#x27;meiosis&#x27;],
+        [&#x27;What is the name of the bond formed by two atoms sharing electron pairs?&#x27;,&#x27;covalent bond|covalent bonding|covalent&#x27;]
+      ]
+    ],
+    Arts: [
+      [
+        [&#x27;Which artist painted the Mona Lisa?&#x27;,&#x27;Leonardo da Vinci|Leonardo|da Vinci&#x27;],
+        [&#x27;What art form uses a camera to capture images?&#x27;,&#x27;photography&#x27;],
+        [&#x27;What do painters use to mix and hold small amounts of paint while working?&#x27;,&#x27;palette|paint palette|artist palette&#x27;],
+        [&#x27;What is an image an artist makes of themselves called?&#x27;,&#x27;self portrait&#x27;]
+      ],
+      [
+        [&#x27;Who painted The Starry Night?&#x27;,&#x27;Vincent van Gogh|van Gogh|van Gogh Vincent&#x27;],
+        [&#x27;Who wrote the play Romeo and Juliet?&#x27;,&#x27;William Shakespeare|Shakespeare&#x27;],
+        [&#x27;What art technique assembles pieces of paper or other materials onto a surface?&#x27;,&#x27;collage&#x27;],
+        [&#x27;Which artist painted The Persistence of Memory, with its melting clocks?&#x27;,&#x27;Salvador Dalí|Dalí|Salvador Domingo Felipe Jacinto Dalí i Domènech&#x27;]
+      ],
+      [
+        [&#x27;Who painted Guernica?&#x27;,&#x27;Pablo Picasso|Picasso&#x27;],
+        [&#x27;What art term describes a strong contrast between light and dark?&#x27;,&#x27;chiaroscuro&#x27;],
+        [&#x27;Who painted The Birth of Venus, with Venus standing on a shell?&#x27;,&#x27;Sandro Botticelli|Botticelli&#x27;],
+        [&#x27;Which movement took its name from Claude Monet’s painting Impression, Sunrise?&#x27;,&#x27;Impressionism&#x27;]
+      ]
+    ],
+    Space: [
+      [
+        [&#x27;Which planet is best known for its bright, broad rings?&#x27;,&#x27;Saturn&#x27;],
+        [&#x27;Which star is closest to Earth?&#x27;,&#x27;Sun|Sol&#x27;],
+        [&#x27;Which planet is nearest to the Sun?&#x27;,&#x27;Mercury&#x27;],
+        [&#x27;What galaxy contains the Solar System?&#x27;,&#x27;Milky Way|Milky Way Galaxy&#x27;]
+      ],
+      [
+        [&#x27;Who was the first person to walk on the Moon?&#x27;,&#x27;Neil Armstrong|Armstrong&#x27;],
+        [&#x27;What is a rocky or metallic object called after it reaches the ground from space?&#x27;,&#x27;meteorite&#x27;],
+        [&#x27;What kind of eclipse occurs when the Moon passes directly between Earth and the Sun?&#x27;,&#x27;solar eclipse|solar&#x27;],
+        [&#x27;Which dwarf planet was formerly counted as the ninth planet?&#x27;,&#x27;Pluto&#x27;]
+      ],
+      [
+        [&#x27;What was the first artificial satellite to orbit Earth?&#x27;,&#x27;Sputnik 1|Sputnik|Sputnik I&#x27;],
+        [&#x27;Which moon of Saturn has a thick, nitrogen-rich atmosphere?&#x27;,&#x27;Titan&#x27;],
+        [&#x27;Which planet has the Great Dark Spot photographed by Voyager 2?&#x27;,&#x27;Neptune&#x27;],
+        [&#x27;What is the boundary beyond which light cannot escape a black hole called?&#x27;,&#x27;event horizon&#x27;]
+      ]
+    ],
+    Games: [
+      [
+        [&#x27;How many faces does a cube have?&#x27;,&#x27;6|six|6 faces|six faces&#x27;],
+        [&#x27;Which other suit is black in a standard deck besides spades?&#x27;,&#x27;clubs|club&#x27;],
+        [&#x27;Which game uses three-by-three marks of X and O?&#x27;,&#x27;tic tac toe|noughts and crosses|Xs and Os&#x27;],
+        [&#x27;What word do you say when your opponent’s king is under attack in chess?&#x27;,&#x27;check&#x27;]
+      ],
+      [
+        [&#x27;How many squares are on a standard chessboard?&#x27;,&#x27;64|sixty four|64 squares&#x27;],
+        [&#x27;How many tiles do you put on your rack at the start of English-language Scrabble?&#x27;,&#x27;7|seven|7 tiles|seven tiles&#x27;],
+        [&#x27;In chess, which move relocates the king and a rook together?&#x27;,&#x27;castling|castle&#x27;],
+        [&#x27;What is the highest natural hand in standard five-card poker without wild cards?&#x27;,&#x27;royal flush&#x27;]
+      ],
+      [
+        [&#x27;What is the chess move called when a pawn captures another pawn that has just advanced two squares, as if it had moved one?&#x27;,&#x27;en passant|en passant capture&#x27;],
+        [&#x27;The probability of rolling a total of 7 with two fair six-sided dice is one in how many?&#x27;,&#x27;6|six|one in six&#x27;],
+        [&#x27;What is the dice game called in which five of a kind earns a signature score of 50 points?&#x27;,&#x27;Yahtzee&#x27;],
+        [&#x27;How many distinct five-card hands can be dealt from a standard 52-card deck if order does not matter?&#x27;,&#x27;2598960|two million five hundred ninety eight thousand nine hundred sixty&#x27;]
+      ]
+    ],
+    Geography: [
+      [
+        [&#x27;Which country has Ottawa as its capital?&#x27;,&#x27;Canada&#x27;],
+        [&#x27;Which country is home to the pyramids of Giza?&#x27;,&#x27;Egypt&#x27;],
+        [&#x27;What ocean lies between Africa and Australia?&#x27;,&#x27;Indian Ocean|Indian&#x27;],
+        [&#x27;What country is shaped like a boot on many maps of Europe?&#x27;,&#x27;Italy&#x27;]
+      ],
+      [
+        [&#x27;What is the capital of Australia?&#x27;,&#x27;Canberra&#x27;],
+        [&#x27;Which mountain range includes Mount Everest?&#x27;,&#x27;Himalayas|Himalaya|Himalayan mountains&#x27;],
+        [&#x27;Which river flows through Paris?&#x27;,&#x27;Seine|Seine River|River Seine&#x27;],
+        [&#x27;What is the largest country in South America by area?&#x27;,&#x27;Brazil&#x27;]
+      ],
+      [
+        [&#x27;Which strait connects the Atlantic Ocean to the Mediterranean Sea?&#x27;,&#x27;Strait of Gibraltar|Gibraltar Strait|Gibraltar&#x27;],
+        [&#x27;What is the capital of Mongolia?&#x27;,&#x27;Ulaanbaatar|Ulan Bator|Ulanbaatar&#x27;],
+        [&#x27;Which country completely surrounds Lesotho?&#x27;,&#x27;South Africa|Republic of South Africa&#x27;],
+        [&#x27;Which sea lies between the Arabian Peninsula and northeast Africa?&#x27;,&#x27;Red Sea&#x27;]
+      ]
+    ],
+    Food: [
+      [
+        [&#x27;What fruit is the main ingredient in guacamole?&#x27;,&#x27;avocado|avocados&#x27;],
+        [&#x27;What fruit is dried to make raisins?&#x27;,&#x27;grape|grapes&#x27;],
+        [&#x27;What grain is used for the main part of sushi rolls?&#x27;,&#x27;rice|sushi rice&#x27;],
+        [&#x27;What liquid do you freeze to make ordinary ice cubes?&#x27;,&#x27;water&#x27;]
+      ],
+      [
+        [&#x27;Which legume is the main ingredient in traditional hummus?&#x27;,&#x27;chickpea|chickpeas|garbanzo bean|garbanzo beans|garbanzo|garbanzos&#x27;],
+        [&#x27;What nut is traditionally ground to make marzipan?&#x27;,&#x27;almond|almonds&#x27;],
+        [&#x27;What is the Japanese soybean paste often used to make soup called?&#x27;,&#x27;miso|miso paste&#x27;],
+        [&#x27;What is the Italian name for a coffee drink made from espresso topped with a generous layer of steamed milk foam?&#x27;,&#x27;cappuccino&#x27;]
+      ],
+      [
+        [&#x27;What culinary term means a mixture of cooked flour and fat used to thicken sauces?&#x27;,&#x27;roux&#x27;],
+        [&#x27;What cooking technique uses sealed food in a precisely heated water bath?&#x27;,&#x27;sous vide&#x27;],
+        [&#x27;What is the term for baking a pie crust before adding the filling?&#x27;,&#x27;blind baking|baking blind|blind bake|prebaking|prebake&#x27;],
+        [&#x27;What is the chemical reaction between amino acids and reducing sugars that browns many cooked foods?&#x27;,&#x27;Maillard reaction|Maillard&#x27;]
+      ]
+    ],
+    History: [
+      [
+        [&#x27;What wall in Germany fell in 1989?&#x27;,&#x27;Berlin Wall&#x27;],
+        [&#x27;Who was the first president of the United States?&#x27;,&#x27;George Washington|Washington&#x27;],
+        [&#x27;Which ancient civilization built the Great Pyramid of Giza?&#x27;,&#x27;ancient Egyptians|ancient Egypt|Egyptians|Egypt&#x27;],
+        [&#x27;In what year did World War II end?&#x27;,&#x27;1945&#x27;]
+      ],
+      [
+        [&#x27;In which city were the first modern Olympic Games held?&#x27;,&#x27;Athens|Athens Greece&#x27;],
+        [&#x27;What ship sank on its maiden voyage in April 1912?&#x27;,&#x27;Titanic|RMS Titanic&#x27;],
+        [&#x27;Which empire built a wall across northern England under Emperor Hadrian?&#x27;,&#x27;Roman Empire|Rome|Romans&#x27;],
+        [&#x27;What document did King John seal in 1215?&#x27;,&#x27;Magna Carta|Great Charter&#x27;]
+      ],
+      [
+        [&#x27;In what year did the French Revolution begin?&#x27;,&#x27;1789&#x27;],
+        [&#x27;What city was the capital of the Byzantine Empire for most of its history?&#x27;,&#x27;Constantinople|Istanbul&#x27;],
+        [&#x27;Which ancient city was destroyed alongside Pompeii by the eruption of Vesuvius and is now an archaeological site near Ercolano?&#x27;,&#x27;Herculaneum&#x27;],
+        [&#x27;Which treaty signed in 1919 formally ended the state of war between Germany and the main Allied powers?&#x27;,&#x27;Treaty of Versailles|Versailles Treaty|Versailles&#x27;]
+      ]
+    ],
+    Words: [
+      [
+        [&#x27;What is the opposite of “hot”?&#x27;,&#x27;cold&#x27;],
+        [&#x27;What is the plural of “child”?&#x27;,&#x27;children&#x27;],
+        [&#x27;What punctuation mark ends a direct question?&#x27;,&#x27;question mark|?&#x27;],
+        [&#x27;What part of speech typically names a person, place, thing or idea?&#x27;,&#x27;noun&#x27;]
+      ],
+      [
+        [&#x27;What is the term for a word that reads the same forward and backward?&#x27;,&#x27;palindrome&#x27;,10],
+        [&#x27;What is the term for words with opposite meanings, such as “open” and “shut”?&#x27;,&#x27;antonyms|antonym&#x27;],
+        [&#x27;What is the term for a word formed by rearranging another word’s letters?&#x27;,&#x27;anagram&#x27;],
+        [&#x27;What part of speech describes a noun, as “blue” does in “blue sky”?&#x27;,&#x27;adjective&#x27;]
+      ],
+      [
+        [&#x27;What literary term describes word sounds that imitate a noise, such as “buzz” or “hiss”?&#x27;,&#x27;onomatopoeia&#x27;],
+        [&#x27;What is the term for a phrase such as “deafening silence,” which pairs apparently contradictory words?&#x27;,&#x27;oxymoron&#x27;],
+        [&#x27;What is the term for lettering designed to read the same after a half-turn?&#x27;,&#x27;ambigram|rotational ambigram&#x27;],
+        [&#x27;What literary term describes the repetition of initial consonant sounds in nearby words?&#x27;,&#x27;alliteration&#x27;]
+      ]
+    ],
+    Ocean: [
+      [
+        [&#x27;What is the largest animal alive today?&#x27;,&#x27;blue whale|blue whales&#x27;],
+        [&#x27;How many arms does an octopus typically have?&#x27;,&#x27;8|eight|8 arms|eight arms&#x27;],
+        [&#x27;What ocean is between Europe and North America?&#x27;,&#x27;Atlantic Ocean|Atlantic&#x27;],
+        [&#x27;What broad group of animals includes dolphins and whales?&#x27;,&#x27;mammals|mammal|marine mammals|cetaceans|cetacean&#x27;]
+      ],
+      [
+        [&#x27;What is seawater’s most abundant dissolved salt, commonly called table salt?&#x27;,&#x27;sodium chloride|NaCl|table salt&#x27;],
+        [&#x27;Which Australian reef system is the world’s largest?&#x27;,&#x27;Great Barrier Reef&#x27;],
+        [&#x27;What tide occurs when the Sun and Moon pull along roughly the same line, creating a larger tidal range?&#x27;,&#x27;spring tide|spring tides&#x27;],
+        [&#x27;What is the warm Atlantic current that flows out of the Gulf of Mexico and along the eastern United States?&#x27;,&#x27;Gulf Stream&#x27;]
+      ],
+      [
+        [&#x27;What trench contains Challenger Deep?&#x27;,&#x27;Mariana Trench|Marianas Trench&#x27;],
+        [&#x27;What phenomenon is the glow produced by organisms such as some plankton?&#x27;,&#x27;bioluminescence&#x27;],
+        [&#x27;What is the term for the upward movement of cold, nutrient-rich deep seawater toward the surface?&#x27;,&#x27;upwelling&#x27;],
+        [&#x27;What is the name for the boundary layer where ocean temperature drops rapidly with depth?&#x27;,&#x27;thermocline&#x27;]
+      ]
+    ],
+    Music: [
+      [
+        [&#x27;Which instrument with black and white keys is often played with pedals?&#x27;,&#x27;piano|grand piano|upright piano&#x27;],
+        [&#x27;What is an unaccompanied voice-only performance called?&#x27;,&#x27;a cappella|acapella|a capella&#x27;],
+        [&#x27;What family of instruments includes drums and cymbals?&#x27;,&#x27;percussion|percussion instruments&#x27;],
+        [&#x27;How many strings does a standard violin have?&#x27;,&#x27;4|four|4 strings|four strings&#x27;]
+      ],
+      [
+        [&#x27;How many keys does a standard full-size piano have?&#x27;,&#x27;88|eighty eight|88 keys|eighty eight keys&#x27;],
+        [&#x27;What Italian marking tells musicians to play softly and is abbreviated p?&#x27;,&#x27;piano&#x27;],
+        [&#x27;Who composed The Four Seasons?&#x27;,&#x27;Antonio Vivaldi|Vivaldi&#x27;],
+        [&#x27;Which family of instruments includes the flute, clarinet and oboe?&#x27;,&#x27;woodwind|woodwinds|woodwind instruments&#x27;]
+      ],
+      [
+        [&#x27;What is the musical interval from C up to the next higher G called?&#x27;,&#x27;perfect fifth|fifth|P5&#x27;],
+        [&#x27;What Italian term means gradually getting louder?&#x27;,&#x27;crescendo&#x27;],
+        [&#x27;Which composer wrote the orchestral suite The Planets?&#x27;,&#x27;Gustav Holst|Holst&#x27;],
+        [&#x27;How many semitones are in an octave in standard Western equal temperament?&#x27;,&#x27;12|twelve|12 semitones|twelve semitones&#x27;]
+      ]
+    ]
+  };
   const pointsAvailable = () =&gt; {
     const {stake,misses,hintsUsed,revealed} = state.card;
     return Math.floor((stake || 100) / 2 ** (misses + hintsUsed + revealed - 1));
   };
+  const wagerCategories = Object.keys(wagerBank);
+  const picturePositions = [&#x27;top left&#x27;,&#x27;top right&#x27;,&#x27;bottom left&#x27;,&#x27;bottom right&#x27;];
+
+  function selectWagerQuestion(category, stake) {
+    const tier = wagerValues.indexOf(stake);
+    const key = category + &#x27;:&#x27; + stake;
+    const questions = wagerBank[category][tier];
+    const all = questions.map((_,index) =&gt; index);
+    const used = state.wagerHistory[key] ?? [];
+    const remaining = all.filter(index =&gt; !used.includes(index));
+    const index = shuffle(remaining.length ? remaining : all.filter(index =&gt; index!==used.at(-1)))[0];
+    state.wagerHistory[key] = remaining.length ? [...used,index] : [index];
+    return index;
+  }
+
+  function wagerQuestion(legacyQuestions) {
+    const {category, stake, questionIndex} = state.card;
+    if (typeof category===&#x27;number&#x27;) return legacyQuestions[category];
+    return [category,...wagerBank[category][wagerValues.indexOf(stake)][questionIndex]];
+  }
 
   const quickGroup = (prompt, name, values) =&gt; &#x27;&lt;fieldset&gt;&lt;legend&gt;&#x27; + escape(prompt) + &#x27;&lt;/legend&gt;&#x27; +
     choices(name, values.map(value =&gt; [value, escape(value)])) + &#x27;&lt;/fieldset&gt;&#x27;;
@@ -2501,11 +2759,18 @@ html&gt;body{padding:0}&lt;/style&gt;
       solution: ([,answer,,items]) =&gt; answer + &#x27; · For example, &#x27; + items.split(&#x27;,&#x27;).slice(0,2).map(mainAnswer).join(&#x27; and &#x27;)
     },
     {
-      draw: ([question,,items]) =&gt; {
-        const positions = current().permutation.map(index =&gt; items[index]);
-        return prompt(question) + &#x27;&lt;p class=&quot;mg-meta&quot;&gt;↑ North&lt;/p&gt;&#x27; + choices(&#x27;map&#x27;, positions.map(([icon,label],i) =&gt; [
-          String(i), &#x27;&lt;span class=&quot;mg-emoji&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + icon + &#x27;&lt;/span&gt; &#x27; + escape(label)
-        ]),&#x27;mg-map&#x27;);
+      draw: ([question,target,items]) =&gt; {
+        const item = current();
+        const shift = item.captionShift ?? ([3,2][item.index] ?? 1);
+        const note = ([&#x27;north&#x27;,&#x27;east&#x27;].includes(target) ? &#x27;↑ North · &#x27; : &#x27;&#x27;) + &#x27;Tap the picture. The labels are mixed up.&#x27;;
+        return prompt(question) + &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27;+note+&#x27;&lt;/p&gt;&lt;div class=&quot;mg-map&quot;&gt;&#x27; + item.permutation.map((index,position) =&gt; {
+          const [icon,name] = items[index];
+          const caption = items[(index+shift)%items.length][1];
+          const pressed = state.card.draft.map===String(position);
+          return &#x27;&lt;div class=&quot;mg-map-item&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mg-choice mg-picture&quot; data-action=&quot;picture&quot; data-position=&quot;&#x27;+position+
+            &#x27;&quot; aria-label=&quot;&#x27;+escape(&#x27;Picture: &#x27;+name+&#x27;, &#x27;+picturePositions[position])+&#x27;&quot; aria-pressed=&quot;&#x27;+pressed+
+            &#x27;&quot;&gt;&lt;span class=&quot;mg-emoji&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+icon+&#x27;&lt;/span&gt;&lt;/button&gt;&lt;span aria-hidden=&quot;true&quot;&gt;&#x27;+escape(caption)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;;
+        }).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
       },
       target: ([,target,items]) =&gt; {
         const landmark = [&#x27;north&#x27;,&#x27;east&#x27;].includes(target) ? 0 : items.findIndex(([icon]) =&gt; icon===target);
@@ -2513,10 +2778,13 @@ html&gt;body{padding:0}&lt;/style&gt;
         return index + (target===&#x27;north&#x27; ? -2 : target===&#x27;east&#x27; ? 1 : 0);
       },
       check(variant) {
-        if (!read(&#x27;map&#x27;)) return incomplete(&#x27;Select a square on the map.&#x27;);
-        return judge(read(&#x27;map&#x27;) === String(this.target(variant)),&#x27;You found it.&#x27;,&#x27;Check the landmark and its position.&#x27;);
+        if (state.card.draft.map===undefined) return incomplete(&#x27;Tap a picture to choose it.&#x27;);
+        return judge(state.card.draft.map===String(this.target(variant)),&#x27;You found it.&#x27;,&#x27;Check the landmark and its position.&#x27;);
       },
-      solution(variant) { return variant[2][current().permutation[this.target(variant)]][1]; }
+      solution(variant) {
+        const position = this.target(variant);
+        return &#x27;The &#x27;+variant[2][current().permutation[position]][1]+&#x27; picture at &#x27;+picturePositions[position]+&#x27;.&#x27;;
+      }
     },
     {
       draw: ([events,question]) =&gt; {
@@ -2547,23 +2815,25 @@ html&gt;body{padding:0}&lt;/style&gt;
     {
       draw: list =&gt; {
         if (state.card.category !== null) {
-          const [category,question,,letters] = list[state.card.category];
-          return &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27; + escape(category) + &#x27; · &#x27; + state.card.stake + &#x27; point wager&lt;/p&gt;&#x27; +
+          const [category,question,,letters] = wagerQuestion(list);
+          const difficulty = wagerDifficulties[wagerValues.indexOf(state.card.stake)];
+          return &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27; + escape(category) + (typeof state.card.category===&#x27;string&#x27; ? &#x27; · &#x27;+difficulty : &#x27;&#x27;) + &#x27; · &#x27; + state.card.stake + &#x27; point wager&lt;/p&gt;&#x27; +
             field(&#x27;wager-answer&#x27;,question + (letters ? &#x27; (&#x27;+letters+&#x27; letters)&#x27; : &#x27;&#x27;));
         }
-        return prompt(&#x27;Choose a category and a wager. Your first wrong answer costs the wager.&#x27;) +
-          choices(&#x27;category&#x27;,list.map(([category],i) =&gt; [String(i),escape(category)])) +
-          options(&#x27;stake&#x27;,&#x27;Points to wager&#x27;,wagerValues.map(String));
+        return prompt(&#x27;A higher wager gives you a harder question. Your first wrong answer costs the wager.&#x27;) +
+          options(&#x27;category&#x27;,&#x27;Category&#x27;,wagerCategories) +
+          options(&#x27;stake&#x27;,&#x27;Points to wager&#x27;,wagerValues.map((points,i) =&gt; [String(points),points+&#x27; · &#x27;+wagerDifficulties[i]]));
       },
       check: list =&gt; {
         if (state.card.category === null) {
           const category = read(&#x27;category&#x27;), stake = Number(read(&#x27;stake&#x27;));
-          if (category === &#x27;&#x27; || !wagerValues.includes(stake)) return incomplete(&#x27;Choose a category and a wager first.&#x27;);
-          state.card.category = Number(category);
+          if (!Object.hasOwn(wagerBank,category) || !wagerValues.includes(stake)) return incomplete(&#x27;Choose a category and a wager first.&#x27;);
+          state.card.category = category;
           state.card.stake = stake;
+          state.card.questionIndex = selectWagerQuestion(category,stake);
           return {redraw:true};
         }
-        const [,,answer,letters] = list[state.card.category];
+        const [,,answer,letters] = wagerQuestion(list);
         const guess = read(&#x27;wager-answer&#x27;);
         if (!guess.trim()) return incomplete(&#x27;Enter an answer to settle the wager.&#x27;);
         const isCorrect = matchesName(guess,answer);
@@ -2573,7 +2843,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         }
         return isCorrect ? correct(&#x27;Correct: &#x27; + mainAnswer(answer) + &#x27;.&#x27;) : wrong(&#x27;Try another answer.&#x27;);
       },
-      solution: list =&gt; state.card.category === null ? &#x27;&#x27; : mainAnswer(list[state.card.category][2])
+      solution: list =&gt; state.card.category === null ? &#x27;&#x27; : mainAnswer(wagerQuestion(list)[2])
     },
     {
       draw: ([across,down]) =&gt; {
@@ -2780,9 +3050,9 @@ html&gt;body{padding:0}&lt;/style&gt;
       return &#x27;The answer starts with &#x27; + begins(answer,level+1) + &#x27;.&#x27;;
     },
     (categories,level) =&gt; {
-      const answer = categories[state.card.category][2];
+      const [category,,answer] = wagerQuestion(categories);
       const key = mainAnswer(answer);
-      return [&#x27;The clue is in &#x27; + categories[state.card.category][0] + &#x27;. &#x27; +
+      return [&#x27;The clue is in &#x27; + category + &#x27;. &#x27; +
         (/^\d/.test(key) ? &#x27;Think of a number.&#x27; : &#x27;The answer starts with &#x27; + begins(answer) + &#x27;.&#x27;),
         /^\d/.test(key) ? &#x27;The answer has &#x27; + key.length + &#x27; digit&#x27; + (key.length===1 ? &#x27;.&#x27; : &#x27;s.&#x27;) :
           &#x27;It starts with &#x27; + begins(answer,2) + &#x27; and has &#x27; + key.split(&#x27; &#x27;).map(word =&gt; word.length).join(&#x27;–&#x27;) + &#x27; letters&#x27; + (key.includes(&#x27; &#x27;) ? &#x27; across its words.&#x27; : &#x27;.&#x27;),
@@ -2885,7 +3155,9 @@ html&gt;body{padding:0}&lt;/style&gt;
       permutation = shuffle([0,1,2]);
       if (permutation.join(&#x27;&#x27;)===&#x27;012&#x27;) permutation = [2,0,1];
     }
-    return {type,index,permutation};
+    const item = {type,index,permutation};
+    if (type===2) item.captionShift = [3,2][index] ?? (1+Math.floor(Math.random()*3));
+    return item;
   };
 
   function play() {
@@ -3034,7 +3306,8 @@ html&gt;body{padding:0}&lt;/style&gt;
     updateHelp();
     if (!started) return;
     if (state.finished) {
-      el(&#x27;summary&#x27;).textContent = &#x27;You solved &#x27; + state.solved + &#x27; of 15 challenges. Final score: &#x27; + state.score + &#x27; points.&#x27;;
+      el(&#x27;final-score&#x27;).textContent = state.score.toLocaleString();
+      el(&#x27;summary&#x27;).textContent = &#x27;You solved &#x27; + state.solved + &#x27; of 15 challenges.&#x27;;
       return;
     }
     const {type} = current();
@@ -3166,9 +3439,13 @@ html&gt;body{padding:0}&lt;/style&gt;
     const saved = snapshot.privateContent.state;
     if (!saved || saved.deck?.length!==15 || !saved.deck.every(({type,index}) =&gt; Boolean(bank[type]?.variants[index])) ||
         !Number.isInteger(saved.position) || saved.position&lt;0 || saved.position&gt;=15 || saved.bags?.length!==bank.length) return;
-    state = {...saved,card:{...newCard(),...saved.card}};
+    state = {...saved,wagerHistory:saved.wagerHistory ?? {},card:{...newCard(),...saved.card}};
     if (current().type===5 &amp;&amp; state.card.stake&gt;=1 &amp;&amp; state.card.stake&lt;=3) {
       state.card.stake = wagerValues[state.card.stake-1];
+    }
+    const oldCategory = state.card.draft.category;
+    if (current().type===5 &amp;&amp; /^\d+$/.test(oldCategory)) {
+      state.card.draft.category = variant()[Number(oldCategory)]?.[0] ?? &#x27;&#x27;;
     }
     const oldWager = Number(state.card.draft.stake);
     if (oldWager&gt;=1 &amp;&amp; oldWager&lt;=3) state.card.draft.stake = String(wagerValues[oldWager-1]);
@@ -3202,7 +3479,12 @@ html&gt;body{padding:0}&lt;/style&gt;
     else delete state.card.draft[target.name];
     save();
   });
-  const handlers = {play,check,hint:requestHint,skip,next,clue:reveal,square:button =&gt; pickSquare(button.dataset.square),
+  function pickPicture(button) {
+    state.card.draft.map = button.dataset.position;
+    for (const choice of task.querySelectorAll(&#x27;.mg-picture&#x27;)) choice.setAttribute(&#x27;aria-pressed&#x27;,String(choice===button));
+    save();
+  }
+  const handlers = {play,check,hint:requestHint,skip,next,clue:reveal,picture:pickPicture,square:button =&gt; pickSquare(button.dataset.square),
     toggle:button =&gt; button.setAttribute(&#x27;aria-pressed&#x27;,String(button.getAttribute(&#x27;aria-pressed&#x27;)!==&#x27;true&#x27;))};
   root.addEventListener(&#x27;click&#x27;, event =&gt; {
     const button = event.target.closest(&#x27;button[data-action]&#x27;);
