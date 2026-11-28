@@ -3076,7 +3076,8 @@ html&gt;body{padding:0}&lt;/style&gt;
         const puzzle = chessPuzzle(position);
         if (puzzle.setup &amp;&amp; state.card.chessStep===0) {
           if (from+to!==puzzle.setup[0]) return wrong(&#x27;That move does not force mate in two.&#x27;);
-          Object.assign(state.card,{from:&#x27;&#x27;,to:&#x27;&#x27;,chessStep:1,hintText:&#x27;&#x27;});
+          Object.assign(state.card,{from:&#x27;&#x27;,to:&#x27;&#x27;,chessStep:1});
+          if (state.card.hintsUsed&lt;4) state.card.hintText = &#x27;&#x27;;
           return {redraw:true};
         }
         return judge(puzzle.mate.some(([move]) =&gt; move===from+to),&#x27;Checkmate.&#x27;,&#x27;That move does not deliver checkmate. Try another.&#x27;);
