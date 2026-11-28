@@ -1974,14 +1974,35 @@ html&gt;body{padding:0}&lt;/style&gt;
   background: var(--mg-blue);
 }
 #mind-games .mg-clip-stage {
-  display: grid; align-content: center; gap: 8px;
-  padding: 12px; margin: 8px 0; min-height: 138px;
-  max-width: 470px; border-radius: 10px; background: var(--mg-panel);
+  display: grid; gap: 10px;
+  padding: 14px; margin: 8px 0; min-height: 138px;
+  max-width: 530px; border-radius: 10px; background: var(--mg-panel);
 }
-#mind-games .mg-clip-frame {
-  margin: 0; font: 650 15px/1.4 ui-monospace, monospace;
-  white-space: pre-wrap; overflow-wrap: anywhere;
+#mind-games .mg-lesson { display: grid; gap: 8px; }
+#mind-games .mg-lesson-step { display: grid; gap: 4px; }
+#mind-games .mg-lesson-step strong { font-size: 17px; }
+#mind-games .mg-lesson-line {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
 }
+#mind-games .mg-lesson-fields { display: grid; gap: 6px; width: min(100%, 360px); }
+#mind-games .mg-lesson-field { display: grid; gap: 3px; }
+#mind-games .mg-lesson-box {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 36px; border-radius: 8px;
+  padding: 5px 9px; border: 1px solid var(--mg-line); background: var(--mg-paper);
+}
+#mind-games .mg-lesson-box.mg-demo-target, #mind-games .mg-square.mg-demo-target {
+  border-color: var(--mg-ink); box-shadow: inset 0 0 0 2px var(--mg-ink); background: var(--mg-gold); color: var(--mg-ink);
+}
+#mind-games .mg-lesson-box.mg-demo-done { color: var(--mg-on-action); background: var(--mg-action); border-color: var(--mg-action); }
+#mind-games .mg-lesson .mg-chessboard { margin: 0; }
+#mind-games .mg-lesson .mg-lesson-loop { grid-template-rows: 14px 53px 14px; margin: 0; }
+#mind-games .mg-lesson-edge { display: grid; place-items: center; }
+#mind-games .mg-lesson-edge::before {
+  content: &#x27;&#x27;; width: 92%; height: 3px; border-radius: 4px; background: var(--mg-line);
+}
+#mind-games .mg-lesson-edge.vertical::before { width: 3px; height: 92%; }
+#mind-games .mg-lesson-edge.mg-demo-target::before { background: var(--mg-gold); border: 1px solid var(--mg-ink); }
+#mind-games .mg-lesson-edge.mg-demo-done::before { background: var(--mg-action); }
 #mind-games .mg-clip-grid table {
   border-collapse: separate; border-spacing: 3px; table-layout: fixed;
   width: min(100%, 236px); text-align: center; font-weight: 650;
@@ -1989,6 +2010,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 #mind-games .mg-clip-grid th { border-radius: 4px; background: var(--mg-blue); padding: 3px 0; }
 #mind-games .mg-clip-grid th.mg-clip-active-clue { background: var(--mg-gold); }
 #mind-games .mg-clip-grid td { padding: 0; }
+#mind-games .mg-clip-grid .mg-demo-box-row &gt; td { padding-bottom: 3px; border-bottom: 2px solid var(--mg-muted); }
+#mind-games .mg-clip-grid td.mg-demo-box-column { padding-right: 3px; border-right: 2px solid var(--mg-muted); }
 #mind-games .mg-clip-square {
   display: grid; place-items: center; width: 100%; aspect-ratio: 1;
   border: 1px solid var(--mg-line); border-radius: 4px; background: var(--mg-paper);
@@ -2116,12 +2139,12 @@ html&gt;body{padding:0}&lt;/style&gt;
   &lt;section class=&quot;mg-clip&quot; id=&quot;mg-clip&quot; aria-labelledby=&quot;mg-clip-title&quot; hidden&gt;
     &lt;h3 id=&quot;mg-clip-title&quot;&gt;&lt;/h3&gt;
     &lt;div class=&quot;mg-clip-stage&quot; id=&quot;mg-clip-stage&quot; aria-live=&quot;off&quot;&gt;
-      &lt;pre class=&quot;mg-clip-frame&quot; id=&quot;mg-clip-frame&quot;&gt;&lt;/pre&gt;
-      &lt;div class=&quot;mg-clip-grid&quot; id=&quot;mg-clip-grid&quot; hidden&gt;&lt;/div&gt;
-      &lt;p id=&quot;mg-clip-caption&quot;&gt;&lt;/p&gt;
+      &lt;div class=&quot;mg-lesson-step&quot;&gt;&lt;strong id=&quot;mg-clip-instruction&quot;&gt;&lt;/strong&gt;&lt;p id=&quot;mg-clip-caption&quot;&gt;&lt;/p&gt;&lt;/div&gt;
+      &lt;div class=&quot;mg-lesson&quot; id=&quot;mg-clip-frame&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
     &lt;div class=&quot;mg-clip-controls&quot;&gt;
       &lt;button class=&quot;mg-small&quot; id=&quot;mg-clip-play&quot; type=&quot;button&quot;&gt;Play clip&lt;/button&gt;
+      &lt;button class=&quot;mg-small&quot; id=&quot;mg-clip-previous&quot; type=&quot;button&quot;&gt;Previous step&lt;/button&gt;
       &lt;button class=&quot;mg-small&quot; id=&quot;mg-clip-next&quot; type=&quot;button&quot;&gt;Next step&lt;/button&gt;
       &lt;span class=&quot;mg-meta&quot; id=&quot;mg-clip-step&quot;&gt;&lt;/span&gt;
     &lt;/div&gt;
@@ -2349,78 +2372,160 @@ html&gt;body{padding:0}&lt;/style&gt;
     [[&#x27;#...#&#x27;,&#x27;#...#&#x27;,&#x27;#####&#x27;,&#x27;#...#&#x27;,&#x27;#...#&#x27;],&#x27;The practice grid is solved. A row marked 1 1 has two single filled squares with a gap between them.&#x27;]
   ];
 
+  const lessonBox = (text,style = &#x27;&#x27;,icon = &#x27;&#x27;) =&gt;
+    &#x27;&lt;span class=&quot;mg-lesson-box&#x27;+(style ? &#x27; mg-demo-&#x27;+style : &#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+
+    (icon ? &#x27;&lt;span aria-hidden=&quot;true&quot;&gt;&#x27;+icon+&#x27;&lt;/span&gt; &#x27; : &#x27;&#x27;)+escape(text)+&#x27;&lt;/span&gt;&#x27;;
+  const lessonLine = (...items) =&gt; &#x27;&lt;div class=&quot;mg-lesson-line&quot;&gt;&#x27;+items.join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  const lessonLabel = text =&gt; &#x27;&lt;span class=&quot;mg-meta&quot;&gt;&#x27;+escape(text)+&#x27;&lt;/span&gt;&#x27;;
+  const lessonFields = rows =&gt; &#x27;&lt;div class=&quot;mg-lesson-fields&quot;&gt;&#x27;+rows.map(([label,text,style]) =&gt;
+    &#x27;&lt;div class=&quot;mg-lesson-field&quot;&gt;&#x27;+lessonLabel(label)+lessonBox(text,style)+&#x27;&lt;/div&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  const lessonCheck = (complete, message = &#x27;Correct&#x27;) =&gt;
+    lessonLine(lessonBox(&#x27;Check answer&#x27;,complete ? &#x27;target&#x27; : &#x27;&#x27;), ...(complete ? [lessonBox(message,&#x27;done&#x27;,&#x27;✓&#x27;)] : []));
+  const lessonChoices = (labels,answer,step) =&gt; lessonLine(...labels.map(label =&gt;
+    lessonBox(label,label===answer ? step : &#x27;&#x27;,label===answer &amp;&amp; step===&#x27;done&#x27; ? &#x27;●&#x27; : &#x27;○&#x27;)));
+  const lessonGrid = (rows, options = {}) =&gt; {
+    const {across = [],down = [],targets = [],finished = [],label = &#x27;Practice grid&#x27;,split = false} = options;
+    const header = down.length ? &#x27;&lt;thead&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&#x27;+down.map(value =&gt; &#x27;&lt;th scope=&quot;col&quot;&gt;↓ &#x27;+value+&#x27;&lt;/th&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/tr&gt;&lt;/thead&gt;&#x27; : &#x27;&#x27;;
+    return &#x27;&lt;div class=&quot;mg-clip-grid&quot;&gt;&lt;table aria-label=&quot;&#x27;+label+&#x27;&quot;&gt;&#x27;+header+&#x27;&lt;tbody&gt;&#x27;+rows.map((row,ri) =&gt;
+      &#x27;&lt;tr&#x27;+(split &amp;&amp; ri===1 ? &#x27; class=&quot;mg-demo-box-row&quot;&#x27; : &#x27;&#x27;)+&#x27;&gt;&#x27;+
+      (across.length ? &#x27;&lt;th scope=&quot;row&quot;&gt;&#x27;+across[ri]+&#x27; →&lt;/th&gt;&#x27; : &#x27;&#x27;)+row.map((value,ci) =&gt; {
+        if (value===null) return &#x27;&lt;td aria-hidden=&quot;true&quot;&gt;&lt;/td&gt;&#x27;;
+        const key = ri+&#x27;,&#x27;+ci;
+        const style = targets.includes(key) ? &#x27; mg-clip-tap&#x27; : finished.includes(key) ? &#x27; mg-clip-filled&#x27; : &#x27;&#x27;;
+        return &#x27;&lt;td&#x27;+(split &amp;&amp; ci===1 ? &#x27; class=&quot;mg-demo-box-column&quot;&#x27; : &#x27;&#x27;)+&#x27;&gt;&lt;span class=&quot;mg-clip-square&#x27;+style+&#x27;&quot;&gt;&#x27;+escape(value || &#x27;·&#x27;)+&#x27;&lt;/span&gt;&lt;/td&gt;&#x27;;
+      }).join(&#x27;&#x27;)+&#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+  };
+
+  const lessonLoop = step =&gt; {
+    const left = [1,5,11], right = [3,9,13];
+    const active = step===0 ? left : step===1 ? right : [];
+    const filled = step===0 ? [] : step===1 ? left : [...left,...right];
+    return &#x27;&lt;div class=&quot;mg-loop mg-lesson-loop&quot; aria-label=&quot;Practice loop with two cells, each marked 3&quot;&gt;&#x27;+Array.from({length:15},(_,i) =&gt; {
+      const row = Math.floor(i/5), col = i%5;
+      if (row===1 &amp;&amp; col%2) return &#x27;&lt;span class=&quot;mg-loop-number&quot;&gt;3&lt;/span&gt;&#x27;;
+      if (row!==1 &amp;&amp; col%2===0) return &#x27;&lt;span class=&quot;mg-dot&quot;&gt;&lt;/span&gt;&#x27;;
+      return &#x27;&lt;span class=&quot;mg-lesson-edge&#x27;+(row===1 ? &#x27; vertical&#x27; : &#x27;&#x27;)+
+        (active.includes(i) ? &#x27; mg-demo-target&#x27; : filled.includes(i) ? &#x27; mg-demo-done&#x27; : &#x27;&#x27;)+&#x27;&quot;&gt;&lt;/span&gt;&#x27;;
+    }).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  };
+
+  const lessonChess = step =&gt; {
+    const sample = {fen:&#x27;R7/7k/5R2/5K2/8/8/8/8&#x27;,setup:[&#x27;f6f7&#x27;,&#x27;Rf7+&#x27;],reply:[&#x27;h7h6&#x27;,&#x27;Kh6&#x27;],mate:[[&#x27;a8h8&#x27;,&#x27;Rh8#&#x27;]]};
+    const positions = [[&#x27;f6&#x27;,&#x27;&#x27;],[&#x27;f6&#x27;,&#x27;f7&#x27;],[&#x27;&#x27;,&#x27;h6&#x27;],[&#x27;a8&#x27;,&#x27;h8&#x27;],[&#x27;&#x27;,&#x27;h8&#x27;]];
+    const [from,to] = positions[step];
+    const board = chessPosition(sample,{chessStep:step&gt;=2 ? 1 : 0},step===4 ? &#x27;a8h8&#x27; : &#x27;&#x27;);
+    return lessonLabel(step&gt;=2 ? &#x27;1. Rf7+  Kh6&#x27;+(step===4 ? &#x27;  2. Rh8#&#x27; : &#x27;&#x27;) : &#x27;White to move · Mate in two&#x27;)+
+      renderChessBoard(board,from,to,false);
+  };
+
+  const walkthrough = (steps,view) =&gt; steps.map(([instruction,caption],step) =&gt; [instruction,caption,() =&gt; view(step)]);
   const clips = [
-    [
-      [&#x27;How many sides does a triangle have?\n○ 2   ○ 3   ○ 4&#x27;,&#x27;Choose one option for the multiple-choice question.&#x27;],
-      [&#x27;● 3\nA square has four sides.\n○ True   ○ False&#x27;,&#x27;Then choose whether the second statement is true or false.&#x27;],
-      [&#x27;● 3   ·   ● True\nCheck answer ✓&#x27;,&#x27;Check when you have selected both answers.&#x27;]
-    ],
-    [
-      [&#x27;What animal says “meow”?&#x27;,&#x27;Type the short answer first.&#x27;],
-      [&#x27;CAT ✓\nName two other common pets.&#x27;,&#x27;Use two different examples that fit the list.&#x27;],
-      [&#x27;CAT  ·  DOG  ·  RABBIT\nCheck answer ✓&#x27;,&#x27;Dog and rabbit fit. Repeating dog would count as one item.&#x27;]
-    ],
-    [
-      [&#x27;        ↑ North\n🎡 Tent    🎠 Gate\n🎪 Wheel   🚪 Carousel&#x27;,&#x27;The captions are mixed up. Find the tent by looking at the pictures.&#x27;],
-      [&#x27;🎡 Tent ← target\n🎪 Wheel ← start&#x27;,&#x27;Move one square north from the tent picture to reach the wheel.&#x27;],
-      [&#x27;● 🎡    Tent\nCheck answer ✓&#x27;,&#x27;Tap the wheel picture above its misleading caption, then check.&#x27;]
-    ],
-    [
-      [&#x27;Order these events\nPanama Canal opens\nBerlin Wall falls\nSuez Canal opens&#x27;,&#x27;Use the menus to rank the events from earliest to latest.&#x27;],
-      [&#x27;1869 · Suez Canal opens\n1914 · Panama Canal opens\n1989 · Berlin Wall falls&#x27;,&#x27;Choose one different event for each position.&#x27;],
-      [&#x27;Suez Canal opening: 1870\nActual year: 1869&#x27;,&#x27;Enter your best guess. A close year can count.&#x27;]
-    ],
-    [
-      [&#x27;Clue 1: I have two handles.\n100 points available&#x27;,&#x27;Try an early guess if you know what the clues share.&#x27;],
-      [&#x27;Clue 2: I pivot on a screw.\n50 points available&#x27;,&#x27;Reveal another clue when you need more information.&#x27;],
-      [&#x27;Clue 3: My two blades cut paper.\nSCISSORS ✓  ·  +25 points&#x27;,&#x27;Each additional clue halves the points available.&#x27;]
-    ],
-    [
-      [&#x27;Category: Food\n25 Easy / 50 Medium / 100 Hard&#x27;,&#x27;Your wager determines the difficulty and starting reward.&#x27;],
-      [&#x27;Food · 50-point wager\nWhat fruit is dried to make raisins?&#x27;,&#x27;Reveal the clue and enter a matching answer.&#x27;],
-      [&#x27;GRAPE ✓  → +50 points\nFirst miss → −50 points&#x27;,&#x27;After a miss you can still solve for a smaller reward.&#x27;]
-    ],
-    [
-      [&#x27;Across: opposite of wet (3)\nDown: Limb hidden in charming (3)&#x27;,&#x27;For a hidden-word clue, look inside a word in the clue.&#x27;],
-      [&#x27;  _\nD R Y\n  _&#x27;,&#x27;Fill DRY across. The middle R also belongs to the Down answer.&#x27;],
-      [&#x27;  A\nD R Y\n  M&#x27;,&#x27;ARM is hidden in chARMing. Both words share the R.&#x27;]
-    ],
-    [
-      [&#x27;CAT → ___ → ___ → DOG&#x27;,&#x27;Choose real words that connect the start and finish.&#x27;],
-      [&#x27;CAT → COT → ___ → DOG&#x27;,&#x27;Change just one letter. CAT becomes COT when A becomes O.&#x27;],
-      [&#x27;CAT → COT → DOT → DOG&#x27;,&#x27;Repeat until you reach the goal. The game card uses four moves.&#x27;]
-    ],
-    [
-      [&#x27;4  │  2  │  □  │  1&#x27;,&#x27;A row must contain 1, 2, 3 and 4 exactly once.&#x27;],
-      [&#x27;4  │  2  │ [3] │  1&#x27;,&#x27;Three is the only missing digit in this example row.&#x27;],
-      [&#x27;Row ✓   Column ✓   Box ✓&#x27;,&#x27;Before placing a digit, check its column and 2×2 box too.&#x27;]
-    ],
-    [
-      [&#x27;      ↓ 7\n4 →   □  □\n      6&#x27;,&#x27;A row with sum 4 needs two different digits that add to 4.&#x27;],
-      [&#x27;Row pairs: 1 + 3 or 3 + 1\nColumn: □ + 6 = 7&#x27;,&#x27;The first square also belongs to a column that needs a total of 7.&#x27;],
-      [&#x27;4 →  [1] [3]\n      6\n      ↑ column total 7&#x27;,&#x27;Put 1 above 6. The rest of the row must be 3.&#x27;]
-    ],
-    [
-      [&#x27;•   •   •\n  3   3\n•   •   •&#x27;,&#x27;A 3 means exactly three edges of its cell must be selected.&#x27;],
-      [&#x27;┌───────┐\n│ 3   3 │\n•   •   •&#x27;,&#x27;Draw edges by tapping the lines between points.&#x27;],
-      [&#x27;┌───────┐\n│ 3   3 │\n└───────┘&#x27;,&#x27;Both cells have three sides. The selected edges form one closed loop.&#x27;]
-    ],
-    nonogramPractice,
-    [
-      [&#x27;Guess: 1 2 3\nHidden code: • • •&#x27;,&#x27;Enter three different digits from 1 to 6.&#x27;],
-      [&#x27;1 in place · 1 elsewhere&#x27;,&#x27;A digit can be right in its slot or right in the wrong slot.&#x27;],
-      [&#x27;Example solve: 1 5 2&#x27;,&#x27;Here 1 stayed in place. The 2 moved to the last slot.&#x27;]
-    ],
-    [
-      [&#x27;Plate of food → DISH\nFrozen water → ICE\nFood at dinner → MEAL&#x27;,&#x27;Solve each clue. This example asks for the first letter of each answer.&#x27;],
-      [&#x27;[D]ISH · [I]CE · [M]EAL&#x27;,&#x27;Enter the full clue answers or the requested letters.&#x27;],
-      [&#x27;D + I + M → DIM\nFinal clue: faintly lit&#x27;,&#x27;Put the letters together in clue order to get the final answer.&#x27;]
-    ],
-    [
-      [&#x27;Black king: e8\nWhite king: e6 · Rook: a7&#x27;,&#x27;For mate in one, give check and leave Black no legal escape.&#x27;],
-      [&#x27;Select rook at a7\nTap a8 → Ra8#&#x27;,&#x27;The rook on a8 attacks across the entire last rank.&#x27;],
-      [&#x27;a8 ♜ ─────→ ♚ e8\nWhite king covers d7–f7&#x27;,&#x27;This is mate in one. On a mate-in-two card, Black replies before you enter the final move.&#x27;]
-    ]
+    walkthrough([
+      [&#x27;Choose one answer&#x27;,&#x27;Select one of the options under the first question. In this practice question, a triangle has three sides.&#x27;],
+      [&#x27;Answer True or False&#x27;,&#x27;Keep your first selection and choose one answer for the statement below it.&#x27;],
+      [&#x27;Check both selections&#x27;,&#x27;Check answer submits the two choices together. Both need to be right.&#x27;]
+    ],step =&gt; &#x27;&lt;strong&gt;How many sides does a triangle have?&lt;/strong&gt;&#x27;+lessonChoices([&#x27;2&#x27;,&#x27;3&#x27;,&#x27;4&#x27;],&#x27;3&#x27;,step===0 ? &#x27;target&#x27; : &#x27;done&#x27;)+
+      &#x27;&lt;strong&gt;A square has four sides.&lt;/strong&gt;&#x27;+lessonChoices([&#x27;True&#x27;,&#x27;False&#x27;],&#x27;True&#x27;,step===0 ? &#x27;&#x27; : step===1 ? &#x27;target&#x27; : &#x27;done&#x27;)+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Type the short answer&#x27;,&#x27;Read the first question and type the answer in its own box.&#x27;],
+      [&#x27;Use two different list items&#x27;,&#x27;This list asks for two other common pets. Dog and rabbit fit. An answer and its plural count as one item.&#x27;],
+      [&#x27;Submit all three entries&#x27;,&#x27;Make sure each of the three boxes has an answer before you check.&#x27;]
+    ],step =&gt; lessonFields([[&#x27;What animal says “meow”?&#x27;,&#x27;cat&#x27;,step===0 ? &#x27;target&#x27; : &#x27;done&#x27;],
+      [&#x27;First other pet&#x27;,step ? &#x27;dog&#x27; : &#x27;Type here&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;],
+      [&#x27;Second other pet&#x27;,step ? &#x27;rabbit&#x27; : &#x27;Type here&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;]])+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Find the tent picture&#x27;,&#x27;This clue asks for the picture one square north of the tent. The captions are mixed up. Look for the tent icon first.&#x27;],
+      [&#x27;Move one square up&#x27;,&#x27;North is the top of the board, so move up in the same column. That square contains a Ferris wheel.&#x27;],
+      [&#x27;Tap the wheel picture&#x27;,&#x27;Tap the image above the caption “Tent,” then check the answer. The picture you tapped is what counts.&#x27;]
+    ],step =&gt; lessonLabel(&#x27;↑ North&#x27;)+&#x27;&lt;div class=&quot;mg-map&quot;&gt;&#x27;+[[&#x27;🎡&#x27;,&#x27;Wheel&#x27;,&#x27;Tent&#x27;],[&#x27;🎠&#x27;,&#x27;Carousel&#x27;,&#x27;Gate&#x27;],[&#x27;🎪&#x27;,&#x27;Tent&#x27;,&#x27;Wheel&#x27;],[&#x27;🚪&#x27;,&#x27;Gate&#x27;,&#x27;Carousel&#x27;]].map(([icon,name,caption],i)=&gt;
+      &#x27;&lt;div class=&quot;mg-map-item&quot; aria-label=&quot;Picture: &#x27;+name+&#x27;. Caption: &#x27;+caption+&#x27;&quot;&gt;&lt;span class=&quot;mg-lesson-box mg-picture&#x27;+
+      (i===(step===0 ? 2 : 0) ? step===2 ? &#x27; mg-demo-done&#x27; : &#x27; mg-demo-target&#x27; : &#x27;&#x27;)+&#x27;&quot;&gt;&lt;span class=&quot;mg-emoji&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+icon+
+      &#x27;&lt;/span&gt;&lt;/span&gt;&lt;span&gt;&#x27;+caption+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Start with the oldest event&#x27;,&#x27;Open the Oldest menu and choose the first event in time. The example mixes up the events before you start.&#x27;],
+      [&#x27;Place the middle and newest events&#x27;,&#x27;Assign each event to one position. The Suez Canal opened before the Panama Canal, and the Berlin Wall fell much later.&#x27;],
+      [&#x27;Enter a four-digit year&#x27;,&#x27;This example accepts guesses within ten years. A guess of 1870 is only one year away from 1869, so it counts.&#x27;]
+    ],step =&gt; lessonLabel(&#x27;Estimate within 10 years&#x27;)+lessonFields([[&#x27;Oldest&#x27;,&#x27;Suez Canal opens ▾&#x27;,step===0 ? &#x27;target&#x27; : &#x27;done&#x27;],
+      [&#x27;Middle&#x27;,step ? &#x27;Panama Canal opens ▾&#x27; : &#x27;Choose… ▾&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;],
+      [&#x27;Newest&#x27;,step ? &#x27;Berlin Wall falls ▾&#x27; : &#x27;Choose… ▾&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;],
+      [&#x27;What year did the Suez Canal open?&#x27;,step===2 ? &#x27;1870&#x27; : &#x27;Enter a year&#x27;,step===2 ? &#x27;target&#x27; : &#x27;&#x27;]])+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Look for one answer that fits&#x27;,&#x27;Start with the first clue. A correct first guess can earn 100 points.&#x27;],
+      [&#x27;Reveal a clue if you need it&#x27;,&#x27;Each extra clue halves the reward. With two clues showing here, 50 points are available.&#x27;],
+      [&#x27;Check the shared answer&#x27;,&#x27;Scissors fit all three clues. After two extra clues, this solve earns 25 points.&#x27;]
+    ],step =&gt; &#x27;&lt;ol class=&quot;mg-clues&quot;&gt;&#x27;+[&#x27;I have two handles.&#x27;,&#x27;I pivot on a screw.&#x27;,&#x27;My two blades cut paper.&#x27;].slice(0,step+1).map(text=&gt;&#x27;&lt;li&gt;&#x27;+text+&#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/ol&gt;&#x27;+
+      (step&lt;2 ? lessonLine(lessonBox(&#x27;Reveal next clue&#x27;,step===1 ? &#x27;target&#x27; : &#x27;&#x27;)) : lessonFields([[&#x27;Your answer&#x27;,&#x27;scissors&#x27;,&#x27;done&#x27;]]))+
+      lessonLabel([100,50,25][step]+&#x27; points available&#x27;)+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Pick a category and a stake&#x27;,&#x27;Choose 25 points for Easy, 50 for Medium, or 100 for Hard. Then select Reveal question.&#x27;],
+      [&#x27;Answer the question you unlocked&#x27;,&#x27;The amount you wager is the starting reward. This example uses a 50-point Food question.&#x27;],
+      [&#x27;Check your answer&#x27;,&#x27;A first-try solve earns 50. A first wrong answer deducts the 50-point stake and halves the reward still available.&#x27;]
+    ],step =&gt; step===0 ? lessonFields([[&#x27;Category&#x27;,&#x27;Food ▾&#x27;,&#x27;target&#x27;],[&#x27;Points to wager&#x27;,&#x27;50 · Medium ▾&#x27;,&#x27;target&#x27;]])+lessonLine(lessonBox(&#x27;Reveal question&#x27;,&#x27;target&#x27;)) :
+      lessonLabel(&#x27;Food · Medium · 50 point wager&#x27;)+lessonFields([[&#x27;What Italian frozen dessert is similar to ice cream?&#x27;,step===2 ? &#x27;gelato&#x27; : &#x27;Type your answer&#x27;,&#x27;target&#x27;]])+lessonCheck(step===2,&#x27;+50 points&#x27;)),
+    walkthrough([
+      [&#x27;Start with the Across clue&#x27;,&#x27;“Opposite of wet” gives DRY. Enter the three letters left to right.&#x27;],
+      [&#x27;Solve Down using the crossing&#x27;,&#x27;“Limb hidden in charming” gives ARM. Look inside chARMing to see it.&#x27;],
+      [&#x27;Use one letter at the crossing&#x27;,&#x27;The middle square is R for both DRY and ARM. Check once every square has one letter.&#x27;]
+    ],step =&gt; lessonLabel(&#x27;Across: Opposite of wet (3) · Down: Limb hidden in charming (3)&#x27;)+
+      lessonGrid([[null,step ? &#x27;A&#x27; : &#x27;&#x27;,null],[&#x27;D&#x27;,&#x27;R&#x27;,&#x27;Y&#x27;],[null,step ? &#x27;M&#x27; : &#x27;&#x27;,null]],{
+        label:&#x27;Practice crossword&#x27;,targets:step===0 ? [&#x27;1,0&#x27;,&#x27;1,1&#x27;,&#x27;1,2&#x27;] : step===1 ? [&#x27;0,1&#x27;,&#x27;1,1&#x27;,&#x27;2,1&#x27;] : [],
+        finished:step===2 ? [&#x27;0,1&#x27;,&#x27;1,0&#x27;,&#x27;1,1&#x27;,&#x27;1,2&#x27;,&#x27;2,1&#x27;] : []
+      })+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Change one letter at a time&#x27;,&#x27;Choose a word for each of the three menus. Each move must change exactly one letter and still make a real word.&#x27;],
+      [&#x27;Compare adjacent words&#x27;,&#x27;HATE becomes HAVE by changing T to V. HAVE becomes HIVE by changing A to I.&#x27;],
+      [&#x27;Check the last step too&#x27;,&#x27;HIVE becomes LIVE. LIVE becomes LIFE by changing V to F. That makes four moves in all.&#x27;]
+    ],step =&gt; lessonLine(lessonBox(&#x27;HATE&#x27;),&#x27;&lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&#x27;,lessonBox(step ? &#x27;HAVE&#x27; : &#x27;Step 1 ▾&#x27;,step===0 ? &#x27;target&#x27; : &#x27;done&#x27;),
+      &#x27;&lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&#x27;,lessonBox(step ? &#x27;HIVE&#x27; : &#x27;Step 2 ▾&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;),
+      &#x27;&lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&#x27;,lessonBox(step===2 ? &#x27;LIVE&#x27; : &#x27;Step 3 ▾&#x27;,step===2 ? &#x27;target&#x27; : &#x27;&#x27;),
+      &#x27;&lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&#x27;,lessonBox(&#x27;LIFE&#x27;))+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Find the missing digit in the row&#x27;,&#x27;The top row contains 2, 4, and 3. A four-by-four Sudoku uses the digits 1–4 once in each row. The missing digit is 1.&#x27;],
+      [&#x27;Check the column and box&#x27;,&#x27;The highlighted square’s column and its outlined two-by-two box already contain 2, 3, and 4. Both allow a 1 here.&#x27;],
+      [&#x27;Fill the highlighted square&#x27;,&#x27;Enter 1 to finish the practice grid. On your game board, fill every empty square before checking.&#x27;]
+    ],step =&gt; lessonGrid([[&#x27;2&#x27;,&#x27;4&#x27;,step===2 ? &#x27;1&#x27; : &#x27;&#x27;,&#x27;3&#x27;],[&#x27;3&#x27;,&#x27;1&#x27;,&#x27;2&#x27;,&#x27;4&#x27;],[&#x27;1&#x27;,&#x27;3&#x27;,&#x27;4&#x27;,&#x27;2&#x27;],[&#x27;4&#x27;,&#x27;2&#x27;,&#x27;3&#x27;,&#x27;1&#x27;]],{
+      label:&#x27;Practice four by four Sudoku&#x27;,split:true,targets:step===0 ? [&#x27;0,2&#x27;] : step===1 ? [&#x27;0,2&#x27;,&#x27;0,3&#x27;,&#x27;1,2&#x27;,&#x27;1,3&#x27;,&#x27;2,2&#x27;,&#x27;3,2&#x27;] : [],
+      finished:step===2 ? [&#x27;0,2&#x27;] : []
+    })+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Read the number above a column&#x27;,&#x27;The left column must add to 4. Its two digits must be different, so they have to be 1 and 3.&#x27;],
+      [&#x27;Use the row total to choose the order&#x27;,&#x27;The top row must add to 6. Starting with 3 would force another 3 in that row. Put 1 on top and 3 below.&#x27;],
+      [&#x27;Complete the two row totals&#x27;,&#x27;Use 5 to finish the top row and 7 to finish the bottom row. The right column adds to 12 as required.&#x27;]
+    ],step =&gt; lessonGrid([[step ? &#x27;1&#x27; : &#x27;&#x27;,step===2 ? &#x27;5&#x27; : &#x27;&#x27;],[step ? &#x27;3&#x27; : &#x27;&#x27;,step===2 ? &#x27;7&#x27; : &#x27;&#x27;]],{
+      label:&#x27;Practice Kakuro sum grid&#x27;,across:[6,10],down:[4,12],targets:step===0 ? [&#x27;0,0&#x27;,&#x27;1,0&#x27;] : step===1 ? [&#x27;0,0&#x27;,&#x27;0,1&#x27;] : [],
+      finished:step===2 ? [&#x27;0,0&#x27;,&#x27;0,1&#x27;,&#x27;1,0&#x27;,&#x27;1,1&#x27;] : []
+    })+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Count edges, not squares&#x27;,&#x27;Each 3 means exactly three of that cell’s four surrounding edges must be selected. Tap the highlighted outside edges for the left cell.&#x27;],
+      [&#x27;Connect around the second cell&#x27;,&#x27;Tap the remaining three outside edges on the right. The shared middle edge stays clear.&#x27;],
+      [&#x27;Check for one closed loop&#x27;,&#x27;Each cell has three selected edges. The path returns to its start without a branch or second loop.&#x27;]
+    ],step =&gt; lessonLoop(step)+lessonCheck(step===2)),
+    nonogramPractice.map(([rows,caption],step) =&gt;
+      [[&#x27;Fill the row marked 5&#x27;,&#x27;Follow the left column clue&#x27;,&#x27;Finish the right column&#x27;,&#x27;Read a split clue&#x27;][step],caption,
+        () =&gt; &#x27;&lt;div class=&quot;mg-clip-grid&quot;&gt;&#x27;+drawNonogramPractice(rows)+&#x27;&lt;/div&gt;&#x27;]),
+    walkthrough([
+      [&#x27;Submit a three-digit guess&#x27;,&#x27;Use three different digits from 1 to 6. This practice starts with 123.&#x27;],
+      [&#x27;Use both feedback counts&#x27;,&#x27;“1 in place” means exactly one digit is in the correct slot. “1 elsewhere” means another digit belongs in the code but in a different slot. The counts keep the matching digits hidden.&#x27;],
+      [&#x27;Rearrange and try again&#x27;,&#x27;125 has two digits elsewhere. Switching 2 and 5 gives 152, the example solution. Each wrong guess halves the available points.&#x27;]
+    ],step =&gt; lessonFields([[&#x27;Your guess&#x27;,step===2 ? &#x27;152&#x27; : &#x27;123&#x27;,&#x27;target&#x27;]])+
+      (step ? lessonLabel(&#x27;Previous guesses&#x27;)+lessonLine(lessonBox(&#x27;123 · 1 in place · 1 elsewhere&#x27;,step===1 ? &#x27;target&#x27; : &#x27;&#x27;)) : &#x27;&#x27;)+
+      (step===2 ? lessonLine(lessonBox(&#x27;125 · 1 in place · 2 elsewhere&#x27;)) : &#x27;&#x27;)+lessonCheck(step===2,&#x27;Code cracked&#x27;)),
+    walkthrough([
+      [&#x27;Solve each short clue&#x27;,&#x27;Start with the full words, so you can count to the indicated letter. This practice asks for letter 1 of each word.&#x27;],
+      [&#x27;Extract the numbered letters&#x27;,&#x27;DISH gives D, ICE gives I, and MEAL gives M. Each clue box accepts the full word or its requested letter.&#x27;],
+      [&#x27;Enter the final answer&#x27;,&#x27;Keep the letters in clue order: D, I, M. Then enter DIM in the final box and check all four entries.&#x27;]
+    ],step =&gt; lessonFields([[&#x27;Plate of food · Letter 1&#x27;,step===1 ? &#x27;D&#x27; : &#x27;DISH&#x27;,step&lt;2 ? &#x27;target&#x27; : &#x27;done&#x27;],
+      [&#x27;Frozen water · Letter 1&#x27;,step===1 ? &#x27;I&#x27; : &#x27;ICE&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;],
+      [&#x27;Food at dinner · Letter 1&#x27;,step===1 ? &#x27;M&#x27; : &#x27;MEAL&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;],
+      [&#x27;Final answer · Faintly lit&#x27;,step===2 ? &#x27;DIM&#x27; : &#x27;Type the extracted word&#x27;,step===2 ? &#x27;target&#x27; : &#x27;&#x27;]])+lessonCheck(step===2)),
+    walkthrough([
+      [&#x27;Select the white rook on f6&#x27;,&#x27;This practice is mate in two. White needs a first move that leaves a checkmate available after Black replies.&#x27;],
+      [&#x27;Tap f7, then Check answer&#x27;,&#x27;Moving the rook to f7 gives check along the seventh rank. Tap the highlighted destination, then check the move.&#x27;],
+      [&#x27;Watch the Black reply&#x27;,&#x27;Black moves its king from h7 to h6. Now you’re looking for checkmate in one from this new position.&#x27;],
+      [&#x27;Select the rook on a8, then h8&#x27;,&#x27;The other rook moves across the top rank to h8. Check your second move.&#x27;],
+      [&#x27;Make sure there is no escape&#x27;,&#x27;The h8 rook checks down the h-file. The f7 rook and f5 king cover the escape squares. Black cannot block or capture the rook.&#x27;]
+    ],step =&gt; lessonChess(step)+(step===1 || step===3 ? lessonLine(lessonBox(&#x27;Check answer&#x27;,&#x27;target&#x27;)) : &#x27;&#x27;)+
+      (step===4 ? lessonLine(lessonBox(&#x27;Checkmate&#x27;,&#x27;done&#x27;,&#x27;✓&#x27;)) : &#x27;&#x27;))
   ];
 
   const current = () =&gt; state.deck[state.position];
@@ -2799,7 +2904,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     delete squares[from];
   }
 
-  function chessPosition(position, card) {
+  function chessPosition(position,card,finishingMove = &#x27;&#x27;) {
     const puzzle = chessPuzzle(position);
     const squares = {...puzzle.squares};
     puzzle.fen?.split(&#x27;/&#x27;).forEach((rank,row) =&gt; {
@@ -2813,24 +2918,31 @@ html&gt;body{padding:0}&lt;/style&gt;
       moveChessPiece(squares,puzzle.setup[0]);
       moveChessPiece(squares,puzzle.reply[0]);
     }
-    if (state.feedback?.solved) moveChessPiece(squares,card.from+card.to);
+    if (finishingMove) moveChessPiece(squares,finishingMove);
     return squares;
   }
 
-  const chessBoard = (position,card) =&gt; {
-    const squarePieces = chessPosition(position,card);
-    return &#x27;&lt;div class=&quot;mg-chessboard&quot; aria-label=&quot;Chessboard&quot;&gt;&#x27; + Array.from({length:64}, (_,i) =&gt; {
+  function renderChessBoard(squarePieces,from,to,interactive) {
+    const description = interactive ? &#x27;Chessboard&#x27; : &#x27;Practice chessboard. &#x27;+Object.entries(squarePieces).map(([square,piece]) =&gt;
+      (whitePiece(piece) ? &#x27;White &#x27; : &#x27;Black &#x27;)+pieces[piece.toLowerCase()][1]+&#x27; on &#x27;+square).join(&#x27;, &#x27;)+&#x27;.&#x27;;
+    return &#x27;&lt;div class=&quot;mg-chessboard&quot; &#x27;+(interactive ? &#x27;&#x27; : &#x27;role=&quot;img&quot; &#x27;)+&#x27;aria-label=&quot;&#x27;+description+&#x27;&quot;&gt;&#x27; + Array.from({length:64}, (_,i) =&gt; {
       const row = Math.floor(i / 8), col = i % 8, square = chessFiles[col] + (8-row);
       const piece = squarePieces[square];
       const style = piece &amp;&amp; pieces[piece.toLowerCase()];
       const color = whitePiece(piece) ? &#x27;White&#x27; : &#x27;Black&#x27;;
-      return &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-square&#x27; + ((row+col)%2 ? &#x27; dark&#x27; : &#x27;&#x27;) +
-        &#x27;&quot; data-action=&quot;square&quot; data-square=&quot;&#x27; + square + &#x27;&quot; aria-label=&quot;&#x27; + square +
-        (style ? &#x27;, &#x27; + color + &#x27; &#x27; + style[1] : &#x27;&#x27;) + &#x27;&quot; aria-pressed=&quot;&#x27; + (square === card.from || square === card.to) + &#x27;&quot;&gt;&#x27; +
+      const marked = square===from || square===to;
+      const tag = interactive ? &#x27;button&#x27; : &#x27;span&#x27;;
+      return &#x27;&lt;&#x27;+tag+(interactive ? &#x27; type=&quot;button&quot;&#x27; : &#x27;&#x27;)+&#x27; class=&quot;mg-square&#x27;+((row+col)%2 ? &#x27; dark&#x27; : &#x27;&#x27;)+
+        (!interactive &amp;&amp; marked ? &#x27; mg-demo-target&#x27; : &#x27;&#x27;)+&#x27;&quot;&#x27;+
+        (interactive ? &#x27; data-action=&quot;square&quot; data-square=&quot;&#x27;+square+&#x27;&quot; aria-label=&quot;&#x27;+square+
+          (style ? &#x27;, &#x27;+color+&#x27; &#x27;+style[1] : &#x27;&#x27;)+&#x27;&quot; aria-pressed=&quot;&#x27;+marked+&#x27;&quot;&#x27; : &#x27; aria-hidden=&quot;true&quot;&#x27;)+&#x27;&gt;&#x27;+
         (style ? &#x27;&lt;span class=&quot;&#x27; + (color===&#x27;White&#x27; ? &#x27;white-piece&#x27; : &#x27;&#x27;) + &#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + style[0] + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;) +
-        &#x27;&lt;small aria-hidden=&quot;true&quot;&gt;&#x27; + (col === 0 ? 8-row : &#x27;&#x27;) + (row === 7 ? chessFiles[col] : &#x27;&#x27;) + &#x27;&lt;/small&gt;&lt;/button&gt;&#x27;;
+        &#x27;&lt;small aria-hidden=&quot;true&quot;&gt;&#x27; + (col === 0 ? 8-row : &#x27;&#x27;) + (row === 7 ? chessFiles[col] : &#x27;&#x27;) + &#x27;&lt;/small&gt;&lt;/&#x27;+tag+&#x27;&gt;&#x27;;
     }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
-  };
+  }
+
+  const chessBoard = (position,card) =&gt; renderChessBoard(
+    chessPosition(position,card,state.feedback?.solved ? card.from+card.to : &#x27;&#x27;),card.from,card.to,true);
 
   const games = [
     {
@@ -3354,27 +3466,26 @@ html&gt;body{padding:0}&lt;/style&gt;
 
   function showClipStep() {
     const frames = clips[current().type];
-    const [frame,caption] = frames[clipStep];
+    const [instruction,caption,draw] = frames[clipStep];
     const atEnd = clipStep===frames.length-1;
     el(&#x27;clip-stage&#x27;).setAttribute(&#x27;aria-live&#x27;,clipTimer===null ? &#x27;polite&#x27; : &#x27;off&#x27;);
-    const isGrid = Array.isArray(frame);
-    el(&#x27;clip-frame&#x27;).hidden = isGrid;
-    el(&#x27;clip-grid&#x27;).hidden = !isGrid;
-    if (isGrid) el(&#x27;clip-grid&#x27;).innerHTML = drawNonogramPractice(frame);
-    else el(&#x27;clip-frame&#x27;).textContent = frame;
+    el(&#x27;clip-instruction&#x27;).textContent = instruction;
     el(&#x27;clip-caption&#x27;).textContent = caption;
+    el(&#x27;clip-frame&#x27;).innerHTML = draw();
     el(&#x27;clip-step&#x27;).textContent = &#x27;Step &#x27;+(clipStep+1)+&#x27; of &#x27;+frames.length;
     el(&#x27;clip-next&#x27;).disabled = atEnd;
+    el(&#x27;clip-previous&#x27;).disabled = clipStep===0;
     el(&#x27;clip-play&#x27;).textContent = clipTimer!==null ? &#x27;Pause clip&#x27; : atEnd ? &#x27;Replay clip&#x27; : &#x27;Play clip&#x27;;
   }
 
   function scheduleClipStep() {
+    const caption = clips[current().type][clipStep][1];
     clipTimer = window.setTimeout(() =&gt; {
       clipStep++;
       clipTimer = null;
       if (clipStep&lt;clips[current().type].length-1) scheduleClipStep();
       else showClipStep();
-    },4200);
+    },Math.max(6500,caption.length*45+1200));
     showClipStep();
   }
 
@@ -3384,11 +3495,10 @@ html&gt;body{padding:0}&lt;/style&gt;
       return;
     }
     clipStep = 0;
-    el(&#x27;clip-title&#x27;).textContent = rules().title+&#x27; example&#x27;;
+    el(&#x27;clip-title&#x27;).textContent = rules().title+&#x27; practice&#x27;;
     el(&#x27;clip&#x27;).hidden = false;
     el(&#x27;clip-button&#x27;).setAttribute(&#x27;aria-expanded&#x27;,&#x27;true&#x27;);
-    if (window.matchMedia?.(&#x27;(prefers-reduced-motion: reduce)&#x27;)?.matches) showClipStep();
-    else scheduleClipStep();
+    showClipStep();
   }
 
   function drawFeedback() {
@@ -3597,6 +3707,11 @@ html&gt;body{padding:0}&lt;/style&gt;
   el(&#x27;clip-next&#x27;).addEventListener(&#x27;click&#x27;,() =&gt; {
     pauseClip();
     clipStep = Math.min(clipStep+1,clips[current().type].length-1);
+    showClipStep();
+  });
+  el(&#x27;clip-previous&#x27;).addEventListener(&#x27;click&#x27;,() =&gt; {
+    pauseClip();
+    clipStep = Math.max(clipStep-1,0);
     showClipStep();
   });
   task.addEventListener(&#x27;input&#x27;,({target}) =&gt; {
