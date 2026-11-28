@@ -2125,13 +2125,13 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;section class=&quot;mg-home&quot; id=&quot;mg-home&quot;&gt;
       &lt;div&gt;
         &lt;h1&gt;Mind Games&lt;/h1&gt;
-        &lt;p&gt;15 challenges in every round. Play through trivia, word games, logic grids and a chess tactic.&lt;/p&gt;
+        &lt;p&gt;15 challenges in every round. Start each challenge at up to 100 points. Wrong answers and hints halve the reward.&lt;/p&gt;
         &lt;button class=&quot;mg-button mg-primary mg-start&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play &amp;nbsp; →&lt;/button&gt;
       &lt;/div&gt;
       &lt;div class=&quot;mg-deck&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;?&lt;/span&gt;&lt;span&gt;♞&lt;/span&gt;&lt;span&gt;Aa&lt;/span&gt;&lt;span&gt;▦&lt;/span&gt;&lt;span&gt;✧&lt;/span&gt;&lt;span&gt;◈&lt;/span&gt;&lt;/div&gt;
     &lt;/section&gt;
     &lt;section id=&quot;mg-round&quot; hidden&gt;
-      &lt;div class=&quot;mg-between&quot;&gt;&lt;span id=&quot;mg-progress-label&quot; class=&quot;mg-meta&quot;&gt;&lt;/span&gt;&lt;button class=&quot;mg-small&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play a new round&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;mg-between&quot;&gt;&lt;span id=&quot;mg-progress-label&quot; class=&quot;mg-meta&quot; aria-live=&quot;polite&quot;&gt;&lt;/span&gt;&lt;button class=&quot;mg-small&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play a new round&lt;/button&gt;&lt;/div&gt;
       &lt;div id=&quot;mg-progress&quot; class=&quot;mg-progress&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
       &lt;article class=&quot;mg-card&quot;&gt;
         &lt;span id=&quot;mg-format&quot; class=&quot;mg-format&quot;&gt;&lt;/span&gt;
@@ -2181,7 +2181,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   const options = (name, label, items) =&gt; &#x27;&lt;label class=&quot;mg-label&quot;&gt;&#x27; + escape(label) + &#x27;&lt;select name=&quot;&#x27; + name +
     &#x27;&quot;&gt;&lt;option value=&quot;&quot;&gt;Choose…&lt;/option&gt;&#x27; + items.map(item =&gt; &#x27;&lt;option&gt;&#x27; + escape(item) + &#x27;&lt;/option&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/select&gt;&lt;/label&gt;&#x27;;
   const button = (action, label) =&gt; &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-small&quot; data-action=&quot;&#x27; + action + &#x27;&quot;&gt;&#x27; + label + &#x27;&lt;/button&gt;&#x27;;
-  const correct = (text, points = 1) =&gt; ({solved:true, text, points});
+  const correct = text =&gt; ({solved:true, text});
   const wrong = text =&gt; ({text});
   const incomplete = text =&gt; ({text, incomplete:true});
   const bank = [
@@ -2209,13 +2209,13 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;Magna Carta sealed&#x27;,&#x27;First modern Olympic Games&#x27;,&#x27;First crewed Moon landing&#x27;], &#x27;In what year were the first modern Olympics held?&#x27;, 1896, 10],
       [[&#x27;First modern Olympic Games&#x27;,&#x27;First FIFA World Cup&#x27;,&#x27;First human in space&#x27;], &#x27;In what year was the first FIFA World Cup?&#x27;, 1930, 8]
     ]},
-    { title:&#x27;Same Answer&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Guess the answer shared by three clues. Start with 3 possible points. Revealed clues and optional hints can bring that down to 2 or 1.&#x27;, variants:[
+    { title:&#x27;Same Answer&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Guess the answer shared by three clues. Each extra clue, hint, or wrong guess halves the points you can earn.&#x27;, variants:[
       [[&#x27;My day is shorter than ten Earth hours.&#x27;,&#x27;Ganymede orbits me.&#x27;,&#x27;I am the largest planet in the Solar System.&#x27;],&#x27;Jupiter&#x27;],
       [[&#x27;My upper section includes an exposed iron lattice.&#x27;,&#x27;I opened in 1889.&#x27;,&#x27;I am a tower named for my engineer in Paris.&#x27;],&#x27;Eiffel Tower|the Eiffel Tower&#x27;],
       [[&#x27;I was created in the 19th century.&#x27;,&#x27;I am usually played with an oval ball.&#x27;,&#x27;In my union format, each side fields 15 players.&#x27;],&#x27;rugby|rugby union&#x27;],
       [[&#x27;I can sublimate under everyday pressure.&#x27;,&#x27;I am solid carbon dioxide.&#x27;,&#x27;My two-word name begins with the opposite of wet.&#x27;],&#x27;dry ice&#x27;]
     ]},
-    { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Pick a category and a 1–3 point wager. A first-try solve earns the wager. A miss loses it once, then you can keep solving with hints.&#x27;, variants:[
+    { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Pick a category and wager 25, 50, or 100 points. Your wager sets the starting reward. Each hint or wrong answer halves it, and the first wrong answer also costs the wager from your score.&#x27;, variants:[
       [[&#x27;Nature&#x27;,&#x27;What animal is the largest living land mammal?&#x27;, &#x27;African elephant|African bush elephant|elephant|African savanna elephant&#x27;], [&#x27;Science&#x27;,&#x27;What is the center of an atom called?&#x27;, &#x27;nucleus|atomic nucleus&#x27;], [&#x27;Arts&#x27;,&#x27;Who painted The Starry Night?&#x27;, &#x27;Vincent van Gogh|van Gogh|van Gogh, Vincent&#x27;]],
       [[&#x27;Space&#x27;,&#x27;What was the first artificial satellite to orbit Earth?&#x27;, &#x27;Sputnik 1|Sputnik|Sputnik I&#x27;], [&#x27;Games&#x27;,&#x27;How many faces does a cube have?&#x27;, &#x27;6|six|6 faces|six faces&#x27;], [&#x27;Geography&#x27;,&#x27;Which country has Ottawa as its capital?&#x27;, &#x27;Canada&#x27;]],
       [[&#x27;Food&#x27;,&#x27;Which legume is the main ingredient in traditional hummus?&#x27;, &#x27;chickpea|chickpeas|garbanzo bean|garbanzo beans|garbanzo|garbanzos&#x27;], [&#x27;History&#x27;,&#x27;In which city were the first modern Olympic Games held?&#x27;, &#x27;Athens|Athens Greece&#x27;], [&#x27;Words&#x27;,&#x27;What is the term for a word that reads the same forward and backward?&#x27;, &#x27;palindrome&#x27;, 10]],
@@ -2290,14 +2290,14 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;Suez Canal opening: 1870\nActual year: 1869&#x27;,&#x27;Enter your best guess. A close year can count.&#x27;]
     ],
     [
-      [&#x27;Clue 1: I have two handles.\nGuess now for 3 points.&#x27;,&#x27;Try an early guess if you know what the clues share.&#x27;],
-      [&#x27;Clue 2: I pivot on a screw.\nGuess now for 2 points.&#x27;,&#x27;Reveal another clue when you need more information.&#x27;],
-      [&#x27;Clue 3: My two blades cut paper.\nSCISSORS ✓&#x27;,&#x27;Each additional clue lowers the possible points.&#x27;]
+      [&#x27;Clue 1: I have two handles.\n100 points available&#x27;,&#x27;Try an early guess if you know what the clues share.&#x27;],
+      [&#x27;Clue 2: I pivot on a screw.\n50 points available&#x27;,&#x27;Reveal another clue when you need more information.&#x27;],
+      [&#x27;Clue 3: My two blades cut paper.\nSCISSORS ✓  ·  +25 points&#x27;,&#x27;Each additional clue halves the points available.&#x27;]
     ],
     [
-      [&#x27;Categories: Food · Music\nWager: 1  ②  3&#x27;,&#x27;Pick a category and stake points before seeing the question.&#x27;],
-      [&#x27;Food · 2-point wager\nWhat fruit is dried to make raisins?&#x27;,&#x27;Reveal the clue and enter a matching answer.&#x27;],
-      [&#x27;GRAPE ✓  → +2 points\nA first miss → −2 points&#x27;,&#x27;A miss costs the wager once. You can keep solving with hints.&#x27;]
+      [&#x27;Categories: Food · Music\nWager: 25 / 50 / 100&#x27;,&#x27;Pick a category and stake points before seeing the question.&#x27;],
+      [&#x27;Food · 50-point wager\nWhat fruit is dried to make raisins?&#x27;,&#x27;Reveal the clue and enter a matching answer.&#x27;],
+      [&#x27;GRAPE ✓  → +50 points\nFirst miss → −50 points&#x27;,&#x27;After a miss you can still solve for a smaller reward.&#x27;]
     ],
     [
       [&#x27;Across: opposite of wet (3)\nDown: Limb hidden in charming (3)&#x27;,&#x27;For a hidden-word clue, look inside a word in the clue.&#x27;],
@@ -2348,6 +2348,12 @@ html&gt;body{padding:0}&lt;/style&gt;
   const newCard = () =&gt; ({revealed:1, attempts:[], from:&#x27;&#x27;, to:&#x27;&#x27;, category:null, stake:0, misses:0, hintsUsed:0, hintText:&#x27;&#x27;, draft:{}});
   const initial = () =&gt; ({bags:bank.map(() =&gt; []), previous:[], deck:[], position:0, solved:0, score:0, number:0, card:newCard(), feedback:null, finished:false});
   let state = initial();
+
+  const wagerValues = [25,50,100];
+  const pointsAvailable = () =&gt; {
+    const {stake,misses,hintsUsed,revealed} = state.card;
+    return Math.floor((stake || 100) / 2 ** (misses + hintsUsed + revealed - 1));
+  };
 
   const quickGroup = (prompt, name, values) =&gt; &#x27;&lt;fieldset&gt;&lt;legend&gt;&#x27; + escape(prompt) + &#x27;&lt;/legend&gt;&#x27; +
     choices(name, values.map(value =&gt; [value, escape(value)])) + &#x27;&lt;/fieldset&gt;&#x27;;
@@ -2534,8 +2540,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         field(&#x27;progressive&#x27;,&#x27;Your answer&#x27;),
       check: ([,answer]) =&gt; {
         if (!read(&#x27;progressive&#x27;).trim()) return incomplete(&#x27;Enter a guess first.&#x27;);
-        const points = Math.max(1, 4 - Math.max(state.card.revealed, state.card.hintsUsed + 1));
-        return matches(read(&#x27;progressive&#x27;),answer) ? correct(mainAnswer(answer) + &#x27; · +&#x27; + points + (points===1 ? &#x27; point.&#x27; : &#x27; points.&#x27;),points) : wrong(&#x27;Try a different answer or reveal another clue.&#x27;);
+        return matches(read(&#x27;progressive&#x27;),answer) ? correct(mainAnswer(answer) + &#x27;.&#x27;) : wrong(&#x27;Try a different answer or reveal another clue.&#x27;);
       },
       solution: ([,answer]) =&gt; mainAnswer(answer)
     },
@@ -2546,20 +2551,19 @@ html&gt;body{padding:0}&lt;/style&gt;
           return &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27; + escape(category) + &#x27; · &#x27; + state.card.stake + &#x27; point wager&lt;/p&gt;&#x27; +
             field(&#x27;wager-answer&#x27;,question + (letters ? &#x27; (&#x27;+letters+&#x27; letters)&#x27; : &#x27;&#x27;));
         }
-        return prompt(&#x27;Choose a category and a wager before revealing the question.&#x27;) +
+        return prompt(&#x27;Choose a category and a wager. Your first wrong answer costs the wager.&#x27;) +
           choices(&#x27;category&#x27;,list.map(([category],i) =&gt; [String(i),escape(category)])) +
-          options(&#x27;stake&#x27;,&#x27;Points to wager&#x27;,[&#x27;1&#x27;,&#x27;2&#x27;,&#x27;3&#x27;]);
+          options(&#x27;stake&#x27;,&#x27;Points to wager&#x27;,wagerValues.map(String));
       },
       check: list =&gt; {
         if (state.card.category === null) {
           const category = read(&#x27;category&#x27;), stake = Number(read(&#x27;stake&#x27;));
-          if (category === &#x27;&#x27; || !stake) return incomplete(&#x27;Choose a category and a wager first.&#x27;);
+          if (category === &#x27;&#x27; || !wagerValues.includes(stake)) return incomplete(&#x27;Choose a category and a wager first.&#x27;);
           state.card.category = Number(category);
           state.card.stake = stake;
           return {redraw:true};
         }
         const [,,answer,letters] = list[state.card.category];
-        const stake = state.card.stake;
         const guess = read(&#x27;wager-answer&#x27;);
         if (!guess.trim()) return incomplete(&#x27;Enter an answer to settle the wager.&#x27;);
         const isCorrect = matchesName(guess,answer);
@@ -2567,10 +2571,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         if (!isCorrect &amp;&amp; letters &amp;&amp; (term.length!==letters || /[0-9]/.test(term))) {
           return incomplete(&#x27;Enter the &#x27;+letters+&#x27;-letter term.&#x27; + (state.card.misses ? &#x27;&#x27; : &#x27; Your wager is still in play.&#x27;));
         }
-        return isCorrect ?
-          state.card.misses ? correct(&#x27;Correct: &#x27; + mainAnswer(answer) + &#x27;.&#x27;,0) :
-            correct(mainAnswer(answer) + &#x27; · +&#x27; + stake + (stake===1 ? &#x27; point.&#x27; : &#x27; points.&#x27;),stake) :
-          wrong(&#x27;Try another answer.&#x27;);
+        return isCorrect ? correct(&#x27;Correct: &#x27; + mainAnswer(answer) + &#x27;.&#x27;) : wrong(&#x27;Try another answer.&#x27;);
       },
       solution: list =&gt; state.card.category === null ? &#x27;&#x27; : mainAnswer(list[state.card.category][2])
     },
@@ -2583,8 +2584,11 @@ html&gt;body{padding:0}&lt;/style&gt;
             ({d0:&#x27;Down first letter&#x27;,d2:&#x27;Down last letter&#x27;,a0:&#x27;Across first letter&#x27;,a2:&#x27;Across last letter&#x27;,middle:&#x27;Shared middle letter&#x27;})[id] + &#x27;&quot;&gt;&lt;/td&gt;&#x27; :
             &#x27;&lt;td aria-hidden=&quot;true&quot;&gt;&lt;/td&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;;
       },
-      check: ([,,a,d]) =&gt; judge(matches(read(&#x27;a0&#x27;)+read(&#x27;middle&#x27;)+read(&#x27;a2&#x27;),a) &amp;&amp;
-        matches(read(&#x27;d0&#x27;)+read(&#x27;middle&#x27;)+read(&#x27;d2&#x27;),d),&#x27;Both words cross correctly.&#x27;,&#x27;Check each word and the shared middle letter.&#x27;),
+      check: ([,,a,d]) =&gt; {
+        const [a0,middle,a2,d0,d2] = [&#x27;a0&#x27;,&#x27;middle&#x27;,&#x27;a2&#x27;,&#x27;d0&#x27;,&#x27;d2&#x27;].map(read);
+        if (![a0,middle,a2,d0,d2].every(letter =&gt; /^[a-z]$/i.test(letter))) return incomplete(&#x27;Enter one letter in every square.&#x27;);
+        return judge(matches(a0+middle+a2,a) &amp;&amp; matches(d0+middle+d2,d),&#x27;Both words cross correctly.&#x27;,&#x27;Check each word and the shared middle letter.&#x27;);
+      },
       solution: ([,,a,d]) =&gt; &#x27;Across &#x27; + a + &#x27; · Down &#x27; + d
     },
     {
@@ -2592,6 +2596,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         [1,2,3].map(pos =&gt; options(&#x27;step&#x27;+pos,&#x27;Step &#x27;+pos,[...words].sort())).join(&#x27;&#x27;),
       check: ([start,end]) =&gt; {
         const path = [start,read(&#x27;step1&#x27;),read(&#x27;step2&#x27;),read(&#x27;step3&#x27;),end];
+        if (path.some(word =&gt; !word)) return incomplete(&#x27;Choose a word for each of the three steps.&#x27;);
         return judge(new Set(path).size===5 &amp;&amp; path.slice(1).every((word,i) =&gt; isOneLetter(path[i],word)),
           path.join(&#x27; → &#x27;),&#x27;Use three different words and change one letter at each step.&#x27;);
       },
@@ -2605,6 +2610,7 @@ html&gt;body{padding:0}&lt;/style&gt;
             &#x27;&lt;span class=&quot;mg-given&quot;&gt;&#x27; + number + &#x27;&lt;/span&gt;&#x27;) + &#x27;&lt;/td&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;,
       check: rows =&gt; {
         const values = [...rows.join(&#x27;&#x27;)].map((value,i) =&gt; value===&#x27;0&#x27; ? read(&#x27;s&#x27;+i) : value);
+        if (values.some(value =&gt; !value.trim())) return incomplete(&#x27;Fill every empty Sudoku square first.&#x27;);
         return judge(sudokuUnits.every(unit =&gt; unit.map(i =&gt; values[i]).sort().join(&#x27;&#x27;)===&#x27;1234&#x27;),&#x27;Every row, column and box checks out.&#x27;,&#x27;Each row, column and box needs 1–4 exactly once.&#x27;);
       },
       solution: rows =&gt; solveSudoku(rows.join(&#x27;&#x27;)).match(/.{4}/g)?.join(&#x27; / &#x27;) ?? &#x27;&#x27;
@@ -2614,7 +2620,11 @@ html&gt;body{padding:0}&lt;/style&gt;
         &#x27;&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;↓ &#x27; + clues[3] + &#x27;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + [0,1].map(r =&gt; &#x27;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&#x27; + clues[r] +
         &#x27; →&lt;/th&gt;&#x27; + [0,1].map(c =&gt; &#x27;&lt;td&gt;&lt;input name=&quot;k&#x27; + (r*2+c) + &#x27;&quot; &#x27; + digit + &#x27; maxlength=&quot;1&quot; aria-label=&quot;Kakuro row &#x27; + (r+1) + &#x27;, column &#x27; + (c+1) + &#x27;&quot;&gt;&lt;/td&gt;&#x27;).join(&#x27;&#x27;) +
         &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;,
-      check: clues =&gt; judge(kakuroValid(clues,[0,1,2,3].map(i =&gt; read(&#x27;k&#x27;+i))),&#x27;All four sums are correct.&#x27;,&#x27;Check each sum and avoid repeating a digit in the same row or column.&#x27;),
+      check: clues =&gt; {
+        const values = [0,1,2,3].map(i =&gt; read(&#x27;k&#x27;+i));
+        if (values.some(value =&gt; !value.trim())) return incomplete(&#x27;Fill all four Kakuro squares first.&#x27;);
+        return judge(kakuroValid(clues,values),&#x27;All four sums are correct.&#x27;,&#x27;Check each sum and avoid repeating a digit in the same row or column.&#x27;);
+      },
       solution: clues =&gt; solveKakuro(clues).match(/.{2}/g)?.join(&#x27; / &#x27;) ?? &#x27;&#x27;
     },
     {
@@ -2624,8 +2634,11 @@ html&gt;body{padding:0}&lt;/style&gt;
         return &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-edge &#x27; + type + &#x27;&quot; data-action=&quot;toggle&quot; data-edge=&quot;&#x27; + index + &#x27;&quot; aria-label=&quot;Edge &#x27; +
           edgeName(loopEdges.find(edge =&gt; edge.index===index)) + &#x27;&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;&#x27;;
       }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;,
-      check: clues =&gt; judge(loopValid(clues,[...task.querySelectorAll(&#x27;[data-edge][aria-pressed=true]&#x27;)].map(edge =&gt; Number(edge.dataset.edge))),
-        &#x27;One closed loop matches every clue.&#x27;,&#x27;Check the side counts and make sure the lines form one closed loop.&#x27;),
+      check: clues =&gt; {
+        const selected = [...task.querySelectorAll(&#x27;[data-edge][aria-pressed=true]&#x27;)].map(edge =&gt; Number(edge.dataset.edge));
+        if (!selected.length) return incomplete(&#x27;Select edges to draw your loop first.&#x27;);
+        return judge(loopValid(clues,selected),&#x27;One closed loop matches every clue.&#x27;,&#x27;Check the side counts and make sure the lines form one closed loop.&#x27;);
+      },
       solution: clues =&gt; solveLoop(clues)
     },
     {
@@ -2640,6 +2653,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       check: rows =&gt; {
         const expected = rows.map(row =&gt; [...row]);
         const pixels = [...task.querySelectorAll(&#x27;.mg-pixel&#x27;)].map(cell =&gt; cell.getAttribute(&#x27;aria-pressed&#x27;)===&#x27;true&#x27; ? &#x27;1&#x27; : &#x27;0&#x27;);
+        if (!pixels.includes(&#x27;1&#x27;)) return incomplete(&#x27;Fill at least one square to submit a picture.&#x27;);
         const grid = Array.from({length:5},(_,i) =&gt; pixels.slice(i*5,i*5+5));
         return judge(grid.every((row,i) =&gt; runs(row)===runs(expected[i]) &amp;&amp; runs(column(grid,i))===runs(column(expected,i))),
           &#x27;Your picture matches all the clues.&#x27;,&#x27;At least one row or column has different runs from its clue.&#x27;);
@@ -2668,10 +2682,11 @@ html&gt;body{padding:0}&lt;/style&gt;
         clues.map((clue,i) =&gt; field(&#x27;hunt&#x27;+i,&#x27;Clue &#x27;+(i+1)+&#x27; — &#x27;+clue+&#x27; Take letter &#x27;+indexes[i]+&#x27;.&#x27;)).join(&#x27;&#x27;) +
         field(&#x27;final&#x27;,&#x27;Final answer — &#x27;+final),
       check: ([,answers,indexes]) =&gt; {
+        if ([&#x27;hunt0&#x27;,&#x27;hunt1&#x27;,&#x27;hunt2&#x27;].some(name =&gt; !read(name).trim())) return incomplete(&#x27;Enter an answer or letter for each of the three clues.&#x27;);
         const letters = huntLetters(answers,indexes);
+        if (!read(&#x27;final&#x27;).trim()) return incomplete(&#x27;Enter your final answer.&#x27;);
         const index = incorrectHuntClue(answers,letters);
         if (index&gt;=0) return wrong(&#x27;Check the entry for clue &#x27;+(index+1)+&#x27;.&#x27;);
-        if (!read(&#x27;final&#x27;).trim()) return incomplete(&#x27;The three clue entries are right. Enter the final answer.&#x27;);
         const final = letters.join(&#x27;&#x27;);
         return judge(matches(read(&#x27;final&#x27;),final),&#x27;The extracted letters spell &#x27;+final+&#x27;.&#x27;,&#x27;The three clue entries are right. Check the final answer.&#x27;);
       },
@@ -2898,7 +2913,14 @@ html&gt;body{padding:0}&lt;/style&gt;
   function updateHelp() {
     el(&#x27;help&#x27;).textContent = state.deck.length &amp;&amp; !state.finished ?
       rules().title + &#x27; — &#x27; + rules().how :
-      &#x27;Press Play for 15 challenges. Tap Hint when you want help. Use Skip to see a solution and move on.&#x27;;
+      &#x27;Press Play for 15 challenges. A first-try solve earns up to 100 points. Wrong answers and hints halve what you can earn.&#x27;;
+  }
+
+  function updateProgress() {
+    const label = &#x27;Challenge &#x27; + (state.position+1) + &#x27; of 15 · Score &#x27; + state.score;
+    const choosingWager = current().type===5 &amp;&amp; state.card.category===null;
+    el(&#x27;progress-label&#x27;).textContent = state.feedback?.complete || choosingWager ? label :
+      label + &#x27; · &#x27; + pointsAvailable() + &#x27; pts available&#x27;;
   }
 
   let clipStep = 0;
@@ -3012,12 +3034,12 @@ html&gt;body{padding:0}&lt;/style&gt;
     updateHelp();
     if (!started) return;
     if (state.finished) {
-      el(&#x27;summary&#x27;).textContent = &#x27;You solved &#x27; + state.solved + &#x27; of 15 challenges and earned &#x27; + state.score + &#x27; points.&#x27;;
+      el(&#x27;summary&#x27;).textContent = &#x27;You solved &#x27; + state.solved + &#x27; of 15 challenges. Final score: &#x27; + state.score + &#x27; points.&#x27;;
       return;
     }
     const {type} = current();
     const {title,family} = rules();
-    el(&#x27;progress-label&#x27;).textContent = &#x27;Challenge &#x27; + (state.position+1) + &#x27; of 15 · &#x27; + state.score + &#x27; pts&#x27;;
+    updateProgress();
     el(&#x27;progress&#x27;).innerHTML = state.deck.map((_,i) =&gt; &#x27;&lt;span class=&quot;&#x27; + (i&lt;state.position ? &#x27;done&#x27; : i===state.position ? &#x27;current&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
     el(&#x27;format&#x27;).textContent = family;
     el(&#x27;format&#x27;).className = &#x27;mg-format &#x27; + ({&#x27;Wordplay&#x27;:&#x27;words&#x27;,&#x27;Logic&#x27;:&#x27;logic&#x27;,&#x27;Chess&#x27;:&#x27;chess&#x27;,&#x27;Puzzle Hunt&#x27;:&#x27;hunt&#x27;}[family] ?? &#x27;&#x27;);
@@ -3047,8 +3069,9 @@ html&gt;body{padding:0}&lt;/style&gt;
       return;
     }
     if (result.solved) {
-      state.feedback = {text:result.text,kind:&#x27;ok&#x27;,complete:true,solved:true};
-      state.score += result.points;
+      const award = pointsAvailable();
+      state.feedback = {text:result.text+&#x27; · +&#x27;+award+(award===1 ? &#x27; point&#x27; : &#x27; points&#x27;),kind:&#x27;ok&#x27;,complete:true,solved:true};
+      state.score += award;
       state.solved++;
       if (type===14) render();
     } else if (result.incomplete) {
@@ -3058,9 +3081,9 @@ html&gt;body{padding:0}&lt;/style&gt;
       if (wagerLost) state.score -= state.card.stake;
       state.card.misses++;
       const status = type===12 || type===13 ? result.text : &#x27;Incorrect. Try again.&#x27;;
-      state.feedback = {text:(wagerLost ? &#x27;Wager lost. &#x27; : &#x27;&#x27;)+status,kind:&#x27;error&#x27;};
+      state.feedback = {text:(wagerLost ? &#x27;Wager lost (−&#x27;+state.card.stake+&#x27; points). &#x27; : &#x27;&#x27;)+status,kind:&#x27;error&#x27;};
     }
-    el(&#x27;progress-label&#x27;).textContent = &#x27;Challenge &#x27; + (state.position+1) + &#x27; of 15 · &#x27; + state.score + &#x27; pts&#x27;;
+    updateProgress();
     drawFeedback();
     drawActions();
     save();
@@ -3074,6 +3097,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     state.card.hintText = level===3 ? &#x27;Solution — &#x27;+games[type].solution(data) : &#x27;Hint &#x27;+(level+1)+&#x27; — &#x27;+hints[type](data,level);
     state.card.hintsUsed++;
     el(&#x27;hint&#x27;).textContent = state.card.hintText;
+    updateProgress();
     drawActions();
     save();
   }
@@ -3081,6 +3105,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   function skip() {
     const solution = games[current().type].solution(variant());
     state.feedback = {text:solution ? &#x27;One answer — &#x27; + solution : &#x27;Challenge skipped.&#x27;,kind:&#x27;ok&#x27;,complete:true,solved:false};
+    updateProgress();
     drawFeedback();
     drawActions();
     el(&#x27;check&#x27;).focus();
@@ -3117,11 +3142,13 @@ html&gt;body{padding:0}&lt;/style&gt;
   }
 
   function reveal(button) {
+    if (state.feedback?.complete || state.card.revealed&gt;=3) return;
     state.card.revealed++;
     const li = document.createElement(&#x27;li&#x27;);
     li.textContent = variant()[0][state.card.revealed-1];
     el(&#x27;clues&#x27;).append(li);
     button.disabled = state.card.revealed===3;
+    updateProgress();
     save();
   }
 
@@ -3140,6 +3167,11 @@ html&gt;body{padding:0}&lt;/style&gt;
     if (!saved || saved.deck?.length!==15 || !saved.deck.every(({type,index}) =&gt; Boolean(bank[type]?.variants[index])) ||
         !Number.isInteger(saved.position) || saved.position&lt;0 || saved.position&gt;=15 || saved.bags?.length!==bank.length) return;
     state = {...saved,card:{...newCard(),...saved.card}};
+    if (current().type===5 &amp;&amp; state.card.stake&gt;=1 &amp;&amp; state.card.stake&lt;=3) {
+      state.card.stake = wagerValues[state.card.stake-1];
+    }
+    const oldWager = Number(state.card.draft.stake);
+    if (oldWager&gt;=1 &amp;&amp; oldWager&lt;=3) state.card.draft.stake = String(wagerValues[oldWager-1]);
     if (state.feedback?.kind===&#x27;hint&#x27;) state.feedback = null;
     el(&#x27;title&#x27;).setAttribute(&#x27;tabindex&#x27;,&#x27;-1&#x27;);
     render();
