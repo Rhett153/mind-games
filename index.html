@@ -2197,17 +2197,47 @@ html&gt;body{padding:0}&lt;/style&gt;
   const wrong = text =&gt; ({text});
   const incomplete = text =&gt; ({text, incomplete:true});
   const bank = [
-    { title:&#x27;Quick Quiz&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Answer both questions. Choose one option for each.&#x27;, variants:[
+    { title:&#x27;Quick Quiz&#x27;, family:&#x27;Trivia&#x27;, freshFrom:4, how:&#x27;Answer both questions. Choose one option for each.&#x27;, variants:[
       [&#x27;Which gas makes up most of Earth’s atmosphere?&#x27;, [&#x27;Oxygen&#x27;,&#x27;Nitrogen&#x27;,&#x27;Carbon dioxide&#x27;], &#x27;Nitrogen&#x27;,&#x27;Sound travels faster in water than in air.&#x27;, &#x27;True&#x27;],
       [&#x27;What is the largest ocean?&#x27;, [&#x27;Atlantic&#x27;,&#x27;Indian&#x27;,&#x27;Pacific&#x27;],&#x27;Pacific&#x27;,&#x27;A hexagon has eight sides.&#x27;,&#x27;False&#x27;],
       [&#x27;Which instrument normally has six strings?&#x27;, [&#x27;Trumpet&#x27;,&#x27;Guitar&#x27;,&#x27;Clarinet&#x27;],&#x27;Guitar&#x27;,&#x27;The chemical symbol for gold is Au.&#x27;,&#x27;True&#x27;],
-      [&#x27;What is the hardest natural mineral on the Mohs scale?&#x27;, [&#x27;Quartz&#x27;,&#x27;Diamond&#x27;,&#x27;Topaz&#x27;],&#x27;Diamond&#x27;,&#x27;Venus is closer to the Sun than Mercury.&#x27;,&#x27;False&#x27;]
+      [&#x27;What is the hardest natural mineral on the Mohs scale?&#x27;, [&#x27;Quartz&#x27;,&#x27;Diamond&#x27;,&#x27;Topaz&#x27;],&#x27;Diamond&#x27;,&#x27;Venus is closer to the Sun than Mercury.&#x27;,&#x27;False&#x27;],
+      [&#x27;Which element’s symbol comes from the Latin word ferrum?&#x27;, [&#x27;Iron&#x27;,&#x27;Tin&#x27;,&#x27;Lead&#x27;,&#x27;Copper&#x27;],&#x27;Iron&#x27;,&#x27;A sound wave can travel through a perfect vacuum.&#x27;,&#x27;False&#x27;,&#x27;Think of the metal that gives steel its name as an iron alloy.&#x27;,&#x27;Sound needs matter to carry its vibrations.&#x27;],
+      [&#x27;Which city stands on both sides of the Bosporus?&#x27;, [&#x27;Athens&#x27;,&#x27;Istanbul&#x27;,&#x27;Alexandria&#x27;,&#x27;Thessaloniki&#x27;],&#x27;Istanbul&#x27;,&#x27;The Bosporus separates parts of Europe and Asia.&#x27;,&#x27;True&#x27;,&#x27;The city was formerly known as Constantinople.&#x27;,&#x27;Consider which two continents meet in the city.&#x27;],
+      [&#x27;Which moon is the largest in the Solar System?&#x27;, [&#x27;Titan&#x27;,&#x27;Ganymede&#x27;,&#x27;Callisto&#x27;,&#x27;Triton&#x27;],&#x27;Ganymede&#x27;,&#x27;Mercury is wider than Ganymede.&#x27;,&#x27;False&#x27;,&#x27;It orbits Jupiter.&#x27;,&#x27;A few moons are larger than the smallest planet.&#x27;],
+      [&#x27;Who wrote the novel Frankenstein?&#x27;, [&#x27;Bram Stoker&#x27;,&#x27;Mary Shelley&#x27;,&#x27;Jane Austen&#x27;,&#x27;H. G. Wells&#x27;],&#x27;Mary Shelley&#x27;,&#x27;Frankenstein is the scientist’s surname.&#x27;,&#x27;True&#x27;,&#x27;The author’s surname is Shelley.&#x27;,&#x27;Think about the name of the character who creates the creature.&#x27;],
+      [&#x27;Which of these numbers has exactly three positive divisors?&#x27;, [&#x27;16&#x27;,&#x27;21&#x27;,&#x27;25&#x27;,&#x27;27&#x27;],&#x27;25&#x27;,&#x27;Every prime greater than 3 is one more or one less than a multiple of 6.&#x27;,&#x27;True&#x27;,&#x27;The square of a prime has just three positive divisors.&#x27;,&#x27;Check which remainders would make the number divisible by 2 or 3.&#x27;],
+      [&#x27;Which artist painted The Birth of Venus?&#x27;, [&#x27;Titian&#x27;,&#x27;Raphael&#x27;,&#x27;Sandro Botticelli&#x27;,&#x27;Michelangelo&#x27;],&#x27;Sandro Botticelli&#x27;,&#x27;A fresco is typically painted onto wet plaster.&#x27;,&#x27;True&#x27;,&#x27;The painter is also known for Primavera.&#x27;,&#x27;The term comes from an Italian word meaning fresh.&#x27;],
+      [&#x27;Which orchestral instrument is normally tuned an octave below the viola?&#x27;, [&#x27;Violin&#x27;,&#x27;Cello&#x27;,&#x27;Double bass&#x27;,&#x27;Harp&#x27;],&#x27;Cello&#x27;,&#x27;A standard viola and cello use the same four pitch classes for their open strings.&#x27;,&#x27;True&#x27;,&#x27;It is played upright between the knees.&#x27;,&#x27;Both instruments use C, G, D and A, in different octaves.&#x27;],
+      [&#x27;Who was emperor when Rome’s Colosseum opened in 80 CE?&#x27;, [&#x27;Augustus&#x27;,&#x27;Nero&#x27;,&#x27;Titus&#x27;,&#x27;Marcus Aurelius&#x27;],&#x27;Titus&#x27;,&#x27;The Colosseum opened before the eruption that buried Pompeii.&#x27;,&#x27;False&#x27;,&#x27;It opened during the Flavian dynasty, after Vespasian began construction.&#x27;,&#x27;The eruption occurred in 79 CE.&#x27;],
+      [&#x27;Which layer of Earth is liquid and made mostly of iron and nickel?&#x27;, [&#x27;Mantle&#x27;,&#x27;Outer core&#x27;,&#x27;Inner core&#x27;,&#x27;Crust&#x27;],&#x27;Outer core&#x27;,&#x27;Earth’s inner core is solid.&#x27;,&#x27;True&#x27;,&#x27;It surrounds the inner core.&#x27;,&#x27;Think about what high pressure does to the metal at Earth’s center.&#x27;],
+      [&#x27;In standard chess, what is the only piece that can jump over a piece in its path?&#x27;, [&#x27;King&#x27;,&#x27;Knight&#x27;,&#x27;Bishop&#x27;,&#x27;Rook&#x27;],&#x27;Knight&#x27;,&#x27;A pawn can be promoted to a knight.&#x27;,&#x27;True&#x27;,&#x27;It moves in an L shape.&#x27;,&#x27;Promotion allows a choice of queen, rook, bishop or knight.&#x27;],
+      [&#x27;Which treaty is named for the palace where the 1919 agreement with Germany was signed?&#x27;, [&#x27;Treaty of Utrecht&#x27;,&#x27;Treaty of Versailles&#x27;,&#x27;Treaty of Paris&#x27;,&#x27;Treaty of Tordesillas&#x27;],&#x27;Treaty of Versailles&#x27;,&#x27;The 1918 armistice came before the 1919 peace treaty with Germany.&#x27;,&#x27;True&#x27;,&#x27;The palace is outside Paris.&#x27;,&#x27;A ceasefire can precede a formal peace agreement.&#x27;],
+      [&#x27;Which English word means a word formed from the first letters of other words and pronounced as a word?&#x27;, [&#x27;Acronym&#x27;,&#x27;Homophone&#x27;,&#x27;Anagram&#x27;,&#x27;Antonym&#x27;],&#x27;Acronym&#x27;,&#x27;An anagram rearranges letters.&#x27;,&#x27;True&#x27;,&#x27;NASA is a common example.&#x27;,&#x27;Consider how “listen” can become “silent.”&#x27;],
+      [&#x27;Which of these capitals is farthest north?&#x27;, [&#x27;Ottawa&#x27;,&#x27;Paris&#x27;,&#x27;Rome&#x27;,&#x27;Washington, D.C.&#x27;],&#x27;Paris&#x27;,&#x27;Madrid is farther north than London.&#x27;,&#x27;False&#x27;,&#x27;Compare latitudes, rather than how cold the cities feel.&#x27;,&#x27;London is beyond 50° north. Madrid is near 40° north.&#x27;],
+      [&#x27;Which composer wrote the opera The Magic Flute?&#x27;, [&#x27;Haydn&#x27;,&#x27;Mozart&#x27;,&#x27;Beethoven&#x27;,&#x27;Verdi&#x27;],&#x27;Mozart&#x27;,&#x27;Beethoven composed his Ninth Symphony before Mozart died.&#x27;,&#x27;False&#x27;,&#x27;The composer also wrote Don Giovanni.&#x27;,&#x27;The Ninth Symphony premiered in the nineteenth century.&#x27;],
+      [&#x27;What is the name for the direct change from gas to solid?&#x27;, [&#x27;Condensation&#x27;,&#x27;Sublimation&#x27;,&#x27;Deposition&#x27;,&#x27;Evaporation&#x27;],&#x27;Deposition&#x27;,&#x27;Frost can form directly from water vapor.&#x27;,&#x27;True&#x27;,&#x27;Sublimation is the reverse process.&#x27;,&#x27;Think about vapor becoming ice without a liquid step.&#x27;],
+      [&#x27;Which canal connects the Mediterranean Sea and the Red Sea?&#x27;, [&#x27;Panama Canal&#x27;,&#x27;Suez Canal&#x27;,&#x27;Kiel Canal&#x27;,&#x27;Corinth Canal&#x27;],&#x27;Suez Canal&#x27;,&#x27;The Panama Canal links the Atlantic and Pacific.&#x27;,&#x27;True&#x27;,&#x27;It runs through Egypt.&#x27;,&#x27;Panama lies between the Caribbean and the Pacific.&#x27;],
+      [&#x27;Which Shakespeare play includes a character named Iago?&#x27;, [&#x27;Macbeth&#x27;,&#x27;Hamlet&#x27;,&#x27;Othello&#x27;,&#x27;King Lear&#x27;],&#x27;Othello&#x27;,&#x27;Hamlet is described as a prince of Denmark.&#x27;,&#x27;True&#x27;,&#x27;Desdemona appears in the same play.&#x27;,&#x27;The story is set in the Danish royal court.&#x27;],
+      [&#x27;Which ingredient makes bread dough rise by fermentation?&#x27;, [&#x27;Yeast&#x27;,&#x27;Salt&#x27;,&#x27;Oil&#x27;,&#x27;Cornstarch&#x27;],&#x27;Yeast&#x27;,&#x27;Yeast is a type of bacterium.&#x27;,&#x27;False&#x27;,&#x27;It releases carbon dioxide as it consumes sugars.&#x27;,&#x27;It belongs to the same kingdom as mushrooms.&#x27;],
+      [&#x27;Which of these quadrilaterals must have diagonals of equal length?&#x27;, [&#x27;Rhombus&#x27;,&#x27;Rectangle&#x27;,&#x27;Kite&#x27;,&#x27;Trapezoid&#x27;],&#x27;Rectangle&#x27;,&#x27;Every square is a rectangle.&#x27;,&#x27;True&#x27;,&#x27;Think of the shape defined by four right angles.&#x27;,&#x27;A square meets the angle requirement and adds equal side lengths.&#x27;],
+      [&#x27;Which language is the source of the musical instruction crescendo?&#x27;, [&#x27;French&#x27;,&#x27;Latin&#x27;,&#x27;Italian&#x27;,&#x27;German&#x27;],&#x27;Italian&#x27;,&#x27;The instruction diminuendo tells a player to get gradually louder.&#x27;,&#x27;False&#x27;,&#x27;It is the language of many opera terms.&#x27;,&#x27;Consider the meaning of “diminish.”&#x27;],
+      [&#x27;Which of these rivers draws water from the Lake Victoria basin?&#x27;, [&#x27;Blue Nile&#x27;,&#x27;White Nile&#x27;,&#x27;Congo&#x27;,&#x27;Zambezi&#x27;],&#x27;White Nile&#x27;,&#x27;The Blue and White Nile meet in Sudan.&#x27;,&#x27;True&#x27;,&#x27;This branch begins in the African Great Lakes region.&#x27;,&#x27;They meet at Khartoum.&#x27;],
+      [&#x27;What does a light-year measure?&#x27;, [&#x27;Time&#x27;,&#x27;Distance&#x27;,&#x27;Power&#x27;,&#x27;Speed&#x27;],&#x27;Distance&#x27;,&#x27;Light takes roughly eight minutes to travel from the Sun to Earth.&#x27;,&#x27;True&#x27;,&#x27;It is how far light travels in one year.&#x27;,&#x27;The distance is about 150 million kilometres.&#x27;],
+      [&#x27;Which ancient civilization used cuneiform in some of the earliest known writing?&#x27;, [&#x27;Sumerians&#x27;,&#x27;Inca&#x27;,&#x27;Vikings&#x27;,&#x27;Aztecs&#x27;],&#x27;Sumerians&#x27;,&#x27;Cuneiform signs were often pressed into clay.&#x27;,&#x27;True&#x27;,&#x27;Look for the civilization from southern Mesopotamia.&#x27;,&#x27;Picture a wedge-shaped stylus and a soft tablet.&#x27;],
+      [&#x27;Which organelle contains most of the DNA in a typical human cell?&#x27;, [&#x27;Mitochondrion&#x27;,&#x27;Nucleus&#x27;,&#x27;Ribosome&#x27;,&#x27;Golgi apparatus&#x27;],&#x27;Nucleus&#x27;,&#x27;Mitochondria contain some of their own DNA.&#x27;,&#x27;True&#x27;,&#x27;It contains the cell’s main set of chromosomes.&#x27;,&#x27;Their genes include some needed to make cellular energy.&#x27;]
     ]},
-    { title:&#x27;Recall &amp; List&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Type the short answer and two different valid items for the list.&#x27;, variants:[
+    { title:&#x27;Recall &amp; List&#x27;, family:&#x27;Trivia&#x27;, freshFrom:4, how:&#x27;Type the short answer and two different valid items for the list.&#x27;, variants:[
       [&#x27;What is the largest continent by area?&#x27;, &#x27;Asia&#x27;, &#x27;Name two other continents using the seven-continent model.&#x27;, &#x27;africa,antarctica,australia|oceania,europe,north america,south america&#x27;],
       [&#x27;What planet is nicknamed the Red Planet?&#x27;, &#x27;Mars&#x27;,&#x27;Name two other planets in our Solar System.&#x27;, &#x27;mercury,venus,earth,jupiter,saturn,uranus,neptune&#x27;],
       [&#x27;What chess piece moves in an L shape?&#x27;, &#x27;Knight|Knights&#x27;,&#x27;Name two other kinds of chess piece.&#x27;,&#x27;king|kings,queen|queens,rook|rooks,bishop|bishops,pawn|pawns&#x27;],
-      [&#x27;What element has the symbol O?&#x27;, &#x27;Oxygen&#x27;,&#x27;Name two noble gases.&#x27;,&#x27;helium,neon,argon,krypton,xenon,radon,oganesson&#x27;]
+      [&#x27;What element has the symbol O?&#x27;, &#x27;Oxygen&#x27;,&#x27;Name two noble gases.&#x27;,&#x27;helium,neon,argon,krypton,xenon,radon,oganesson&#x27;],
+      [&#x27;Which country has Oslo as its capital?&#x27;, &#x27;Norway&#x27;,&#x27;Name the other two countries typically included in Scandinavia.&#x27;,&#x27;denmark,sweden&#x27;,&#x27;Oslo sits at the head of the Oslofjord.&#x27;,&#x27;One shares a land border with Norway. The other includes Copenhagen.&#x27;],
+      [&#x27;What is the first element on the periodic table?&#x27;, &#x27;Hydrogen&#x27;,&#x27;Name two other elements whose chemical symbols are a single letter.&#x27;,&#x27;boron,carbon,fluorine,iodine,potassium,nitrogen,oxygen,phosphorus,sulfur|sulphur,uranium,vanadium,tungsten|wolfram,yttrium&#x27;,&#x27;It has one proton.&#x27;,&#x27;Some symbols match the first letter of the English name. Others come from older names.&#x27;],
+      [&#x27;What is the seventh planet from the Sun?&#x27;, &#x27;Uranus&#x27;,&#x27;Name two of the other giant planets in our Solar System.&#x27;,&#x27;jupiter,saturn,neptune&#x27;,&#x27;It orbits between Saturn and Neptune.&#x27;,&#x27;Consider the two gas giants and the other ice giant.&#x27;],
+      [&#x27;On which continent is the country of Peru?&#x27;, &#x27;South America&#x27;,&#x27;Name two other countries that share a land border with Peru.&#x27;,&#x27;ecuador,colombia,brazil,bolivia,chile&#x27;,&#x27;Think of the Andes and the Pacific coast.&#x27;,&#x27;Peru has five neighbours, including one with the capital Quito.&#x27;],
+      [&#x27;Which musical instrument typically has six strings tuned E–A–D–G–B–E?&#x27;, &#x27;Guitar|classical guitar|acoustic guitar|electric guitar&#x27;,&#x27;Name two instruments from the standard bowed string section of an orchestra.&#x27;,&#x27;violin|fiddle,viola,cello|violoncello,double bass|contrabass|string bass|upright bass&#x27;,&#x27;Its strings are generally plucked or strummed.&#x27;,&#x27;Think of instruments where a bow moves across the strings.&#x27;],
+      [&#x27;What shape has exactly eight straight sides?&#x27;, &#x27;Octagon&#x27;,&#x27;Name two kinds of polygon with 5, 6, 7, 9, or 10 sides.&#x27;,&#x27;pentagon,hexagon,heptagon|septagon,nonagon|enneagon,decagon&#x27;,&#x27;A standard stop sign has this shape.&#x27;,&#x27;Start with the shape that gives its name to the U.S. Department of Defense headquarters.&#x27;]
     ]},
     { title:&#x27;Picture Map&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;The labels are mixed up. Tap the picture that fits the clue. North is the top of the map.&#x27;, variants:[
       [&#x27;Tap the picture of the shark.&#x27;, &#x27;🦈&#x27;, [[&#x27;🐻&#x27;,&#x27;Bear&#x27;],[&#x27;🦈&#x27;,&#x27;Shark&#x27;],[&#x27;🪼&#x27;,&#x27;Jellyfish&#x27;],[&#x27;🐙&#x27;,&#x27;Octopus&#x27;]]],
@@ -2218,17 +2248,37 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;Tap the picture of the trumpet.&#x27;, &#x27;🎺&#x27;, [[&#x27;🥁&#x27;,&#x27;Drum&#x27;],[&#x27;🎺&#x27;,&#x27;Trumpet&#x27;],[&#x27;🎻&#x27;,&#x27;Violin&#x27;],[&#x27;🎸&#x27;,&#x27;Guitar&#x27;]]],
       [&#x27;Tap the picture of the mushroom.&#x27;, &#x27;🍄&#x27;, [[&#x27;🍂&#x27;,&#x27;Leaves&#x27;],[&#x27;🐿️&#x27;,&#x27;Chipmunk&#x27;],[&#x27;🍄&#x27;,&#x27;Mushroom&#x27;],[&#x27;🌰&#x27;,&#x27;Chestnut&#x27;]]]
     ]},
-    { title:&#x27;Order &amp; Estimate&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Rank the three events from oldest to newest, then give a numerical estimate. The accepted range is explained after you solve.&#x27;, variants:[
+    { title:&#x27;Order &amp; Estimate&#x27;, family:&#x27;Trivia&#x27;, freshFrom:4, how:&#x27;Rank the events from oldest to newest, then estimate the year. The card shows how close your guess needs to be.&#x27;, variants:[
       [[&#x27;First powered Wright flight&#x27;,&#x27;First human in space&#x27;,&#x27;First crewed Moon landing&#x27;], &#x27;In what year was the first crewed Moon landing?&#x27;, 1969, 5],
       [[&#x27;Telephone patent&#x27;,&#x27;First powered Wright flight&#x27;,&#x27;First iPhone release&#x27;], &#x27;In what year did the first iPhone go on sale?&#x27;, 2007, 4],
       [[&#x27;Magna Carta sealed&#x27;,&#x27;First modern Olympic Games&#x27;,&#x27;First crewed Moon landing&#x27;], &#x27;In what year were the first modern Olympics held?&#x27;, 1896, 10],
-      [[&#x27;First modern Olympic Games&#x27;,&#x27;First FIFA World Cup&#x27;,&#x27;First human in space&#x27;], &#x27;In what year was the first FIFA World Cup?&#x27;, 1930, 8]
+      [[&#x27;First modern Olympic Games&#x27;,&#x27;First FIFA World Cup&#x27;,&#x27;First human in space&#x27;], &#x27;In what year was the first FIFA World Cup?&#x27;, 1930, 8],
+      [[&#x27;Titanic sinks&#x27;,&#x27;Apollo 11 lands on the Moon&#x27;,&#x27;First iPhone goes on sale&#x27;], &#x27;What year did the first iPhone go on sale?&#x27;, 2007, 10, &#x27;Easy&#x27;],
+      [[&#x27;Magna Carta is sealed&#x27;,&#x27;First modern Olympic Games&#x27;,&#x27;Berlin Wall falls&#x27;], &#x27;What year did the Berlin Wall fall?&#x27;, 1989, 10, &#x27;Easy&#x27;],
+      [[&#x27;American Declaration of Independence is adopted&#x27;,&#x27;Titanic sinks&#x27;,&#x27;Apollo 11 lands on the Moon&#x27;], &#x27;What year did Apollo 11 land?&#x27;, 1969, 10, &#x27;Easy&#x27;],
+      [[&#x27;Canadian Confederation&#x27;,&#x27;Canada adopts its current flag&#x27;,&#x27;Vancouver hosts the Winter Olympics&#x27;], &#x27;What year did Vancouver host the Winter Olympics?&#x27;, 2010, 10, &#x27;Easy&#x27;],
+      [[&#x27;Toy Story opens in cinemas&#x27;,&#x27;Shrek opens in cinemas&#x27;,&#x27;Frozen opens in cinemas&#x27;], &#x27;What year was Disney’s Frozen released in cinemas?&#x27;, 2013, 8, &#x27;Easy&#x27;],
+      [[&#x27;Original PlayStation launches in Japan&#x27;,&#x27;Nintendo Wii launches&#x27;,&#x27;Nintendo Switch launches&#x27;], &#x27;What year did the Nintendo Switch launch?&#x27;, 2017, 8, &#x27;Easy&#x27;],
+      [[&#x27;Netflix is founded&#x27;,&#x27;YouTube launches&#x27;,&#x27;Instagram launches&#x27;], &#x27;What year did Instagram launch?&#x27;, 2010, 6, &#x27;Standard&#x27;],
+      [[&#x27;First modern Olympic Games&#x27;,&#x27;First Winter Olympic Games&#x27;,&#x27;First FIFA World Cup&#x27;], &#x27;What year was the first Winter Olympics?&#x27;, 1924, 6, &#x27;Standard&#x27;],
+      [[&#x27;Apollo 11 lands on the Moon&#x27;,&#x27;Voyager 2 launches&#x27;,&#x27;Hubble Space Telescope launches&#x27;], &#x27;What year did the Hubble Space Telescope launch?&#x27;, 1990, 6, &#x27;Standard&#x27;],
+      [[&#x27;Penicillin is discovered&#x27;,&#x27;The DNA double-helix structure is published&#x27;,&#x27;The first working draft of the human genome is published&#x27;], &#x27;What year was the human genome draft published?&#x27;, 2001, 6, &#x27;Standard&#x27;],
+      [[&#x27;Marie Curie wins her first Nobel Prize&#x27;,&#x27;Valentina Tereshkova becomes the first woman in space&#x27;,&#x27;Maryam Mirzakhani becomes the first woman to win a Fields Medal&#x27;], &#x27;What year did Valentina Tereshkova fly into space?&#x27;, 1963, 5, &#x27;Standard&#x27;],
+      [[&#x27;American Declaration of Independence is adopted&#x27;,&#x27;French Revolution begins&#x27;,&#x27;Louisiana Purchase&#x27;], &#x27;What year was the Louisiana Purchase?&#x27;, 1803, 5, &#x27;Challenge&#x27;],
+      [[&#x27;Great Fire of London&#x27;,&#x27;U.S. Constitution is signed&#x27;,&#x27;Great Exhibition opens in London&#x27;], &#x27;What year was the Great Fire of London?&#x27;, 1666, 5, &#x27;Challenge&#x27;],
+      [[&#x27;Magna Carta is sealed&#x27;,&#x27;Gutenberg Bible is printed&#x27;,&#x27;William Shakespeare is born&#x27;], &#x27;Around what year was the Gutenberg Bible printed?&#x27;, 1455, 10, &#x27;Challenge&#x27;]
     ]},
-    { title:&#x27;Same Answer&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Guess the answer shared by three clues. Each extra clue, hint, or wrong guess halves the points you can earn.&#x27;, variants:[
+    { title:&#x27;Same Answer&#x27;, family:&#x27;Trivia&#x27;, freshFrom:4, how:&#x27;Guess the answer shared by three clues. Each extra clue, hint, or wrong guess halves the points you can earn.&#x27;, variants:[
       [[&#x27;My day is shorter than ten Earth hours.&#x27;,&#x27;Ganymede orbits me.&#x27;,&#x27;I am the largest planet in the Solar System.&#x27;],&#x27;Jupiter&#x27;],
       [[&#x27;My upper section includes an exposed iron lattice.&#x27;,&#x27;I opened in 1889.&#x27;,&#x27;I am a tower named for my engineer in Paris.&#x27;],&#x27;Eiffel Tower|the Eiffel Tower&#x27;],
       [[&#x27;I was created in the 19th century.&#x27;,&#x27;I am usually played with an oval ball.&#x27;,&#x27;In my union format, each side fields 15 players.&#x27;],&#x27;rugby|rugby union&#x27;],
-      [[&#x27;I can sublimate under everyday pressure.&#x27;,&#x27;I am solid carbon dioxide.&#x27;,&#x27;My two-word name begins with the opposite of wet.&#x27;],&#x27;dry ice&#x27;]
+      [[&#x27;I can sublimate under everyday pressure.&#x27;,&#x27;I am solid carbon dioxide.&#x27;,&#x27;My two-word name begins with the opposite of wet.&#x27;],&#x27;dry ice&#x27;],
+      [[&#x27;My first book was published under the name Currer Bell.&#x27;,&#x27;I had sisters named Emily and Anne.&#x27;,&#x27;I wrote Jane Eyre.&#x27;],&#x27;Charlotte Brontë|Charlotte Bronte&#x27;],
+      [[&#x27;My two primary towers are in California.&#x27;,&#x27;I opened to pedestrians in 1937.&#x27;,&#x27;I span the strait between San Francisco and Marin County.&#x27;],&#x27;Golden Gate Bridge|the Golden Gate Bridge&#x27;],
+      [[&#x27;My symbol was adopted from a German name, Wolfram.&#x27;,&#x27;I am used in the filaments of incandescent light bulbs.&#x27;,&#x27;My chemical symbol is W.&#x27;],&#x27;tungsten|wolfram&#x27;],
+      [[&#x27;I appear as a crescent when seen from Earth through a telescope.&#x27;,&#x27;I rotate on my axis in the opposite direction to Earth.&#x27;,&#x27;I am the second planet from the Sun.&#x27;],&#x27;Venus&#x27;],
+      [[&#x27;I am a UNESCO World Heritage Site on a mountain ridge.&#x27;,&#x27;I sit high in the Andes above the Urubamba River.&#x27;,&#x27;I am an Inca site in Peru with a name often translated as Old Mountain.&#x27;],&#x27;Machu Picchu&#x27;],
+      [[&#x27;I began my career as a professional organist.&#x27;,&#x27;My works include the Brandenburg Concertos.&#x27;,&#x27;My initials are J. S. and my last name is Bach.&#x27;],&#x27;Johann Sebastian Bach|JS Bach|Bach&#x27;]
     ]},
     { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Choose a category and wager 25 points for easy, 50 for medium, or 100 for hard. Each hint or wrong answer halves the reward. The first wrong answer also costs the wager.&#x27;, variants:[
       [[&#x27;Nature&#x27;,&#x27;What animal is the largest living land mammal?&#x27;, &#x27;African elephant|African bush elephant|elephant|African savanna elephant&#x27;], [&#x27;Science&#x27;,&#x27;What is the center of an atom called?&#x27;, &#x27;nucleus|atomic nucleus&#x27;], [&#x27;Arts&#x27;,&#x27;Who painted The Starry Night?&#x27;, &#x27;Vincent van Gogh|van Gogh|van Gogh, Vincent&#x27;]],
@@ -2270,9 +2320,25 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;A liquid that falls from clouds.&#x27;, &#x27;The largest land animal, in general.&#x27;, &#x27;A bright object that twinkles in the night sky.&#x27;], [&#x27;RAIN&#x27;,&#x27;ELEPHANT&#x27;,&#x27;STAR&#x27;], [1,6,2], &#x27;A long-tailed rodent.&#x27;],
       [[&#x27;What a spider spins.&#x27;, &#x27;Month between April and June.&#x27;, &#x27;The opposite of down.&#x27;], [&#x27;WEB&#x27;,&#x27;MAY&#x27;,&#x27;UP&#x27;], [2,1,1], &#x27;A large flightless bird from Australia.&#x27;]
     ]},
-    { title:&#x27;Chess Tactic&#x27;, family:&#x27;Chess&#x27;, how:&#x27;White to move. Tap a white piece, then its destination. Find the move that leaves Black in check with no legal escape.&#x27;, variants:[
+    { title:&#x27;Chess Tactic&#x27;, family:&#x27;Chess&#x27;, freshFrom:6, how:&#x27;White to move. Tap a white piece, tap its destination, then check your move. In mate in two, the board plays a Black reply after your correct first move.&#x27;, variants:[
       [&#x27;c6&#x27;,&#x27;b6&#x27;,&#x27;a8&#x27;,&#x27;b6-b7&#x27;], [&#x27;f6&#x27;,&#x27;g6&#x27;,&#x27;h8&#x27;,&#x27;g6-g7&#x27;], [&#x27;c3&#x27;,&#x27;b3&#x27;,&#x27;a1&#x27;,&#x27;b3-b2&#x27;], [&#x27;f3&#x27;,&#x27;g3&#x27;,&#x27;h1&#x27;,&#x27;g3-g2&#x27;],
-      [&#x27;f6&#x27;,&#x27;f7&#x27;,&#x27;h8&#x27;,&#x27;f7-g7&#x27;], [&#x27;c6&#x27;,&#x27;c7&#x27;,&#x27;a8&#x27;,&#x27;c7-b7&#x27;]
+      [&#x27;f6&#x27;,&#x27;f7&#x27;,&#x27;h8&#x27;,&#x27;f7-g7&#x27;], [&#x27;c6&#x27;,&#x27;c7&#x27;,&#x27;a8&#x27;,&#x27;c7-b7&#x27;],
+      {&quot;fen&quot;: &quot;8/2r5/8/7p/1K4N1/4r3/1Q6/4Bk2&quot;, &quot;mate&quot;: [[&quot;b2f2&quot;, &quot;Qf2#&quot;]]},
+      {&quot;fen&quot;: &quot;8/2R2nb1/8/3Q1B2/k2p4/8/K1P3p1/8&quot;, &quot;mate&quot;: [[&quot;c7c4&quot;, &quot;Rc4#&quot;]]},
+      {&quot;fen&quot;: &quot;3k4/R3R2p/4nB2/8/8/3q4/P7/2K5&quot;, &quot;mate&quot;: [[&quot;a7a8&quot;, &quot;Ra8#&quot;]]},
+      {&quot;fen&quot;: &quot;8/p6B/1q6/8/3R2P1/6R1/1n6/k4K2&quot;, &quot;mate&quot;: [[&quot;g3a3&quot;, &quot;Ra3#&quot;]]},
+      {&quot;fen&quot;: &quot;3Bk3/1r4Q1/8/2N5/8/7K/r1p5/8&quot;, &quot;mate&quot;: [[&quot;g7g8&quot;, &quot;Qg8#&quot;]]},
+      {&quot;fen&quot;: &quot;8/b7/5r2/4Q3/6pK/1N5p/8/1k2NB2&quot;, &quot;mate&quot;: [[&quot;e5a1&quot;, &quot;Qa1#&quot;]]},
+      {&quot;fen&quot;: &quot;8/8/6b1/5p2/1QN3r1/8/2k1P3/1q1R3K&quot;, &quot;mate&quot;: [[&quot;c4e3&quot;, &quot;Ne3#&quot;]]},
+      {&quot;fen&quot;: &quot;8/8/2K5/1p3bRp/8/R7/r7/k3N1Q1&quot;, &quot;mate&quot;: [[&quot;e1d3&quot;, &quot;Nd3#&quot;]]},
+      {&quot;fen&quot;: &quot;8/1r6/8/Q5pb/1pNK4/7N/4B3/1k6&quot;, &quot;setup&quot;: [&quot;e2d3&quot;, &quot;Bd3+&quot;], &quot;reply&quot;: [&quot;b1c1&quot;, &quot;Kc1&quot;], &quot;mate&quot;: [[&quot;a5a1&quot;, &quot;Qa1#&quot;]]},
+      {&quot;fen&quot;: &quot;1Q6/1p6/4B2k/1P6/1p3nR1/3b1K2/8/8&quot;, &quot;setup&quot;: [&quot;b8f4&quot;, &quot;Qxf4+&quot;], &quot;reply&quot;: [&quot;h6h7&quot;, &quot;Kh7&quot;], &quot;mate&quot;: [[&quot;f4h2&quot;, &quot;Qh2#&quot;]]},
+      {&quot;fen&quot;: &quot;3K4/4p3/7R/3p4/8/1b1RQ1r1/1k3N2/8&quot;, &quot;setup&quot;: [&quot;d3b3&quot;, &quot;Rxb3+&quot;], &quot;reply&quot;: [&quot;b2a2&quot;, &quot;Ka2&quot;], &quot;mate&quot;: [[&quot;h6a6&quot;, &quot;Ra6#&quot;]]},
+      {&quot;fen&quot;: &quot;8/4N3/1pK1B3/7k/Q7/8/r5pb/7N&quot;, &quot;setup&quot;: [&quot;a4g4&quot;, &quot;Qg4+&quot;], &quot;reply&quot;: [&quot;h5h6&quot;, &quot;Kh6&quot;], &quot;mate&quot;: [[&quot;g4g6&quot;, &quot;Qg6#&quot;]]},
+      {&quot;fen&quot;: &quot;8/8/1N4r1/2b1KQ2/3p4/2P5/7p/3B3k&quot;, &quot;setup&quot;: [&quot;f5f1&quot;, &quot;Qf1+&quot;], &quot;reply&quot;: [&quot;g6g1&quot;, &quot;Rg1&quot;], &quot;mate&quot;: [[&quot;d1f3&quot;, &quot;Bf3#&quot;]]},
+      {&quot;fen&quot;: &quot;8/1r4Q1/2N5/6p1/8/7k/B2bp3/5N1K&quot;, &quot;setup&quot;: [&quot;a2e6&quot;, &quot;Be6+&quot;], &quot;reply&quot;: [&quot;g5g4&quot;, &quot;g4&quot;], &quot;mate&quot;: [[&quot;g7g4&quot;, &quot;Qxg4#&quot;]]},
+      {&quot;fen&quot;: &quot;5K2/7k/B7/1pP3p1/8/2R4n/8/1b5Q&quot;, &quot;setup&quot;: [&quot;h1b1&quot;, &quot;Qxb1+&quot;], &quot;reply&quot;: [&quot;h7h6&quot;, &quot;Kh6&quot;], &quot;mate&quot;: [[&quot;c3h3&quot;, &quot;Rxh3#&quot;]]},
+      {&quot;fen&quot;: &quot;3B4/k7/4p3/8/1N6/3r4/1Q2K3/7r&quot;, &quot;setup&quot;: [&quot;b4c6&quot;, &quot;Nc6+&quot;], &quot;reply&quot;: [&quot;a7a6&quot;, &quot;Ka6&quot;], &quot;mate&quot;: [[&quot;b2b6&quot;, &quot;Qb6#&quot;]]}
     ]}
   ];
 
@@ -2353,14 +2419,14 @@ html&gt;body{padding:0}&lt;/style&gt;
     [
       [&#x27;Black king: e8\nWhite king: e6 · Rook: a7&#x27;,&#x27;For mate in one, give check and leave Black no legal escape.&#x27;],
       [&#x27;Select rook at a7\nTap a8 → Ra8#&#x27;,&#x27;The rook on a8 attacks across the entire last rank.&#x27;],
-      [&#x27;a8 ♜ ─────→ ♚ e8\nWhite king covers d7–f7&#x27;,&#x27;Black cannot stay on the last rank or move down to safety.&#x27;]
+      [&#x27;a8 ♜ ─────→ ♚ e8\nWhite king covers d7–f7&#x27;,&#x27;This is mate in one. On a mate-in-two card, Black replies before you enter the final move.&#x27;]
     ]
   ];
 
   const current = () =&gt; state.deck[state.position];
   const variant = () =&gt; bank[current().type].variants[current().index];
   const rules = () =&gt; bank[current().type];
-  const newCard = () =&gt; ({revealed:1, attempts:[], from:&#x27;&#x27;, to:&#x27;&#x27;, category:null, questionIndex:null, stake:0, misses:0, hintsUsed:0, hintText:&#x27;&#x27;, draft:{}});
+  const newCard = () =&gt; ({revealed:1, attempts:[], from:&#x27;&#x27;, to:&#x27;&#x27;, chessStep:0, category:null, questionIndex:null, stake:0, misses:0, hintsUsed:0, hintText:&#x27;&#x27;, draft:{}});
   const initial = () =&gt; ({bags:bank.map(() =&gt; []), previous:[], wagerHistory:{}, deck:[], position:0, solved:0, score:0, number:0, card:newCard(), feedback:null, finished:false});
   let state = initial();
 
@@ -2718,21 +2784,50 @@ html&gt;body{padding:0}&lt;/style&gt;
   };
   const runs = pixels =&gt; pixels.join(&#x27;&#x27;).match(/1+/g)?.map(run =&gt; run.length).join(&#x27; &#x27;) ?? &#x27;0&#x27;;
   const chessFiles = &#x27;abcdefgh&#x27;;
-  const pieces = {wk:[&#x27;♚&#x27;,&#x27;White king&#x27;], wq:[&#x27;♛&#x27;,&#x27;White queen&#x27;], bk:[&#x27;♚&#x27;,&#x27;Black king&#x27;]};
-  const chessBoard = ([king,queen,black,move], card) =&gt; {
-    const squarePieces = {[king]:&#x27;wk&#x27;,[queen]:&#x27;wq&#x27;,[black]:&#x27;bk&#x27;};
-    if (state.feedback?.solved) {
-      const [from,to] = move.split(&#x27;-&#x27;);
-      delete squarePieces[from];
-      squarePieces[to] = &#x27;wq&#x27;;
+  const pieces = {k:[&#x27;♚&#x27;,&#x27;king&#x27;], q:[&#x27;♛&#x27;,&#x27;queen&#x27;], r:[&#x27;♜&#x27;,&#x27;rook&#x27;], b:[&#x27;♝&#x27;,&#x27;bishop&#x27;], n:[&#x27;♞&#x27;,&#x27;knight&#x27;], p:[&#x27;♟&#x27;,&#x27;pawn&#x27;]};
+  const whitePiece = piece =&gt; piece &amp;&amp; piece===piece.toUpperCase();
+
+  function chessPuzzle(position) {
+    if (!Array.isArray(position)) return position;
+    const [king,queen,black,move] = position;
+    return {squares:{[king]:&#x27;K&#x27;,[queen]:&#x27;Q&#x27;,[black]:&#x27;k&#x27;},mate:[[move.replace(&#x27;-&#x27;,&#x27;&#x27;),&#x27;Q&#x27;+move.slice(-2)+&#x27;#&#x27;]]};
+  }
+
+  function moveChessPiece(squares, move) {
+    const from = move.slice(0,2), to = move.slice(2,4);
+    squares[to] = squares[from];
+    delete squares[from];
+  }
+
+  function chessPosition(position, card) {
+    const puzzle = chessPuzzle(position);
+    const squares = {...puzzle.squares};
+    puzzle.fen?.split(&#x27;/&#x27;).forEach((rank,row) =&gt; {
+      let col = 0;
+      for (const symbol of rank) {
+        if (/^[1-8]$/.test(symbol)) col += Number(symbol);
+        else squares[chessFiles[col++]+(8-row)] = symbol;
+      }
+    });
+    if (puzzle.setup &amp;&amp; card.chessStep===1) {
+      moveChessPiece(squares,puzzle.setup[0]);
+      moveChessPiece(squares,puzzle.reply[0]);
     }
+    if (state.feedback?.solved) moveChessPiece(squares,card.from+card.to);
+    return squares;
+  }
+
+  const chessBoard = (position,card) =&gt; {
+    const squarePieces = chessPosition(position,card);
     return &#x27;&lt;div class=&quot;mg-chessboard&quot; aria-label=&quot;Chessboard&quot;&gt;&#x27; + Array.from({length:64}, (_,i) =&gt; {
       const row = Math.floor(i / 8), col = i % 8, square = chessFiles[col] + (8-row);
       const piece = squarePieces[square];
+      const style = piece &amp;&amp; pieces[piece.toLowerCase()];
+      const color = whitePiece(piece) ? &#x27;White&#x27; : &#x27;Black&#x27;;
       return &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-square&#x27; + ((row+col)%2 ? &#x27; dark&#x27; : &#x27;&#x27;) +
         &#x27;&quot; data-action=&quot;square&quot; data-square=&quot;&#x27; + square + &#x27;&quot; aria-label=&quot;&#x27; + square +
-        (piece ? &#x27;, &#x27; + pieces[piece][1] : &#x27;&#x27;) + &#x27;&quot; aria-pressed=&quot;&#x27; + (square === card.from || square === card.to) + &#x27;&quot;&gt;&#x27; +
-        (piece ? &#x27;&lt;span class=&quot;&#x27; + (piece[0] === &#x27;w&#x27; ? &#x27;white-piece&#x27; : &#x27;&#x27;) + &#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + pieces[piece][0] + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;) +
+        (style ? &#x27;, &#x27; + color + &#x27; &#x27; + style[1] : &#x27;&#x27;) + &#x27;&quot; aria-pressed=&quot;&#x27; + (square === card.from || square === card.to) + &#x27;&quot;&gt;&#x27; +
+        (style ? &#x27;&lt;span class=&quot;&#x27; + (color===&#x27;White&#x27; ? &#x27;white-piece&#x27; : &#x27;&#x27;) + &#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + style[0] + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;) +
         &#x27;&lt;small aria-hidden=&quot;true&quot;&gt;&#x27; + (col === 0 ? 8-row : &#x27;&#x27;) + (row === 7 ? chessFiles[col] : &#x27;&#x27;) + &#x27;&lt;/small&gt;&lt;/button&gt;&#x27;;
     }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
   };
@@ -2787,9 +2882,10 @@ html&gt;body{padding:0}&lt;/style&gt;
       }
     },
     {
-      draw: ([events,question]) =&gt; {
+      draw: ([events,question,,margin,difficulty]) =&gt; {
         const order = current().permutation.map(index =&gt; events[index]);
-        return prompt(&#x27;Put these events in chronological order.&#x27;) + [&#x27;Oldest&#x27;,&#x27;Middle&#x27;,&#x27;Newest&#x27;].map((label,i) =&gt; options(&#x27;order&#x27;+i,label,order)).join(&#x27;&#x27;) +
+        return &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27;+escape((difficulty ? difficulty+&#x27; · &#x27; : &#x27;&#x27;)+&#x27;Estimate within &#x27;+margin+&#x27; years&#x27;)+&#x27;&lt;/p&gt;&#x27; +
+          prompt(&#x27;Put these events in chronological order.&#x27;) + [&#x27;Oldest&#x27;,&#x27;Middle&#x27;,&#x27;Newest&#x27;].map((label,i) =&gt; options(&#x27;order&#x27;+i,label,order)).join(&#x27;&#x27;) +
           field(&#x27;year&#x27;,question,digit);
       },
       check: ([events,,year,margin]) =&gt; {
@@ -2966,14 +3062,31 @@ html&gt;body{padding:0}&lt;/style&gt;
       }
     },
     {
-      draw: position =&gt; prompt(&#x27;White to move · Checkmate in one&#x27;) + chessBoard(position,state.card) +
-        &#x27;&lt;p id=&quot;mg-move&quot; class=&quot;mg-meta&quot; aria-live=&quot;polite&quot;&gt;Choose a white piece.&lt;/p&gt;&#x27;,
-      check: ([,,,move]) =&gt; {
+      draw: position =&gt; {
+        const puzzle = chessPuzzle(position);
+        const finishing = state.card.chessStep===1;
+        const goal = puzzle.setup &amp;&amp; !finishing ? &#x27;Checkmate in two&#x27; : &#x27;Checkmate in one&#x27;;
+        const moveLabel = finishing ? &#x27;Black played &#x27;+puzzle.reply[1]+&#x27;. Find the finishing move.&#x27; : &#x27;Choose a white piece.&#x27;;
+        return prompt(&#x27;White to move · &#x27;+goal) + chessBoard(position,state.card) +
+          &#x27;&lt;p id=&quot;mg-move&quot; class=&quot;mg-meta&quot; aria-live=&quot;polite&quot;&gt;&#x27;+escape(moveLabel)+&#x27;&lt;/p&gt;&#x27;;
+      },
+      check: position =&gt; {
         const {from,to} = state.card;
         if (!from || !to) return incomplete(&#x27;Choose a white piece and its destination.&#x27;);
-        return judge(from+&#x27;-&#x27;+to===move,&#x27;Checkmate. The queen covers the escapes and the king protects her.&#x27;,&#x27;That move does not deliver checkmate. Try another.&#x27;);
+        const puzzle = chessPuzzle(position);
+        if (puzzle.setup &amp;&amp; state.card.chessStep===0) {
+          if (from+to!==puzzle.setup[0]) return wrong(&#x27;That move does not force mate in two.&#x27;);
+          Object.assign(state.card,{from:&#x27;&#x27;,to:&#x27;&#x27;,chessStep:1,hintText:&#x27;&#x27;});
+          return {redraw:true};
+        }
+        return judge(puzzle.mate.some(([move]) =&gt; move===from+to),&#x27;Checkmate.&#x27;,&#x27;That move does not deliver checkmate. Try another.&#x27;);
       },
-      solution: ([,,,move]) =&gt; &#x27;Q&#x27; + move.split(&#x27;-&#x27;)[1] + &#x27;# (&#x27; + move.replace(&#x27;-&#x27;,&#x27; → &#x27;) + &#x27;)&#x27;
+      solution: position =&gt; {
+        const puzzle = chessPuzzle(position);
+        const final = puzzle.mate[0];
+        return puzzle.setup ? &#x27;1. &#x27;+puzzle.setup[1]+&#x27; &#x27;+puzzle.reply[1]+&#x27; 2. &#x27;+final[1] :
+          final[1]+&#x27; (&#x27;+final[0].slice(0,2)+&#x27; → &#x27;+final[0].slice(2)+&#x27;)&#x27;;
+      }
     }
   ];
 
@@ -2984,9 +3097,9 @@ html&gt;body{padding:0}&lt;/style&gt;
   const ordinal = [&#x27;first&#x27;,&#x27;second&#x27;,&#x27;third&#x27;];
   const squareLabel = (index,width) =&gt; &#x27;Row &#x27; + (Math.floor(index/width)+1) + &#x27;, column &#x27; + (index%width+1);
   const hints = [
-    ([,choices,answer,,truth], level) =&gt; {
+    ([,choices,answer,,truth,questionHint,statementHint], level) =&gt; {
       if (read(&#x27;quick&#x27;)!==answer) {
-        const context = [&#x27;Think of the gas that makes up roughly four-fifths of air.&#x27;,
+        const context = questionHint ?? [&#x27;Think of the gas that makes up roughly four-fifths of air.&#x27;,
           &#x27;Think of the ocean between Asia and the Americas.&#x27;,
           &#x27;Look for a string instrument among the options.&#x27;,
           &#x27;Look for the mineral used to scratch other hard materials.&#x27;][current().index];
@@ -2994,14 +3107,14 @@ html&gt;body{padding:0}&lt;/style&gt;
           &#x27;The multiple-choice answer begins with &#x27; + begins(answer,2) + &#x27;.&#x27;][level];
       }
       return [&#x27;Your multiple-choice answer is right. Recheck the true/false statement.&#x27;,
-        [&#x27;Sound travels at different speeds depending on the material it passes through.&#x27;,
+        statementHint ?? [&#x27;Sound travels at different speeds depending on the material it passes through.&#x27;,
           &#x27;The prefix hexa- means six.&#x27;,&#x27;The symbol comes from the Latin word aurum.&#x27;,
           &#x27;Mercury and Venus are the two innermost planets.&#x27;][current().index],
         &#x27;The statement is &#x27; + truth.toLowerCase() + &#x27;.&#x27;][level];
     },
-    ([,answer,,items], level) =&gt; {
+    ([,answer,,items,questionHint,listHint], level) =&gt; {
       if (!matchesName(read(&#x27;recall&#x27;),answer)) {
-        return [[&#x27;Think of the continent containing China and India.&#x27;,&#x27;Think of the planet immediately beyond Earth.&#x27;,
+        return [questionHint ?? [&#x27;Think of the continent containing China and India.&#x27;,&#x27;Think of the planet immediately beyond Earth.&#x27;,
           &#x27;This piece can jump over others.&#x27;,&#x27;This element makes up about one fifth of Earth’s air.&#x27;][current().index],
           &#x27;The short answer begins with &#x27; + begins(answer) + &#x27;.&#x27;,
           &#x27;The short answer has &#x27; + mainAnswer(answer).length + &#x27; letters and begins with &#x27; + begins(answer,3) + &#x27;.&#x27;][level];
@@ -3013,7 +3126,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       const changeFirst = !firstItem;
       const example = mainAnswer(groups.find(group =&gt; group !== (changeFirst ? secondItem : firstItem)));
       const item = changeFirst ? &#x27;first&#x27; : &#x27;second&#x27;;
-      const category = [&#x27;Use the seven-continent model and leave out Asia.&#x27;,
+      const category = listHint ?? [&#x27;Use the seven-continent model and leave out Asia.&#x27;,
         &#x27;Choose a planet in our Solar System other than Mars.&#x27;,
         &#x27;Choose a standard piece other than the knight.&#x27;,
         &#x27;Noble gases are in the far-right column of the periodic table.&#x27;][current().index];
@@ -3136,10 +3249,18 @@ html&gt;body{padding:0}&lt;/style&gt;
         &#x27;The first extracted letter is &#x27; + letters[0] + &#x27;.&#x27;,
         &#x27;The three letters, in order, are &#x27; + letters.join(&#x27; · &#x27;) + &#x27;.&#x27;][level];
     },
-    ([king,queen,black,move],level) =&gt; [
-      &#x27;Look for a queen move that checks the cornered king while your king protects the queen.&#x27;,
-      &#x27;Move the queen from &#x27; + queen + &#x27; to a square adjacent to both kings (&#x27; + king + &#x27; and &#x27; + black + &#x27;).&#x27;,
-      &#x27;Try moving the queen to &#x27; + move.split(&#x27;-&#x27;)[1] + &#x27;.&#x27;][level]
+    (position,level) =&gt; {
+      const puzzle = chessPuzzle(position);
+      const first = puzzle.setup &amp;&amp; state.card.chessStep===0;
+      const [move,notation] = first ? puzzle.setup : puzzle.mate[0];
+      const from = move.slice(0,2), to = move.slice(2);
+      const piece = pieces[chessPosition(position,state.card)[from].toLowerCase()][1];
+      return [first &amp;&amp; !notation.endsWith(&#x27;+&#x27;) ?
+        &#x27;Look for a quiet move that takes away an escape or prepares a threat.&#x27; :
+        &#x27;Look for a check and account for escapes, blocks, and captures.&#x27;,
+        &#x27;Try moving the white &#x27;+piece+&#x27; on &#x27;+from+&#x27;.&#x27;,
+        &#x27;Try moving the white &#x27;+piece+&#x27; from &#x27;+from+&#x27; to &#x27;+to+&#x27;.&#x27;][level];
+    }
   ];
 
   const makeItem = (type,index) =&gt; {
@@ -3166,9 +3287,10 @@ html&gt;body{padding:0}&lt;/style&gt;
     const types = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
     const opener = shuffle(types.slice(0,3).filter(type =&gt; type!==previousOpening))[0];
     const deck = [opener,...shuffle(types.filter(type =&gt; type!==opener))].map(type =&gt; {
-      const bag = state.bags[type];
+      const first = bank[type].freshFrom ?? 0;
+      const bag = state.bags[type] = state.bags[type].filter(index =&gt; index&gt;=first);
       if (!bag.length) {
-        bag.push(...shuffle(bank[type].variants.map((_,i) =&gt; i)));
+        bag.push(...shuffle(bank[type].variants.map((_,i) =&gt; i).slice(first)));
         if (bag.length&gt;1 &amp;&amp; bag.at(-1)===state.previous[type]) [bag[0],bag[bag.length-1]] = [bag[bag.length-1],bag[0]];
       }
       const index = bag.pop();
@@ -3353,8 +3475,12 @@ html&gt;body{padding:0}&lt;/style&gt;
       const wagerLost = type===5 &amp;&amp; state.card.misses===0;
       if (wagerLost) state.score -= state.card.stake;
       state.card.misses++;
-      const status = type===12 || type===13 ? result.text : &#x27;Incorrect. Try again.&#x27;;
+      const status = type===12 || type===13 || type===14 ? result.text : &#x27;Incorrect. Try again.&#x27;;
       state.feedback = {text:(wagerLost ? &#x27;Wager lost (−&#x27;+state.card.stake+&#x27; points). &#x27; : &#x27;&#x27;)+status,kind:&#x27;error&#x27;};
+      if (type===14) {
+        Object.assign(state.card,{from:&#x27;&#x27;,to:&#x27;&#x27;});
+        render();
+      }
     }
     updateProgress();
     drawFeedback();
@@ -3398,9 +3524,8 @@ html&gt;body{padding:0}&lt;/style&gt;
   }
 
   function pickSquare(square) {
-    const [king,queen] = variant();
     const card = state.card;
-    if ([king,queen].includes(square)) {
+    if (whitePiece(chessPosition(variant(),card)[square])) {
       card.from = card.from===square ? &#x27;&#x27; : square;
       card.to = &#x27;&#x27;;
     } else if (card.from) {
