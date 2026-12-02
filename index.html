@@ -102,7 +102,7 @@
   --red: light-dark(rgb(224 46 42), rgb(255 103 100));
   --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
   --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
-  --viz-series-1: var(--primary);
+  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
   --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
   --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
   --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
@@ -1677,20 +1677,66 @@ html&gt;body{padding:0}&lt;/style&gt;
       postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
     });
   };
+  const bindingElement = document.getElementById(&quot;codex-visualization-bindings&quot;);
   const mockElement = document.getElementById(&quot;codex-connector-mocks&quot;);
+  const fileElement = document.getElementById(&quot;codex-preview-files&quot;);
   const connectorGlobals = {};
-  if (mockElement != null) {
-    const values = new Map(Object.entries(parse(mockElement.textContent)));
-    mockElement.remove();
-    connectorGlobals.visualizationData = {
-      updates: Array.from(values, ([name, value]) =&gt; ({
-        name,
-        revision: 1,
-        state: &quot;ready&quot;,
-        value: { type: &quot;json&quot;, value },
-      })),
-    };
+  if (bindingElement != null || mockElement != null || fileElement != null) {
+    const bindings = parse(bindingElement?.textContent ?? &quot;{}&quot;);
+    bindingElement?.remove();
+    const values = new Map();
+    for (const [name, binding] of Object.entries(bindings)) {
+      if (binding.type === &quot;json&quot;) values.set(name, structuredClone(binding.value));
+    }
+    const pending = [bindings];
+    while (pending.length) {
+      const object = pending.pop();
+      Object.freeze(object);
+      for (const child of Object.values(object)) {
+        if (child !== null &amp;&amp; typeof child === &quot;object&quot;) pending.push(child);
+      }
+    }
+    const updates = [];
+    if (mockElement != null) {
+      const mocks = Object.entries(parse(mockElement.textContent));
+      mockElement.remove();
+      for (const [name, value] of mocks) {
+        values.set(name, value);
+        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;json&quot;, value } });
+      }
+    }
+    if (fileElement != null) {
+      const files = parse(fileElement.textContent);
+      fileElement.remove();
+      const blobs = new Map();
+      const urls = [];
+      for (const [name, binding] of Object.entries(bindings)) {
+        if (binding.type !== &quot;file&quot; || !hasOwn(files, binding.path)) continue;
+        const file = files[binding.path];
+        let blob = blobs.get(binding.path);
+        if (blob == null) {
+          const bytes = Uint8Array.fromBase64?.(file.base64) ??
+            Uint8Array.from(atob(file.base64), (char) =&gt; char.charCodeAt(0));
+          blob = new Blob([bytes], { type: file.mimeType });
+          blobs.set(binding.path, blob);
+        }
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        values.set(name, { name: file.name, blob, url });
+        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;file&quot;, ...file } });
+      }
+      globalThis.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
+        // A persisted pagehide can restore this same document and its subscriptions.
+        if (event.persisted) return;
+        for (const url of urls) URL.revokeObjectURL(url);
+        urls.length = 0;
+      });
+    }
+    if (mockElement != null || fileElement != null) connectorGlobals.visualizationData = { updates };
     connectorGlobals.visualization = {
+      get bindings() {
+        return bindings;
+      },
       /** @param {string} name @param {(value: unknown) =&gt; void} callback */
       onData(name, callback) {
         if (typeof callback !== &quot;function&quot;) {
@@ -1702,7 +1748,7 @@ html&gt;body{padding:0}&lt;/style&gt;
           // oxlint-disable-next-line no-console -- Keep authored callback failures local.
           console.error(&quot;Live visualization data callback failed&quot;, error);
         }
-        // A static preview delivers the current fixture once per subscription.
+        // A static preview delivers the current value once per subscription.
         return () =&gt; {};
       },
     };
@@ -2276,10 +2322,10 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;I was created in the 19th century.&#x27;,&#x27;I am usually played with an oval ball.&#x27;,&#x27;In my union format, each side fields 15 players.&#x27;],&#x27;rugby|rugby union&#x27;],
       [[&#x27;I can sublimate under everyday pressure.&#x27;,&#x27;I am solid carbon dioxide.&#x27;,&#x27;My two-word name begins with the opposite of wet.&#x27;],&#x27;dry ice&#x27;],
       [[&#x27;My first book was published under the name Currer Bell.&#x27;,&#x27;I had sisters named Emily and Anne.&#x27;,&#x27;I wrote Jane Eyre.&#x27;],&#x27;Charlotte Brontë|Charlotte Bronte&#x27;],
-      [[&#x27;My two primary towers are in California.&#x27;,&#x27;I opened to pedestrians in 1937.&#x27;,&#x27;I span the strait between San Francisco and Marin County.&#x27;],&#x27;Golden Gate Bridge|the Golden Gate Bridge&#x27;],
+      [[&#x27;I am an orange-red suspension bridge in San Francisco.&#x27;,&#x27;I connect the city with Marin County.&#x27;,&#x27;My name comes from the strait I cross.&#x27;],&#x27;Golden Gate Bridge|the Golden Gate Bridge&#x27;],
       [[&#x27;My symbol was adopted from a German name, Wolfram.&#x27;,&#x27;I am used in the filaments of incandescent light bulbs.&#x27;,&#x27;My chemical symbol is W.&#x27;],&#x27;tungsten|wolfram&#x27;],
-      [[&#x27;I appear as a crescent when seen from Earth through a telescope.&#x27;,&#x27;I rotate on my axis in the opposite direction to Earth.&#x27;,&#x27;I am the second planet from the Sun.&#x27;],&#x27;Venus&#x27;],
-      [[&#x27;I am a UNESCO World Heritage Site on a mountain ridge.&#x27;,&#x27;I sit high in the Andes above the Urubamba River.&#x27;,&#x27;I am an Inca site in Peru with a name often translated as Old Mountain.&#x27;],&#x27;Machu Picchu&#x27;],
+      [[&#x27;I am the hottest planet in the Solar System.&#x27;,&#x27;From Earth, I am sometimes called the morning star.&#x27;,&#x27;I orbit between Mercury and Earth.&#x27;],&#x27;Venus&#x27;],
+      [[&#x27;I am a stone city the Incas built high in the mountains of Peru.&#x27;,&#x27;My ruins sit above the Urubamba River.&#x27;,&#x27;My two-word name starts with Machu.&#x27;],&#x27;Machu Picchu&#x27;],
       [[&#x27;I began my career as a professional organist.&#x27;,&#x27;My works include the Brandenburg Concertos.&#x27;,&#x27;My initials are J. S. and my last name is Bach.&#x27;],&#x27;Johann Sebastian Bach|JS Bach|Bach&#x27;]
     ]},
     { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Choose a category and stake. Your round mode sets the question difficulty. Each hint or wrong answer halves the reward. The first wrong answer also costs the stake.&#x27;, variants:[
@@ -2459,6 +2505,11 @@ html&gt;body{padding:0}&lt;/style&gt;
     [[&#x27;I am a tall iron tower in Paris.&#x27;,&#x27;I opened in 1889.&#x27;,&#x27;I am named after Gustave Eiffel.&#x27;],&#x27;Eiffel Tower|the Eiffel Tower&#x27;],
     [[&#x27;You use me to keep dry when it rains.&#x27;,&#x27;I open above your head.&#x27;,&#x27;Many models fold up when you go indoors.&#x27;],&#x27;umbrella|rain umbrella&#x27;],
     [[&#x27;I am an insect that makes honey.&#x27;,&#x27;I live in a hive with a queen.&#x27;,&#x27;I carry pollen from flowers.&#x27;],&#x27;bee|honeybee|honey bee&#x27;]
+  ]);
+  addModeVariants(4,1,index =&gt; [5,7,8].includes(index),[
+    [[&#x27;I let people read with their fingertips.&#x27;,&#x27;My letters are made from patterns of raised dots.&#x27;,&#x27;I am named after Louis Braille.&#x27;],&#x27;Braille|Braille alphabet|Braille writing&#x27;],
+    [[&#x27;I am a continent where emperor penguins live.&#x27;,&#x27;I am mostly covered in ice.&#x27;,&#x27;The South Pole is in me.&#x27;],&#x27;Antarctica|Antarctic continent&#x27;],
+    [[&#x27;Hikers use me to find their direction.&#x27;,&#x27;My traditional design has a needle that turns on a pivot.&#x27;,&#x27;The marked end of my needle points toward magnetic north.&#x27;],&#x27;compass|a compass|magnetic compass&#x27;]
   ]);
   addModeVariants(6,1,() =&gt; false,[
     [&#x27;A feline kept inside the word “catalogue”.&#x27;,&#x27;Where you might order a round, or the exam a lawyer must pass.&#x27;,&#x27;CAT&#x27;,&#x27;BAR&#x27;],
@@ -3949,15 +4000,42 @@ html&gt;body{padding:0}&lt;/style&gt;
 })();
 &lt;/script&gt;
 
-&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
-&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
 &lt;script&gt;
 (() =&gt; {
-  if (window.FloatingUIDOM == null) {
-    return;
-  }
-  const { autoUpdate, computePosition, flip, offset, shift, size } =
-    window.FloatingUIDOM;
+  let positioningReady = window.FloatingUIDOM
+    ? Promise.resolve(window.FloatingUIDOM)
+    : null;
+  const loadScript = (src) =&gt; new Promise((resolve, reject) =&gt; {
+    const script = document.createElement(&quot;script&quot;);
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () =&gt; {
+      script.remove();
+      reject(new Error(&quot;Could not load tooltip positioning&quot;));
+    };
+    document.head.appendChild(script);
+  });
+  const loadPositioning = async () =&gt; {
+    const domUrl = &quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;;
+    const preload = document.createElement(&quot;link&quot;);
+    preload.rel = &quot;preload&quot;;
+    preload.as = &quot;script&quot;;
+    preload.href = domUrl;
+    document.head.appendChild(preload);
+    try {
+      if (window.FloatingUICore == null) {
+        await loadScript(&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;);
+      }
+      await loadScript(domUrl);
+      return window.FloatingUIDOM;
+    } finally {
+      preload.remove();
+    }
+  };
+  const getPositioning = () =&gt; positioningReady ??= loadPositioning().catch((error) =&gt; {
+    positioningReady = null;
+    throw error;
+  });
   const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
   const tooltipId = `codex-visualization-tooltip-${
     window.crypto?.randomUUID?.() ?? Date.now().toString(36)
@@ -4041,7 +4119,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       skipDelayUntil = Date.now() + skipDelay;
     }
   };
-  const updatePosition = (trigger, floating) =&gt; {
+  const updatePosition = (trigger, floating, { computePosition, flip, offset, shift, size }) =&gt; {
     const request = ++positionRequest;
     void computePosition(trigger, floating, {
       middleware: [
@@ -4096,8 +4174,14 @@ html&gt;body{padding:0}&lt;/style&gt;
     document.body.appendChild(floating);
     activeTrigger = trigger;
     setDescribedBy(trigger, true);
-    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
-      updatePosition(trigger, floating);
+    const request = positionRequest;
+    void getPositioning().then((positioning) =&gt; {
+      if (request !== positionRequest || !trigger.isConnected) return;
+      autoUpdateCleanup = positioning.autoUpdate(trigger, floating, () =&gt; {
+        updatePosition(trigger, floating, positioning);
+      });
+    }).catch(() =&gt; {
+      if (request === positionRequest) closeTooltip(false);
     });
   };
   const requestOpen = (trigger, immediate = false) =&gt; {
