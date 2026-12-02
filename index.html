@@ -1942,6 +1942,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   gap: 22px; min-height: 285px;
 }
 #mind-games .mg-home p { margin: 15px 0 24px; color: var(--mg-muted); max-width: 33ch; }
+#mind-games .mg-mode-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 #mind-games .mg-button, #mind-games .mg-choice, #mind-games .mg-small {
   background: var(--mg-panel); border: 1px solid var(--mg-line);
   color: var(--mg-ink); border-radius: 10px; min-height: 42px;
@@ -2117,6 +2118,9 @@ html&gt;body{padding:0}&lt;/style&gt;
   display: grid; gap: 5px; margin: 18px 0 0; color: var(--mg-ink);
 }
 #mind-games .mg-final-score strong { font: 700 clamp(34px, 8vw, 60px)/1 Georgia, serif; }
+#mind-games .mg-score-table { border-collapse: collapse; width: min(100%, 400px); margin: 8px 0 16px; text-align: left; }
+#mind-games .mg-score-table th, #mind-games .mg-score-table td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--mg-line); }
+#mind-games .mg-score-table td:last-child, #mind-games .mg-score-table th:last-child { text-align: right; }
 @media (max-width: 580px) {
   #mind-games .mg-home { min-height: 0; grid-template-columns: 1fr; gap: 16px; }
   #mind-games .mg-deck { grid-template-columns: repeat(6,1fr); max-width: none; transform: none; padding: 0; }
@@ -2153,13 +2157,18 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;section class=&quot;mg-home&quot; id=&quot;mg-home&quot;&gt;
       &lt;div&gt;
         &lt;h1&gt;Mind Games&lt;/h1&gt;
-        &lt;p&gt;15 challenges in every round. Start each challenge at up to 100 points. Wrong answers and hints halve the reward.&lt;/p&gt;
-        &lt;button class=&quot;mg-button mg-primary mg-start&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play &amp;nbsp; →&lt;/button&gt;
+        &lt;p&gt;15 challenges per round. Harder modes earn more points. Wrong answers and hints halve the reward.&lt;/p&gt;
+        &lt;div class=&quot;mg-mode-buttons&quot; aria-label=&quot;Difficulty&quot;&gt;
+          &lt;button class=&quot;mg-button&quot; data-action=&quot;play&quot; data-mode=&quot;easy&quot; type=&quot;button&quot;&gt;Easy · 60 pts&lt;/button&gt;
+          &lt;button class=&quot;mg-button mg-primary&quot; data-action=&quot;play&quot; data-mode=&quot;medium&quot; type=&quot;button&quot;&gt;Medium · 100 pts&lt;/button&gt;
+          &lt;button class=&quot;mg-button&quot; data-action=&quot;play&quot; data-mode=&quot;hard&quot; type=&quot;button&quot;&gt;Hard · 160 pts&lt;/button&gt;
+          &lt;button class=&quot;mg-button&quot; id=&quot;mg-resume&quot; data-action=&quot;resume&quot; type=&quot;button&quot; hidden&gt;Go back&lt;/button&gt;
+        &lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;mg-deck&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;?&lt;/span&gt;&lt;span&gt;♞&lt;/span&gt;&lt;span&gt;Aa&lt;/span&gt;&lt;span&gt;▦&lt;/span&gt;&lt;span&gt;✧&lt;/span&gt;&lt;span&gt;◈&lt;/span&gt;&lt;/div&gt;
     &lt;/section&gt;
     &lt;section id=&quot;mg-round&quot; hidden&gt;
-      &lt;div class=&quot;mg-between&quot;&gt;&lt;span id=&quot;mg-progress-label&quot; class=&quot;mg-meta&quot; aria-live=&quot;polite&quot;&gt;&lt;/span&gt;&lt;button class=&quot;mg-small&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play a new round&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;mg-between&quot;&gt;&lt;span id=&quot;mg-progress-label&quot; class=&quot;mg-meta&quot; aria-live=&quot;polite&quot;&gt;&lt;/span&gt;&lt;button class=&quot;mg-small&quot; data-action=&quot;modes&quot; type=&quot;button&quot;&gt;New round&lt;/button&gt;&lt;/div&gt;
       &lt;div id=&quot;mg-progress&quot; class=&quot;mg-progress&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
       &lt;article class=&quot;mg-card&quot;&gt;
         &lt;span id=&quot;mg-format&quot; class=&quot;mg-format&quot;&gt;&lt;/span&gt;
@@ -2180,7 +2189,21 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;h2&gt;Round complete&lt;/h2&gt;
       &lt;p class=&quot;mg-final-score&quot;&gt;&lt;span class=&quot;mg-meta&quot;&gt;Final score&lt;/span&gt;&lt;strong id=&quot;mg-final-score&quot;&gt;&lt;/strong&gt;&lt;/p&gt;
       &lt;p id=&quot;mg-summary&quot;&gt;&lt;/p&gt;
-      &lt;button class=&quot;mg-button mg-primary&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play again &amp;nbsp; →&lt;/button&gt;
+      &lt;p&gt;&lt;strong id=&quot;mg-percentile&quot;&gt;&lt;/strong&gt;&lt;br&gt;&lt;span id=&quot;mg-percentile-detail&quot; class=&quot;mg-meta&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+      &lt;h3&gt;Top 3 personal scores&lt;/h3&gt;
+      &lt;table class=&quot;mg-score-table&quot;&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Rank&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Difficulty&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Score&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody id=&quot;mg-top-scores&quot;&gt;&lt;/tbody&gt;
+      &lt;/table&gt;
+      &lt;h3&gt;Latest by difficulty&lt;/h3&gt;
+      &lt;table class=&quot;mg-score-table&quot;&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Difficulty&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Score&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody id=&quot;mg-mode-scores&quot;&gt;&lt;/tbody&gt;
+      &lt;/table&gt;
+      &lt;div class=&quot;mg-mode-buttons&quot;&gt;
+        &lt;button class=&quot;mg-button mg-primary&quot; data-action=&quot;play&quot; type=&quot;button&quot;&gt;Play again &amp;nbsp; →&lt;/button&gt;
+        &lt;button class=&quot;mg-button&quot; data-action=&quot;modes&quot; type=&quot;button&quot;&gt;Change difficulty&lt;/button&gt;
+      &lt;/div&gt;
     &lt;/section&gt;
   &lt;/div&gt;
 &lt;/div&gt;
@@ -2220,7 +2243,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   const wrong = text =&gt; ({text});
   const incomplete = text =&gt; ({text, incomplete:true});
   const bank = [
-    { title:&#x27;Quick Quiz&#x27;, family:&#x27;Trivia&#x27;, freshFrom:4, how:&#x27;Answer both questions. Choose one option for each.&#x27;, variants:[
+    { title:&#x27;Quick Quiz&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Answer both questions. Choose one option for each.&#x27;, variants:[
       [&#x27;Which gas makes up most of Earth’s atmosphere?&#x27;, [&#x27;Oxygen&#x27;,&#x27;Nitrogen&#x27;,&#x27;Carbon dioxide&#x27;], &#x27;Nitrogen&#x27;,&#x27;Sound travels faster in water than in air.&#x27;, &#x27;True&#x27;],
       [&#x27;What is the largest ocean?&#x27;, [&#x27;Atlantic&#x27;,&#x27;Indian&#x27;,&#x27;Pacific&#x27;],&#x27;Pacific&#x27;,&#x27;A hexagon has eight sides.&#x27;,&#x27;False&#x27;],
       [&#x27;Which instrument normally has six strings?&#x27;, [&#x27;Trumpet&#x27;,&#x27;Guitar&#x27;,&#x27;Clarinet&#x27;],&#x27;Guitar&#x27;,&#x27;The chemical symbol for gold is Au.&#x27;,&#x27;True&#x27;],
@@ -2250,7 +2273,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;Which ancient civilization used cuneiform in some of the earliest known writing?&#x27;, [&#x27;Sumerians&#x27;,&#x27;Inca&#x27;,&#x27;Vikings&#x27;,&#x27;Aztecs&#x27;],&#x27;Sumerians&#x27;,&#x27;Cuneiform signs were often pressed into clay.&#x27;,&#x27;True&#x27;,&#x27;Look for the civilization from southern Mesopotamia.&#x27;,&#x27;Picture a wedge-shaped stylus and a soft tablet.&#x27;],
       [&#x27;Which organelle contains most of the DNA in a typical human cell?&#x27;, [&#x27;Mitochondrion&#x27;,&#x27;Nucleus&#x27;,&#x27;Ribosome&#x27;,&#x27;Golgi apparatus&#x27;],&#x27;Nucleus&#x27;,&#x27;Mitochondria contain some of their own DNA.&#x27;,&#x27;True&#x27;,&#x27;It contains the cell’s main set of chromosomes.&#x27;,&#x27;Their genes include some needed to make cellular energy.&#x27;]
     ]},
-    { title:&#x27;Recall &amp; List&#x27;, family:&#x27;Trivia&#x27;, freshFrom:4, how:&#x27;Type the short answer and two different valid items for the list.&#x27;, variants:[
+    { title:&#x27;Recall &amp; List&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Type the short answer and two different valid items for the list.&#x27;, variants:[
       [&#x27;What is the largest continent by area?&#x27;, &#x27;Asia&#x27;, &#x27;Name two other continents using the seven-continent model.&#x27;, &#x27;africa,antarctica,australia|oceania,europe,north america,south america&#x27;],
       [&#x27;What planet is nicknamed the Red Planet?&#x27;, &#x27;Mars&#x27;,&#x27;Name two other planets in our Solar System.&#x27;, &#x27;mercury,venus,earth,jupiter,saturn,uranus,neptune&#x27;],
       [&#x27;What chess piece moves in an L shape?&#x27;, &#x27;Knight|Knights&#x27;,&#x27;Name two other kinds of chess piece.&#x27;,&#x27;king|kings,queen|queens,rook|rooks,bishop|bishops,pawn|pawns&#x27;],
@@ -2271,7 +2294,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;Tap the picture of the trumpet.&#x27;, &#x27;🎺&#x27;, [[&#x27;🥁&#x27;,&#x27;Drum&#x27;],[&#x27;🎺&#x27;,&#x27;Trumpet&#x27;],[&#x27;🎻&#x27;,&#x27;Violin&#x27;],[&#x27;🎸&#x27;,&#x27;Guitar&#x27;]]],
       [&#x27;Tap the picture of the mushroom.&#x27;, &#x27;🍄&#x27;, [[&#x27;🍂&#x27;,&#x27;Leaves&#x27;],[&#x27;🐿️&#x27;,&#x27;Chipmunk&#x27;],[&#x27;🍄&#x27;,&#x27;Mushroom&#x27;],[&#x27;🌰&#x27;,&#x27;Chestnut&#x27;]]]
     ]},
-    { title:&#x27;Order &amp; Estimate&#x27;, family:&#x27;Trivia&#x27;, freshFrom:4, how:&#x27;Rank the events from oldest to newest, then estimate the year. The card shows how close your guess needs to be.&#x27;, variants:[
+    { title:&#x27;Order &amp; Estimate&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Rank the events from oldest to newest, then estimate the year. The card shows how close your guess needs to be.&#x27;, variants:[
       [[&#x27;First powered Wright flight&#x27;,&#x27;First human in space&#x27;,&#x27;First crewed Moon landing&#x27;], &#x27;In what year was the first crewed Moon landing?&#x27;, 1969, 5],
       [[&#x27;Telephone patent&#x27;,&#x27;First powered Wright flight&#x27;,&#x27;First iPhone release&#x27;], &#x27;In what year did the first iPhone go on sale?&#x27;, 2007, 4],
       [[&#x27;Magna Carta sealed&#x27;,&#x27;First modern Olympic Games&#x27;,&#x27;First crewed Moon landing&#x27;], &#x27;In what year were the first modern Olympics held?&#x27;, 1896, 10],
@@ -2291,7 +2314,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;Great Fire of London&#x27;,&#x27;U.S. Constitution is signed&#x27;,&#x27;Great Exhibition opens in London&#x27;], &#x27;What year was the Great Fire of London?&#x27;, 1666, 5, &#x27;Challenge&#x27;],
       [[&#x27;Magna Carta is sealed&#x27;,&#x27;Gutenberg Bible is printed&#x27;,&#x27;William Shakespeare is born&#x27;], &#x27;Around what year was the Gutenberg Bible printed?&#x27;, 1455, 10, &#x27;Challenge&#x27;]
     ]},
-    { title:&#x27;Same Answer&#x27;, family:&#x27;Trivia&#x27;, freshFrom:4, how:&#x27;Guess the answer shared by three clues. Each extra clue, hint, or wrong guess halves the points you can earn.&#x27;, variants:[
+    { title:&#x27;Same Answer&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Guess the answer shared by three clues. Each extra clue, hint, or wrong guess halves the points you can earn.&#x27;, variants:[
       [[&#x27;My day is shorter than ten Earth hours.&#x27;,&#x27;Ganymede orbits me.&#x27;,&#x27;I am the largest planet in the Solar System.&#x27;],&#x27;Jupiter&#x27;],
       [[&#x27;My upper section includes an exposed iron lattice.&#x27;,&#x27;I opened in 1889.&#x27;,&#x27;I am a tower named for my engineer in Paris.&#x27;],&#x27;Eiffel Tower|the Eiffel Tower&#x27;],
       [[&#x27;I was created in the 19th century.&#x27;,&#x27;I am usually played with an oval ball.&#x27;,&#x27;In my union format, each side fields 15 players.&#x27;],&#x27;rugby|rugby union&#x27;],
@@ -2303,13 +2326,13 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;I am a UNESCO World Heritage Site on a mountain ridge.&#x27;,&#x27;I sit high in the Andes above the Urubamba River.&#x27;,&#x27;I am an Inca site in Peru with a name often translated as Old Mountain.&#x27;],&#x27;Machu Picchu&#x27;],
       [[&#x27;I began my career as a professional organist.&#x27;,&#x27;My works include the Brandenburg Concertos.&#x27;,&#x27;My initials are J. S. and my last name is Bach.&#x27;],&#x27;Johann Sebastian Bach|JS Bach|Bach&#x27;]
     ]},
-    { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Choose a category and wager 25 points for easy, 50 for medium, or 100 for hard. Each hint or wrong answer halves the reward. The first wrong answer also costs the wager.&#x27;, variants:[
+    { title:&#x27;Category &amp; Wager&#x27;, family:&#x27;Trivia&#x27;, how:&#x27;Choose a category and stake. Your round mode sets the question difficulty. Each hint or wrong answer halves the reward. The first wrong answer also costs the stake.&#x27;, variants:[
       [[&#x27;Nature&#x27;,&#x27;What animal is the largest living land mammal?&#x27;, &#x27;African elephant|African bush elephant|elephant|African savanna elephant&#x27;], [&#x27;Science&#x27;,&#x27;What is the center of an atom called?&#x27;, &#x27;nucleus|atomic nucleus&#x27;], [&#x27;Arts&#x27;,&#x27;Who painted The Starry Night?&#x27;, &#x27;Vincent van Gogh|van Gogh|van Gogh, Vincent&#x27;]],
       [[&#x27;Space&#x27;,&#x27;What was the first artificial satellite to orbit Earth?&#x27;, &#x27;Sputnik 1|Sputnik|Sputnik I&#x27;], [&#x27;Games&#x27;,&#x27;How many faces does a cube have?&#x27;, &#x27;6|six|6 faces|six faces&#x27;], [&#x27;Geography&#x27;,&#x27;Which country has Ottawa as its capital?&#x27;, &#x27;Canada&#x27;]],
       [[&#x27;Food&#x27;,&#x27;Which legume is the main ingredient in traditional hummus?&#x27;, &#x27;chickpea|chickpeas|garbanzo bean|garbanzo beans|garbanzo|garbanzos&#x27;], [&#x27;History&#x27;,&#x27;In which city were the first modern Olympic Games held?&#x27;, &#x27;Athens|Athens Greece&#x27;], [&#x27;Words&#x27;,&#x27;What is the term for a word that reads the same forward and backward?&#x27;, &#x27;palindrome&#x27;, 10]],
       [[&#x27;Ocean&#x27;,&#x27;What is the largest animal alive today?&#x27;, &#x27;blue whale|blue whales&#x27;], [&#x27;Space&#x27;,&#x27;Which planet is best known for its bright, broad rings?&#x27;, &#x27;Saturn&#x27;], [&#x27;Music&#x27;,&#x27;How many keys does a standard full-size piano have?&#x27;, &#x27;88|eighty eight|88 keys|eighty eight keys&#x27;]]
     ]},
-    { title:&#x27;Mini Crossword&#x27;, family:&#x27;Wordplay&#x27;, how:&#x27;Solve one straight clue and one cryptic clue. Both three-letter answers cross at their middle letter.&#x27;, variants:[
+    { title:&#x27;Mini Crossword&#x27;, family:&#x27;Wordplay&#x27;, how:&#x27;Solve both clues. The two three-letter answers share their middle square. Some clues use wordplay.&#x27;, variants:[
       [&#x27;Household pet that purrs.&#x27;,&#x27;Pub found in embargo (3).&#x27;,&#x27;CAT&#x27;,&#x27;BAR&#x27;],
       [&#x27;Pet that barks.&#x27;,&#x27;Small bed hidden in apricot (3).&#x27;,&#x27;DOG&#x27;,&#x27;COT&#x27;],
       [&#x27;Star at the centre of the Solar System.&#x27;,&#x27;Drinking vessel hidden in hiccup (3).&#x27;,&#x27;SUN&#x27;,&#x27;CUP&#x27;],
@@ -2334,7 +2357,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;00100&#x27;,&#x27;01110&#x27;,&#x27;11111&#x27;,&#x27;00100&#x27;,&#x27;00100&#x27;], [&#x27;11111&#x27;,&#x27;10001&#x27;,&#x27;10001&#x27;,&#x27;10001&#x27;,&#x27;11111&#x27;],
       [&#x27;01110&#x27;,&#x27;11011&#x27;,&#x27;11111&#x27;,&#x27;01110&#x27;,&#x27;00100&#x27;], [&#x27;10000&#x27;,&#x27;11000&#x27;,&#x27;11100&#x27;,&#x27;11110&#x27;,&#x27;11111&#x27;]
     ]},
-    { title:&#x27;Secret Code&#x27;, family:&#x27;Logic&#x27;, how:&#x27;Guess a three-digit sequence from 1–6 with no repeated digits. Feedback counts correct positions and correct digits in different positions.&#x27;, variants:[
+    { title:&#x27;Secret Code&#x27;, family:&#x27;Logic&#x27;, how:&#x27;Guess a three-digit sequence with no repeated digits. Use the range on the card. Feedback counts correct positions and correct digits in different positions.&#x27;, variants:[
       &#x27;254&#x27;,&#x27;361&#x27;,&#x27;526&#x27;,&#x27;142&#x27;,&#x27;416&#x27;,&#x27;235&#x27;,&#x27;654&#x27;,&#x27;513&#x27;,&#x27;162&#x27;,&#x27;436&#x27;,&#x27;624&#x27;,&#x27;325&#x27;
     ]},
     { title:&#x27;Second Pass&#x27;, family:&#x27;Puzzle Hunt&#x27;, how:&#x27;For each clue, enter the full answer or just the requested letter. Put the three letters together in order for the final answer.&#x27;, variants:[
@@ -2343,7 +2366,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;A liquid that falls from clouds.&#x27;, &#x27;The largest land animal, in general.&#x27;, &#x27;A bright object that twinkles in the night sky.&#x27;], [&#x27;RAIN&#x27;,&#x27;ELEPHANT&#x27;,&#x27;STAR&#x27;], [1,6,2], &#x27;A long-tailed rodent.&#x27;],
       [[&#x27;What a spider spins.&#x27;, &#x27;Month between April and June.&#x27;, &#x27;The opposite of down.&#x27;], [&#x27;WEB&#x27;,&#x27;MAY&#x27;,&#x27;UP&#x27;], [2,1,1], &#x27;A large flightless bird from Australia.&#x27;]
     ]},
-    { title:&#x27;Chess Tactic&#x27;, family:&#x27;Chess&#x27;, freshFrom:6, how:&#x27;White to move. Tap a white piece, tap its destination, then check your move. In mate in two, the board plays a Black reply after your correct first move.&#x27;, variants:[
+    { title:&#x27;Chess Tactic&#x27;, family:&#x27;Chess&#x27;, how:&#x27;White to move. Tap a white piece, tap its destination, then check your move. In mate in two, the board plays a Black reply after your correct first move.&#x27;, variants:[
       [&#x27;c6&#x27;,&#x27;b6&#x27;,&#x27;a8&#x27;,&#x27;b6-b7&#x27;], [&#x27;f6&#x27;,&#x27;g6&#x27;,&#x27;h8&#x27;,&#x27;g6-g7&#x27;], [&#x27;c3&#x27;,&#x27;b3&#x27;,&#x27;a1&#x27;,&#x27;b3-b2&#x27;], [&#x27;f3&#x27;,&#x27;g3&#x27;,&#x27;h1&#x27;,&#x27;g3-g2&#x27;],
       [&#x27;f6&#x27;,&#x27;f7&#x27;,&#x27;h8&#x27;,&#x27;f7-g7&#x27;], [&#x27;c6&#x27;,&#x27;c7&#x27;,&#x27;a8&#x27;,&#x27;c7-b7&#x27;],
       {&quot;fen&quot;: &quot;8/2r5/8/7p/1K4N1/4r3/1Q6/4Bk2&quot;, &quot;mate&quot;: [[&quot;b2f2&quot;, &quot;Qf2#&quot;]]},
@@ -2363,6 +2386,98 @@ html&gt;body{padding:0}&lt;/style&gt;
       {&quot;fen&quot;: &quot;5K2/7k/B7/1pP3p1/8/2R4n/8/1b5Q&quot;, &quot;setup&quot;: [&quot;h1b1&quot;, &quot;Qxb1+&quot;], &quot;reply&quot;: [&quot;h7h6&quot;, &quot;Kh6&quot;], &quot;mate&quot;: [[&quot;c3h3&quot;, &quot;Rxh3#&quot;]]},
       {&quot;fen&quot;: &quot;3B4/k7/4p3/8/1N6/3r4/1Q2K3/7r&quot;, &quot;setup&quot;: [&quot;b4c6&quot;, &quot;Nc6+&quot;], &quot;reply&quot;: [&quot;a7a6&quot;, &quot;Ka6&quot;], &quot;mate&quot;: [[&quot;b2b6&quot;, &quot;Qb6#&quot;]]}
     ]}
+  ];
+
+  const modes = {
+    easy:{label:&#x27;Easy&#x27;,points:60,tier:0,codeLimit:4},
+    medium:{label:&#x27;Medium&#x27;,points:100,tier:1,codeLimit:6},
+    hard:{label:&#x27;Hard&#x27;,points:160,tier:2,codeLimit:9}
+  };
+  const indices = (first,last) =&gt; Array.from({length:last-first+1},(_,i) =&gt; first+i);
+  function pools(type,easy,medium,hard,extraEasy = [],extraHard = []) {
+    const variants = bank[type].variants;
+    return [
+      [...easy,...extraEasy.map(item =&gt; variants.push(item)-1)],
+      medium,
+      [...hard,...extraHard.map(item =&gt; variants.push(item)-1)]
+    ];
+  }
+  const modePools = [
+    pools(0,indices(0,3),indices(4,27),[],[
+      [&#x27;What color do you get by mixing blue and yellow paint?&#x27;, [&#x27;Orange&#x27;,&#x27;Green&#x27;,&#x27;Purple&#x27;],&#x27;Green&#x27;,&#x27;Red and yellow paint mix to make orange.&#x27;,&#x27;True&#x27;,&#x27;Think of the color of grass.&#x27;,&#x27;Think of the color’s name in the question.&#x27;],
+      [&#x27;How many wheels does a standard tricycle have?&#x27;, [&#x27;Two&#x27;,&#x27;Three&#x27;,&#x27;Four&#x27;],&#x27;Three&#x27;,&#x27;A bicycle has two wheels.&#x27;,&#x27;True&#x27;,&#x27;Think of the prefix tri-.&#x27;,&#x27;Think of the prefix bi-.&#x27;],
+      [&#x27;How many hours are in one day?&#x27;, [&#x27;12&#x27;,&#x27;24&#x27;,&#x27;48&#x27;],&#x27;24&#x27;,&#x27;A leap year has 366 days.&#x27;,&#x27;True&#x27;,&#x27;Add 12 hours of morning and 12 after noon.&#x27;,&#x27;A leap year adds one day.&#x27;],
+      [&#x27;Which season usually follows winter?&#x27;, [&#x27;Spring&#x27;,&#x27;Summer&#x27;,&#x27;Autumn&#x27;],&#x27;Spring&#x27;,&#x27;Autumn comes before winter.&#x27;,&#x27;True&#x27;,&#x27;It is the season when many flowers bloom.&#x27;,&#x27;Think through the four seasons in order.&#x27;]
+    ],[
+      [&#x27;What is the smallest positive integer divisible by 8, 12 and 18?&#x27;, [&#x27;36&#x27;,&#x27;48&#x27;,&#x27;72&#x27;,&#x27;144&#x27;],&#x27;72&#x27;,&#x27;Two positive integers can have a least common multiple greater than their product.&#x27;,&#x27;False&#x27;,&#x27;Use the largest required power of each prime factor.&#x27;,&#x27;Their product is already a common multiple.&#x27;],
+      [&#x27;Which of these fractions is closest to two-thirds?&#x27;, [&#x27;5/8&#x27;,&#x27;7/10&#x27;,&#x27;9/14&#x27;,&#x27;11/16&#x27;],&#x27;11/16&#x27;,&#x27;Two-thirds is greater than 65 percent.&#x27;,&#x27;True&#x27;,&#x27;Compare the exact difference from two-thirds for each fraction.&#x27;,&#x27;Divide two by three and compare it with 0.65.&#x27;],
+      [&#x27;What is the area of a circle whose circumference is 10π units?&#x27;, [&#x27;10π&#x27;,&#x27;20π&#x27;,&#x27;25π&#x27;,&#x27;100π&#x27;],&#x27;25π&#x27;,&#x27;Doubling a circle’s radius doubles its area.&#x27;,&#x27;False&#x27;,&#x27;Find the radius using circumference = 2πr.&#x27;,&#x27;Area depends on the square of the radius.&#x27;],
+      [&#x27;Which number leaves remainder 2 when divided by 3 and remainder 3 when divided by 5?&#x27;, [&#x27;13&#x27;,&#x27;17&#x27;,&#x27;23&#x27;,&#x27;28&#x27;],&#x27;23&#x27;,&#x27;If a number is divisible by 3 and 5, it must be divisible by 15.&#x27;,&#x27;True&#x27;,&#x27;First keep only the choices that are three past a multiple of five.&#x27;,&#x27;Three and five have no common factor greater than one.&#x27;],
+      [&#x27;Which of these integers has exactly six positive divisors?&#x27;, [&#x27;16&#x27;,&#x27;18&#x27;,&#x27;25&#x27;,&#x27;27&#x27;],&#x27;18&#x27;,&#x27;The square of a prime always has exactly three positive divisors.&#x27;,&#x27;True&#x27;,&#x27;Try writing each number as a product of prime powers.&#x27;,&#x27;List 1, the prime, and its square.&#x27;],
+      [&#x27;How many different three-letter arrangements can you make using all letters of AAB?&#x27;, [&#x27;2&#x27;,&#x27;3&#x27;,&#x27;4&#x27;,&#x27;6&#x27;],&#x27;3&#x27;,&#x27;If all three letters are different, there are six arrangements.&#x27;,&#x27;True&#x27;,&#x27;You only need to decide where B goes.&#x27;,&#x27;Count three choices, then two, then one.&#x27;]
+    ]),
+    pools(1,indices(0,3),indices(4,9),[],[
+      [&#x27;What planet do we live on?&#x27;,&#x27;Earth&#x27;,&#x27;Name two other planets in the Solar System.&#x27;,&#x27;mercury,venus,mars,jupiter,saturn,uranus,neptune&#x27;,&#x27;It is the third planet from the Sun.&#x27;,&#x27;You could look at planets closer to the Sun or farther away.&#x27;],
+      [&#x27;How many legs does a spider have?&#x27;,&#x27;eight|8&#x27;,&#x27;Name both insects in this list: ant, robin, bee, frog.&#x27;,&#x27;ant|ants,bee|bees&#x27;,&#x27;Think of four pairs of legs.&#x27;,&#x27;Both of the insects live in colonies.&#x27;]
+    ],[
+      [&#x27;What is the only even prime number?&#x27;,&#x27;2|two&#x27;,&#x27;Name two primes strictly between 20 and 40.&#x27;,&#x27;23|twenty three,29|twenty nine,31|thirty one,37|thirty seven&#x27;,&#x27;Every larger even number has this number as a divisor.&#x27;,&#x27;Check candidates for divisibility by 2, 3, or 5.&#x27;],
+      [&#x27;What is the atomic number of carbon?&#x27;,&#x27;6|six&#x27;,&#x27;Name two other elements with atomic numbers below carbon’s.&#x27;,&#x27;hydrogen,helium,lithium,beryllium,boron&#x27;,&#x27;It is the number of protons in a carbon atom.&#x27;,&#x27;Start from the first entry in the periodic table.&#x27;],
+      [&#x27;How many degrees are in a right angle?&#x27;,&#x27;90|ninety|90 degrees|ninety degrees&#x27;,&#x27;Name two different factors of 90 strictly between 5 and 20.&#x27;,&#x27;6|six,9|nine,10|ten,15|fifteen,18|eighteen&#x27;,&#x27;One quarter of a full turn.&#x27;,&#x27;Try factor pairs whose product is 90.&#x27;]
+    ]),
+    pools(2,[0,3,4,5,6],[1,2],[],[],[
+      [&#x27;Find the picture diagonally across from the anchor.&#x27;,&#x27;opposite&#x27;,[[&#x27;⚓&#x27;,&#x27;Anchor&#x27;],[&#x27;⛵&#x27;,&#x27;Sailboat&#x27;],[&#x27;🛟&#x27;,&#x27;Life ring&#x27;],[&#x27;🐚&#x27;,&#x27;Shell&#x27;]]],
+      [&#x27;Start at the tree. Tap the next picture clockwise around the four squares.&#x27;,&#x27;clockwise&#x27;,[[&#x27;🌲&#x27;,&#x27;Tree&#x27;],[&#x27;🦉&#x27;,&#x27;Owl&#x27;],[&#x27;🍄&#x27;,&#x27;Mushroom&#x27;],[&#x27;🐿️&#x27;,&#x27;Chipmunk&#x27;]]]
+    ]),
+    pools(3,indices(4,9),indices(10,14),indices(15,17)),
+    pools(4,indices(0,3),indices(4,9),[],[
+      [[&#x27;I have two wheels.&#x27;,&#x27;A chain often carries power to my back wheel.&#x27;,&#x27;A rider pushes my pedals.&#x27;],&#x27;bicycle|bike&#x27;],
+      [[&#x27;I often have strings.&#x27;,&#x27;My strings can be strummed.&#x27;,&#x27;I usually have six strings and frets.&#x27;],&#x27;guitar&#x27;]
+    ],[
+      [[&#x27;I can be expressed as a ratio of two lengths.&#x27;,&#x27;For a right triangle I am opposite over adjacent.&#x27;,&#x27;I am abbreviated tan.&#x27;],&#x27;tangent&#x27;],
+      [[&#x27;I give a regular polygon with three sides.&#x27;,&#x27;My three interior angles are equal.&#x27;,&#x27;Each interior angle is 60 degrees.&#x27;],&#x27;equilateral triangle&#x27;],
+      [[&#x27;My only positive divisors are one and myself.&#x27;,&#x27;I am the smallest prime greater than 30.&#x27;,&#x27;I am one less than 32.&#x27;],&#x27;31|thirty one&#x27;]
+    ]),
+    pools(5,[0,1],[2,3],[0,3]),
+    pools(6,[],indices(0,3),[],[
+      [&#x27;Something you write with.&#x27;,&#x27;Covered in water.&#x27;,&#x27;PEN&#x27;,&#x27;WET&#x27;],
+      [&#x27;A vehicle that carries many passengers.&#x27;,&#x27;A small container you drink from.&#x27;,&#x27;BUS&#x27;,&#x27;CUP&#x27;]
+    ],[
+      [&#x27;Rowing tool from the letters R, O and A.&#x27;,&#x27;Plant juice hidden in “disappears”.&#x27;,&#x27;OAR&#x27;,&#x27;SAP&#x27;],
+      [&#x27;Writing fluid hiding at the end of “blink”.&#x27;,&#x27;Tiny worker hidden in “plant”.&#x27;,&#x27;INK&#x27;,&#x27;ANT&#x27;]
+    ]),
+    pools(7,[],indices(0,3),[],[
+      [&#x27;GATE&#x27;,&#x27;BIKE&#x27;,[&#x27;LATE&#x27;,&#x27;LAKE&#x27;,&#x27;LIKE&#x27;]],
+      [&#x27;PARK&#x27;,&#x27;FORE&#x27;,[&#x27;PART&#x27;,&#x27;PORT&#x27;,&#x27;FORT&#x27;]]
+    ],[
+      [&#x27;FOOL&#x27;,&#x27;CORD&#x27;,[&#x27;FOOD&#x27;,&#x27;FOLD&#x27;,&#x27;COLD&#x27;,&#x27;FOOT&#x27;,&#x27;FOWL&#x27;,&#x27;COOL&#x27;,&#x27;COOK&#x27;,&#x27;CORK&#x27;,&#x27;COAT&#x27;,&#x27;COST&#x27;,&#x27;FORK&#x27;,&#x27;CARD&#x27;,&#x27;CORE&#x27;]],
+      [&#x27;SAGE&#x27;,&#x27;MELT&#x27;,[&#x27;SALE&#x27;,&#x27;SALT&#x27;,&#x27;MALT&#x27;,&#x27;SANE&#x27;,&#x27;SAME&#x27;,&#x27;SATE&#x27;,&#x27;SAVE&#x27;,&#x27;MALE&#x27;,&#x27;MATE&#x27;,&#x27;MALL&#x27;,&#x27;MILL&#x27;,&#x27;BELL&#x27;,&#x27;MELD&#x27;]]
+    ]),
+    pools(8,[],indices(0,3),[],[
+      [&#x27;3012&#x27;,&#x27;1004&#x27;,&#x27;2340&#x27;,&#x27;4123&#x27;],[&#x27;0213&#x27;,&#x27;0320&#x27;,&#x27;2431&#x27;,&#x27;3140&#x27;],[&#x27;4130&#x27;,&#x27;3010&#x27;,&#x27;2341&#x27;,&#x27;1023&#x27;]
+    ],[
+      [&#x27;0210&#x27;,&#x27;0000&#x27;,&#x27;0000&#x27;,&#x27;1403&#x27;],[&#x27;0000&#x27;,&#x27;3402&#x27;,&#x27;0000&#x27;,&#x27;0031&#x27;],[&#x27;0130&#x27;,&#x27;4000&#x27;,&#x27;0403&#x27;,&#x27;0000&#x27;],[&#x27;1040&#x27;,&#x27;0400&#x27;,&#x27;0201&#x27;,&#x27;0000&#x27;]
+    ]),
+    pools(9,[0,1],[2,3],[],[
+      [3,7,6,4],[7,3,4,6]
+    ],[
+      [8,14,12,10],[10,8,12,6],[14,8,10,12]
+    ]),
+    pools(10,[2,3],[0,1],[],[
+      [1,4,0,1],[1,0,4,1]
+    ],[
+      [null,3,1,1],[null,1,3,3],[null,2,2,2],[null,3,1,3]
+    ]),
+    pools(11,[],indices(0,3),[],[
+      [&#x27;11111&#x27;,&#x27;00000&#x27;,&#x27;11111&#x27;,&#x27;00000&#x27;,&#x27;11111&#x27;],[&#x27;10101&#x27;,&#x27;10101&#x27;,&#x27;10101&#x27;,&#x27;10101&#x27;,&#x27;10101&#x27;],[&#x27;11111&#x27;,&#x27;11111&#x27;,&#x27;00000&#x27;,&#x27;00000&#x27;,&#x27;00000&#x27;]
+    ],[
+      [&#x27;00000&#x27;,&#x27;10010&#x27;,&#x27;11101&#x27;,&#x27;01110&#x27;,&#x27;10110&#x27;],[&#x27;10101&#x27;,&#x27;01011&#x27;,&#x27;00001&#x27;,&#x27;00101&#x27;,&#x27;00000&#x27;],[&#x27;01110&#x27;,&#x27;10000&#x27;,&#x27;10100&#x27;,&#x27;01011&#x27;,&#x27;00110&#x27;]
+    ]),
+    pools(12,[],indices(0,11),[],[&#x27;124&#x27;,&#x27;231&#x27;,&#x27;314&#x27;,&#x27;432&#x27;],[&#x27;817&#x27;,&#x27;963&#x27;,&#x27;794&#x27;,&#x27;528&#x27;,&#x27;681&#x27;,&#x27;275&#x27;,&#x27;913&#x27;,&#x27;786&#x27;]),
+    pools(13,[0,1],[2,3],[],[],[
+      [[&#x27;Three-letter term for rock mined for its metal.&#x27;,&#x27;Space with virtually no matter.&#x27;,&#x27;Four-letter term for an opera solo.&#x27;],[&#x27;ORE&#x27;,&#x27;VACUUM&#x27;,&#x27;ARIA&#x27;],[1,1,1],&#x27;The plural of ovum.&#x27;],
+      [[&#x27;Trigonometric function abbreviated sin.&#x27;,&#x27;Path a planet follows around its star.&#x27;,&#x27;Molten rock after it reaches the surface.&#x27;],[&#x27;SINE&#x27;,&#x27;ORBIT&#x27;,&#x27;LAVA&#x27;],[1,1,1],&#x27;Latin for the Sun.&#x27;]
+    ]),
+    pools(14,indices(0,5),indices(6,13),indices(14,21))
   ];
 
   const nonogramPractice = [
@@ -2450,18 +2565,21 @@ html&gt;body{padding:0}&lt;/style&gt;
       [&#x27;Newest&#x27;,step ? &#x27;Berlin Wall falls ▾&#x27; : &#x27;Choose… ▾&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;],
       [&#x27;What year did the Suez Canal open?&#x27;,step===2 ? &#x27;1870&#x27; : &#x27;Enter a year&#x27;,step===2 ? &#x27;target&#x27; : &#x27;&#x27;]])+lessonCheck(step===2)),
     walkthrough([
-      [&#x27;Look for one answer that fits&#x27;,&#x27;Start with the first clue. A correct first guess can earn 100 points.&#x27;],
-      [&#x27;Reveal a clue if you need it&#x27;,&#x27;Each extra clue halves the reward. With two clues showing here, 50 points are available.&#x27;],
-      [&#x27;Check the shared answer&#x27;,&#x27;Scissors fit all three clues. After two extra clues, this solve earns 25 points.&#x27;]
+      [&#x27;Look for one answer that fits&#x27;,&#x27;Start with the first clue. A correct first guess earns the full reward for your mode.&#x27;],
+      [&#x27;Reveal a clue if you need it&#x27;,&#x27;Each extra clue halves the reward. With two clues showing, half the starting points are available.&#x27;],
+      [&#x27;Check the shared answer&#x27;,&#x27;Scissors fit all three clues. After two extra clues, this solve earns one-quarter of the starting points.&#x27;]
     ],step =&gt; &#x27;&lt;ol class=&quot;mg-clues&quot;&gt;&#x27;+[&#x27;I have two handles.&#x27;,&#x27;I pivot on a screw.&#x27;,&#x27;My two blades cut paper.&#x27;].slice(0,step+1).map(text=&gt;&#x27;&lt;li&gt;&#x27;+text+&#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/ol&gt;&#x27;+
       (step&lt;2 ? lessonLine(lessonBox(&#x27;Reveal next clue&#x27;,step===1 ? &#x27;target&#x27; : &#x27;&#x27;)) : lessonFields([[&#x27;Your answer&#x27;,&#x27;scissors&#x27;,&#x27;done&#x27;]]))+
-      lessonLabel([100,50,25][step]+&#x27; points available&#x27;)+lessonCheck(step===2)),
+      lessonLabel(Math.floor(activeMode().points/2**step)+&#x27; points available&#x27;)+lessonCheck(step===2)),
     walkthrough([
-      [&#x27;Pick a category and a stake&#x27;,&#x27;Choose 25 points for Easy, 50 for Medium, or 100 for Hard. Then select Reveal question.&#x27;],
-      [&#x27;Answer the question you unlocked&#x27;,&#x27;The amount you wager is the starting reward. This example uses a 50-point Food question.&#x27;],
-      [&#x27;Check your answer&#x27;,&#x27;A first-try solve earns 50. A first wrong answer deducts the 50-point stake and halves the reward still available.&#x27;]
-    ],step =&gt; step===0 ? lessonFields([[&#x27;Category&#x27;,&#x27;Food ▾&#x27;,&#x27;target&#x27;],[&#x27;Points to wager&#x27;,&#x27;50 · Medium ▾&#x27;,&#x27;target&#x27;]])+lessonLine(lessonBox(&#x27;Reveal question&#x27;,&#x27;target&#x27;)) :
-      lessonLabel(&#x27;Food · Medium · 50 point wager&#x27;)+lessonFields([[&#x27;What Italian frozen dessert is similar to ice cream?&#x27;,step===2 ? &#x27;gelato&#x27; : &#x27;Type your answer&#x27;,&#x27;target&#x27;]])+lessonCheck(step===2,&#x27;+50 points&#x27;)),
+      [&#x27;Pick a category and a stake&#x27;,&#x27;Your round mode sets the difficulty. Pick how many points to risk, then select Reveal question.&#x27;],
+      [&#x27;Answer the question you unlocked&#x27;,&#x27;The amount you wager is the starting reward. You can see it above the question.&#x27;],
+      [&#x27;Check your answer&#x27;,&#x27;A first-try solve earns the stake. A first miss costs the stake and halves the points this question can still earn.&#x27;]
+    ],step =&gt; {
+      const stake = wagerOptions()[1];
+      return step===0 ? lessonFields([[&#x27;Category&#x27;,&#x27;Food ▾&#x27;,&#x27;target&#x27;],[&#x27;Points to wager&#x27;,stake+&#x27; ▾&#x27;,&#x27;target&#x27;]])+lessonLine(lessonBox(&#x27;Reveal question&#x27;,&#x27;target&#x27;)) :
+        lessonLabel(&#x27;Food · &#x27;+activeMode().label+&#x27; · &#x27;+stake+&#x27; point wager&#x27;)+lessonFields([[&#x27;What Italian frozen dessert is similar to ice cream?&#x27;,step===2 ? &#x27;gelato&#x27; : &#x27;Type your answer&#x27;,&#x27;target&#x27;]])+lessonCheck(step===2,&#x27;+&#x27;+stake+&#x27; points&#x27;);
+    }),
     walkthrough([
       [&#x27;Start with the Across clue&#x27;,&#x27;“Opposite of wet” gives DRY. Enter the three letters left to right.&#x27;],
       [&#x27;Solve Down using the crossing&#x27;,&#x27;“Limb hidden in charming” gives ARM. Look inside chARMing to see it.&#x27;],
@@ -2504,12 +2622,12 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;Fill the row marked 5&#x27;,&#x27;Follow the left column clue&#x27;,&#x27;Finish the right column&#x27;,&#x27;Read a split clue&#x27;][step],caption,
         () =&gt; &#x27;&lt;div class=&quot;mg-clip-grid&quot;&gt;&#x27;+drawNonogramPractice(rows)+&#x27;&lt;/div&gt;&#x27;]),
     walkthrough([
-      [&#x27;Submit a three-digit guess&#x27;,&#x27;Use three different digits from 1 to 6. This practice starts with 123.&#x27;],
+      [&#x27;Submit a three-digit guess&#x27;,&#x27;Use three different digits from the range shown on the card. This practice starts with 123.&#x27;],
       [&#x27;Use both feedback counts&#x27;,&#x27;“1 in place” means exactly one digit is in the correct slot. “1 elsewhere” means another digit belongs in the code but in a different slot. The counts keep the matching digits hidden.&#x27;],
-      [&#x27;Rearrange and try again&#x27;,&#x27;125 has two digits elsewhere. Switching 2 and 5 gives 152, the example solution. Each wrong guess halves the available points.&#x27;]
-    ],step =&gt; lessonFields([[&#x27;Your guess&#x27;,step===2 ? &#x27;152&#x27; : &#x27;123&#x27;,&#x27;target&#x27;]])+
+      [&#x27;Rearrange and try again&#x27;,&#x27;143 has two digits elsewhere. Switching 4 and 3 gives 134, the example solution. Each wrong guess halves the available points.&#x27;]
+    ],step =&gt; lessonFields([[&#x27;Your guess&#x27;,step===2 ? &#x27;134&#x27; : &#x27;123&#x27;,&#x27;target&#x27;]])+
       (step ? lessonLabel(&#x27;Previous guesses&#x27;)+lessonLine(lessonBox(&#x27;123 · 1 in place · 1 elsewhere&#x27;,step===1 ? &#x27;target&#x27; : &#x27;&#x27;)) : &#x27;&#x27;)+
-      (step===2 ? lessonLine(lessonBox(&#x27;125 · 1 in place · 2 elsewhere&#x27;)) : &#x27;&#x27;)+lessonCheck(step===2,&#x27;Code cracked&#x27;)),
+      (step===2 ? lessonLine(lessonBox(&#x27;143 · 1 in place · 2 elsewhere&#x27;)) : &#x27;&#x27;)+lessonCheck(step===2,&#x27;Code cracked&#x27;)),
     walkthrough([
       [&#x27;Solve each short clue&#x27;,&#x27;Start with the full words, so you can count to the indicated letter. This practice asks for letter 1 of each word.&#x27;],
       [&#x27;Extract the numbered letters&#x27;,&#x27;DISH gives D, ICE gives I, and MEAL gives M. Each clue box accepts the full word or its requested letter.&#x27;],
@@ -2531,9 +2649,11 @@ html&gt;body{padding:0}&lt;/style&gt;
   const current = () =&gt; state.deck[state.position];
   const variant = () =&gt; bank[current().type].variants[current().index];
   const rules = () =&gt; bank[current().type];
-  const newCard = () =&gt; ({revealed:1, attempts:[], from:&#x27;&#x27;, to:&#x27;&#x27;, chessStep:0, category:null, questionIndex:null, stake:0, misses:0, hintsUsed:0, hintText:&#x27;&#x27;, draft:{}});
-  const initial = () =&gt; ({bags:bank.map(() =&gt; []), previous:[], wagerHistory:{}, deck:[], position:0, solved:0, score:0, number:0, card:newCard(), feedback:null, finished:false});
+  const newCard = () =&gt; ({revealed:1, attempts:[], from:&#x27;&#x27;, to:&#x27;&#x27;, chessStep:0, category:null, questionIndex:null, wagerTier:null, stake:0, misses:0, hintsUsed:0, hintText:&#x27;&#x27;, draft:{}});
+  const initial = () =&gt; ({mode:&#x27;medium&#x27;,modeDraws:{},scoreHistory:{},personalBests:[],wagerHistory:{},deck:[],position:0,solved:0,score:0,number:0,card:newCard(),feedback:null,finished:false});
   let state = initial();
+  let choosingMode = false;
+  const activeMode = () =&gt; modes[state.mode];
 
   const wagerValues = [25,50,100];
   const wagerDifficulties = [&#x27;Easy&#x27;,&#x27;Medium&#x27;,&#x27;Hard&#x27;];
@@ -2761,14 +2881,15 @@ html&gt;body{padding:0}&lt;/style&gt;
   };
   const pointsAvailable = () =&gt; {
     const {stake,misses,hintsUsed,revealed} = state.card;
-    return Math.floor((stake || 100) / 2 ** (misses + hintsUsed + revealed - 1));
+    return Math.floor((stake || activeMode().points) / 2 ** (misses + hintsUsed + revealed - 1));
   };
   const wagerCategories = Object.keys(wagerBank);
   const picturePositions = [&#x27;top left&#x27;,&#x27;top right&#x27;,&#x27;bottom left&#x27;,&#x27;bottom right&#x27;];
+  const relativePictures = [&#x27;north&#x27;,&#x27;east&#x27;,&#x27;opposite&#x27;,&#x27;clockwise&#x27;];
+  const wagerOptions = () =&gt; [activeMode().points/4,activeMode().points/2,activeMode().points];
 
-  function selectWagerQuestion(category, stake) {
-    const tier = wagerValues.indexOf(stake);
-    const key = category + &#x27;:&#x27; + stake;
+  function selectWagerQuestion(category,tier) {
+    const key = category + &#x27;:tier-&#x27; + tier;
     const questions = wagerBank[category][tier];
     const all = questions.map((_,index) =&gt; index);
     const used = state.wagerHistory[key] ?? [];
@@ -2779,9 +2900,9 @@ html&gt;body{padding:0}&lt;/style&gt;
   }
 
   function wagerQuestion(legacyQuestions) {
-    const {category, stake, questionIndex} = state.card;
+    const {category, stake, questionIndex, wagerTier} = state.card;
     if (typeof category===&#x27;number&#x27;) return legacyQuestions[category];
-    return [category,...wagerBank[category][wagerValues.indexOf(stake)][questionIndex]];
+    return [category,...wagerBank[category][wagerTier ?? wagerValues.indexOf(stake)][questionIndex]];
   }
 
   const quickGroup = (prompt, name, values) =&gt; &#x27;&lt;fieldset&gt;&lt;legend&gt;&#x27; + escape(prompt) + &#x27;&lt;/legend&gt;&#x27; +
@@ -2863,7 +2984,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     return edge.ends.map(point).join(&#x27;–&#x27;);
   };
   const loopValid = (clues, selected) =&gt; {
-    if (!selected.length || !loopCells.every((edges,i) =&gt; edges.filter(id =&gt; selected.includes(id)).length === clues[i])) return false;
+    if (!selected.length || !loopCells.every((edges,i) =&gt; clues[i]===null || edges.filter(id =&gt; selected.includes(id)).length===clues[i])) return false;
     const graph = new Map();
     for (const {index,ends:[a,b]} of loopEdges) {
       if (!selected.includes(index)) continue;
@@ -2980,8 +3101,10 @@ html&gt;body{padding:0}&lt;/style&gt;
         }).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
       },
       target: ([,target,items]) =&gt; {
-        const landmark = [&#x27;north&#x27;,&#x27;east&#x27;].includes(target) ? 0 : items.findIndex(([icon]) =&gt; icon===target);
+        const landmark = relativePictures.includes(target) ? 0 : items.findIndex(([icon]) =&gt; icon===target);
         const index = current().permutation.indexOf(landmark);
+        if (target===&#x27;opposite&#x27;) return 3-index;
+        if (target===&#x27;clockwise&#x27;) return [1,3,0,2][index];
         return index + (target===&#x27;north&#x27; ? -2 : target===&#x27;east&#x27; ? 1 : 0);
       },
       check(variant) {
@@ -3024,21 +3147,22 @@ html&gt;body{padding:0}&lt;/style&gt;
       draw: list =&gt; {
         if (state.card.category !== null) {
           const [category,question,,letters] = wagerQuestion(list);
-          const difficulty = wagerDifficulties[wagerValues.indexOf(state.card.stake)];
+          const difficulty = wagerDifficulties[state.card.wagerTier ?? wagerValues.indexOf(state.card.stake)];
           return &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27; + escape(category) + (typeof state.card.category===&#x27;string&#x27; ? &#x27; · &#x27;+difficulty : &#x27;&#x27;) + &#x27; · &#x27; + state.card.stake + &#x27; point wager&lt;/p&gt;&#x27; +
             field(&#x27;wager-answer&#x27;,question + (letters ? &#x27; (&#x27;+letters+&#x27; letters)&#x27; : &#x27;&#x27;));
         }
-        return prompt(&#x27;A higher wager gives you a harder question. Your first wrong answer costs the wager.&#x27;) +
+        return prompt(activeMode().label+&#x27; question. A higher wager raises the reward and the cost of a first miss.&#x27;) +
           options(&#x27;category&#x27;,&#x27;Category&#x27;,wagerCategories) +
-          options(&#x27;stake&#x27;,&#x27;Points to wager&#x27;,wagerValues.map((points,i) =&gt; [String(points),points+&#x27; · &#x27;+wagerDifficulties[i]]));
+          options(&#x27;stake&#x27;,&#x27;Points to wager&#x27;,wagerOptions().map(String));
       },
       check: list =&gt; {
         if (state.card.category === null) {
           const category = read(&#x27;category&#x27;), stake = Number(read(&#x27;stake&#x27;));
-          if (!Object.hasOwn(wagerBank,category) || !wagerValues.includes(stake)) return incomplete(&#x27;Choose a category and a wager first.&#x27;);
+          if (!Object.hasOwn(wagerBank,category) || !wagerOptions().includes(stake)) return incomplete(&#x27;Choose a category and a wager first.&#x27;);
           state.card.category = category;
           state.card.stake = stake;
-          state.card.questionIndex = selectWagerQuestion(category,stake);
+          state.card.wagerTier = activeMode().tier;
+          state.card.questionIndex = selectWagerQuestion(category,state.card.wagerTier);
           return {redraw:true};
         }
         const [,,answer,letters] = wagerQuestion(list);
@@ -3108,7 +3232,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     {
       draw: clues =&gt; &#x27;&lt;div class=&quot;mg-loop&quot; aria-label=&quot;Loop grid&quot;&gt;&#x27; + loopLayout.map(({type,index}) =&gt; {
         if (type===&#x27;dot&#x27;) return &#x27;&lt;span class=&quot;mg-dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&#x27;;
-        if (type===&#x27;clue&#x27;) return &#x27;&lt;span class=&quot;mg-loop-number&quot;&gt;&#x27; + clues[index] + &#x27;&lt;/span&gt;&#x27;;
+        if (type===&#x27;clue&#x27;) return &#x27;&lt;span class=&quot;mg-loop-number&quot;&gt;&#x27; + (clues[index] ?? &#x27;&#x27;) + &#x27;&lt;/span&gt;&#x27;;
         return &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-edge &#x27; + type + &#x27;&quot; data-action=&quot;toggle&quot; data-edge=&quot;&#x27; + index + &#x27;&quot; aria-label=&quot;Edge &#x27; +
           edgeName(loopEdges.find(edge =&gt; edge.index===index)) + &#x27;&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;&#x27;;
       }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;,
@@ -3139,17 +3263,24 @@ html&gt;body{padding:0}&lt;/style&gt;
       solution: rows =&gt; rows.join(&#x27; / &#x27;) + &#x27; (1 = filled)&#x27;
     },
     {
-      draw: () =&gt; field(&#x27;code&#x27;,&#x27;Three different digits, 1–6&#x27;,digit,3) + &#x27;&lt;ol id=&quot;mg-attempts&quot; aria-label=&quot;Previous guesses&quot;&gt;&#x27; +
+      draw: () =&gt; field(&#x27;code&#x27;,&#x27;Three different digits, 1–&#x27;+activeMode().codeLimit,digit,3) + &#x27;&lt;ol id=&quot;mg-attempts&quot; aria-label=&quot;Previous guesses&quot;&gt;&#x27; +
         state.card.attempts.map(({guess,exact,other}) =&gt; &#x27;&lt;li&gt;&#x27; + guess + &#x27; — &#x27; + exact + &#x27; in place, &#x27; + other + &#x27; elsewhere&lt;/li&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/ol&gt;&#x27;,
       check: code =&gt; {
         const guess = read(&#x27;code&#x27;).trim();
-        if (!/^[1-6]{3}$/.test(guess) || new Set(guess).size!==3) return incomplete(&#x27;Use three different digits from 1 to 6.&#x27;);
+        if (guess.length!==3 || new Set(guess).size!==3 || [...guess].some(value =&gt; !/^[1-9]$/.test(value) || Number(value)&gt;activeMode().codeLimit)) {
+          return incomplete(&#x27;Use three different digits from 1 to &#x27;+activeMode().codeLimit+&#x27;.&#x27;);
+        }
         const exact = [...guess].filter((digit,index) =&gt; code[index]===digit).length;
         if (exact===3) return correct(&#x27;You cracked the code: &#x27; + code + &#x27;.&#x27;);
         const other = [...guess].filter(digit =&gt; code.includes(digit)).length - exact;
         if (!state.card.attempts.some(attempt =&gt; attempt.guess===guess)) {
           state.card.attempts.push({guess,exact,other});
-          el(&#x27;attempts&#x27;).insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;li&gt;&#x27; + guess + &#x27; — &#x27; + exact + &#x27; in place, &#x27; + other + &#x27; elsewhere&lt;/li&gt;&#x27;);
+          const attempts = el(&#x27;attempts&#x27;);
+          if (state.card.attempts.length&gt;40) {
+            state.card.attempts.shift();
+            attempts.firstElementChild?.remove();
+          }
+          attempts.insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;li&gt;&#x27; + guess + &#x27; — &#x27; + exact + &#x27; in place, &#x27; + other + &#x27; elsewhere&lt;/li&gt;&#x27;);
         }
         return wrong(exact + &#x27; in the right position · &#x27; + other + &#x27; elsewhere. Try another guess.&#x27;);
       },
@@ -3251,7 +3382,9 @@ html&gt;body{padding:0}&lt;/style&gt;
     },
     (data,level) =&gt; {
       const target = games[2].target(data);
-      const direction = {north:&#x27;Start at the tent and move one square up.&#x27;,east:&#x27;Start at the lighthouse and move one square right.&#x27;}[data[1]];
+        const direction = {north:&#x27;Start at the tent and move one square up.&#x27;,east:&#x27;Start at the lighthouse and move one square right.&#x27;,
+          opposite:&#x27;Find the anchor. Move to the corner that shares neither its row nor its column.&#x27;,
+          clockwise:&#x27;Find the tree. Clockwise moves around the outer edge like the hands of a clock.&#x27;}[data[1]];
       const column = target%2 ? &#x27;right&#x27; : &#x27;left&#x27;;
       const row = target&lt;2 ? &#x27;top&#x27; : &#x27;bottom&#x27;;
       return [direction ?? &#x27;Match the object in the question to one of the illustrated landmarks.&#x27;,
@@ -3323,7 +3456,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     },
     (clues,level) =&gt; {
       const selected = [...task.querySelectorAll(&#x27;[data-edge][aria-pressed=true]&#x27;)].map(edge =&gt; Number(edge.dataset.edge));
-      const index = loopCells.findIndex((edges,i) =&gt; edges.filter(id =&gt; selected.includes(id)).length!==clues[i]);
+      const index = loopCells.findIndex((edges,i) =&gt; clues[i]!==null &amp;&amp; edges.filter(id =&gt; selected.includes(id)).length!==clues[i]);
       const names = solveLoop(clues).split(&#x27;, &#x27;);
       const edge = loopEdges.find(edge =&gt; names.includes(edgeName(edge))!==selected.includes(edge.index));
       if (!edge) return &#x27;The loop is drawn. Check it when ready.&#x27;;
@@ -3346,7 +3479,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     },
     (code,level) =&gt; [
       state.card.attempts.length ? &#x27;Keep the digits already in the right position and try moving any correct digits that are elsewhere.&#x27; :
-        &#x27;Try any three different digits from 1 to 6 to learn how many are in the code.&#x27;,
+        &#x27;Try any three different digits from 1 to &#x27;+activeMode().codeLimit+&#x27; to learn how many are in the code.&#x27;,
       &#x27;One digit in the code is &#x27; + code[0] + &#x27;.&#x27;,
       &#x27;The code starts &#x27; + code.slice(0,2) + &#x27;…&#x27;][level],
     ([,answers,indexes],level) =&gt; {
@@ -3394,37 +3527,51 @@ html&gt;body{padding:0}&lt;/style&gt;
     return item;
   };
 
-  function play() {
+  function play(mode = state.mode) {
+    if (!Object.hasOwn(modes,mode)) return;
     closeClip();
+    choosingMode = false;
+    const draws = state.modeDraws[mode] ??= {
+      bags:bank.map(() =&gt; []), previous:[]
+    };
     const previousOpening = state.deck[0]?.type;
-    const types = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
+    const types = bank.map((_,i) =&gt; i);
     const opener = shuffle(types.slice(0,3).filter(type =&gt; type!==previousOpening))[0];
     const deck = [opener,...shuffle(types.filter(type =&gt; type!==opener))].map(type =&gt; {
-      const first = bank[type].freshFrom ?? 0;
-      const bag = state.bags[type] = state.bags[type].filter(index =&gt; index&gt;=first);
+      const pool = modePools[type][modes[mode].tier];
+      const bag = draws.bags[type];
       if (!bag.length) {
-        bag.push(...shuffle(bank[type].variants.map((_,i) =&gt; i).slice(first)));
-        if (bag.length&gt;1 &amp;&amp; bag.at(-1)===state.previous[type]) [bag[0],bag[bag.length-1]] = [bag[bag.length-1],bag[0]];
+        bag.push(...shuffle(pool));
+        if (bag.length&gt;1 &amp;&amp; bag.at(-1)===draws.previous[type]) [bag[0],bag[bag.length-1]] = [bag[bag.length-1],bag[0]];
       }
       const index = bag.pop();
-      state.previous[type] = index;
+      draws.previous[type] = index;
       return makeItem(type,index);
     });
-    Object.assign(state,{deck,position:0,solved:0,score:0,number:state.number+1,card:newCard(),feedback:null,finished:false});
+    Object.assign(state,{mode,deck,position:0,solved:0,score:0,number:state.number+1,card:newCard(),feedback:null,finished:false});
     render();
     el(&#x27;title&#x27;).setAttribute(&#x27;tabindex&#x27;,&#x27;-1&#x27;);
     el(&#x27;title&#x27;).focus();
     save();
   }
 
+  function chooseMode(show) {
+    closeClip();
+    choosingMode = show;
+    render();
+    if (show) el(&#x27;home&#x27;).querySelector(&#x27;[data-mode]&#x27;).focus();
+    else if (state.finished) el(&#x27;results&#x27;).querySelector(&#x27;button&#x27;).focus();
+    else el(&#x27;title&#x27;).focus();
+  }
+
   function updateHelp() {
-    el(&#x27;help&#x27;).textContent = state.deck.length &amp;&amp; !state.finished ?
+    el(&#x27;help&#x27;).textContent = !choosingMode &amp;&amp; state.deck.length &amp;&amp; !state.finished ?
       rules().title + &#x27; — &#x27; + rules().how :
-      &#x27;Press Play for 15 challenges. A first-try solve earns up to 100 points. Wrong answers and hints halve what you can earn.&#x27;;
+      &#x27;Choose a difficulty for 15 challenges. A first-try solve earns up to 60, 100, or 160 points. Wrong answers and hints halve the reward.&#x27;;
   }
 
   function updateProgress() {
-    const label = &#x27;Challenge &#x27; + (state.position+1) + &#x27; of 15 · Score &#x27; + state.score;
+    const label = activeMode().label + &#x27; · Challenge &#x27; + (state.position+1) + &#x27; of 15 · Score &#x27; + state.score;
     const choosingWager = current().type===5 &amp;&amp; state.card.category===null;
     el(&#x27;progress-label&#x27;).textContent = state.feedback?.complete || choosingWager ? label :
       label + &#x27; · &#x27; + pointsAvailable() + &#x27; pts available&#x27;;
@@ -3530,17 +3677,41 @@ html&gt;body{padding:0}&lt;/style&gt;
 
   const draftFields = &#x27;input[name],select[name]&#x27;;
 
+  function recordScore() {
+    const {mode,score} = state;
+    const recent = state.scoreHistory[mode] ?? [];
+    state.scoreHistory[mode] = [...recent,score].slice(-100);
+    state.personalBests = [...state.personalBests,{mode,score}].sort((a,b) =&gt; b.score-a.score).slice(0,3);
+  }
+
+  function drawScoreHistory() {
+    const {mode,score,scoreHistory,personalBests} = state;
+    const recent = scoreHistory[mode] ?? [];
+    const rank = 1 + recent.filter(value =&gt; value&gt;score).length;
+    const comparable = recent.length&gt;=2 &amp;&amp; recent.at(-1)===score;
+    el(&#x27;percentile&#x27;).textContent = comparable ? &#x27;Top &#x27;+Math.ceil(100*rank/recent.length)+&#x27;% of your &#x27;+activeMode().label+&#x27; rounds&#x27; : &#x27;Personal percentile&#x27;;
+    el(&#x27;percentile-detail&#x27;).textContent = comparable ? &#x27;Based on &#x27;+recent.length+&#x27; recent rounds on this browser.&#x27; :
+      &#x27;Finish two rounds on this difficulty to see your personal percentile.&#x27;;
+    el(&#x27;top-scores&#x27;).innerHTML = personalBests.length ? personalBests.map(({mode,score},index) =&gt;
+      &#x27;&lt;tr&gt;&lt;td&gt;&#x27;+(index+1)+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+modes[mode].label+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+score.toLocaleString()+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) :
+      &#x27;&lt;tr&gt;&lt;td colspan=&quot;3&quot;&gt;No scores recorded yet.&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    el(&#x27;mode-scores&#x27;).innerHTML = Object.entries(modes).map(([mode,{label}]) =&gt;
+      &#x27;&lt;tr&gt;&lt;td&gt;&#x27;+label+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+(scoreHistory[mode]?.at(-1)?.toLocaleString() ?? &#x27;—&#x27;)+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;);
+  }
+
   function render() {
     const started = state.deck.length &gt; 0;
-    el(&#x27;home&#x27;).hidden = started;
-    el(&#x27;round&#x27;).hidden = !started || state.finished;
-    el(&#x27;results&#x27;).hidden = !state.finished;
-    el(&#x27;clip-button&#x27;).hidden = !started || state.finished;
+    el(&#x27;home&#x27;).hidden = started &amp;&amp; !choosingMode;
+    el(&#x27;resume&#x27;).hidden = !choosingMode;
+    el(&#x27;round&#x27;).hidden = !started || state.finished || choosingMode;
+    el(&#x27;results&#x27;).hidden = !state.finished || choosingMode;
+    el(&#x27;clip-button&#x27;).hidden = !started || state.finished || choosingMode;
     updateHelp();
-    if (!started) return;
+    if (!started || choosingMode) return;
     if (state.finished) {
       el(&#x27;final-score&#x27;).textContent = state.score.toLocaleString();
-      el(&#x27;summary&#x27;).textContent = &#x27;You solved &#x27; + state.solved + &#x27; of 15 challenges.&#x27;;
+      el(&#x27;summary&#x27;).textContent = activeMode().label+&#x27; · You solved &#x27; + state.solved + &#x27; of 15 challenges.&#x27;;
+      drawScoreHistory();
       return;
     }
     const {type} = current();
@@ -3623,9 +3794,11 @@ html&gt;body{padding:0}&lt;/style&gt;
   }
 
   function next() {
+    if (state.finished || !state.feedback?.complete) return;
     closeClip();
     state.finished = state.position===14;
-    if (!state.finished) state.position++;
+    if (state.finished) recordScore();
+    else state.position++;
     state.card = newCard();
     state.feedback = null;
     render();
@@ -3664,7 +3837,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   function save() {
     if (typeof window.openai?.setWidgetState === &#x27;function&#x27;) {
       window.openai.setWidgetState({
-        modelContent:{round:state.number,challenge:state.finished ? &#x27;Round complete&#x27; : rules().title,solved:state.solved,points:state.score},
+        modelContent:{round:state.number,mode:state.mode,challenge:state.finished ? &#x27;Round complete&#x27; : rules().title,solved:state.solved,points:state.score},
         privateContent:{version:1,state}
       }).catch(() =&gt; {});
     }
@@ -3674,8 +3847,9 @@ html&gt;body{padding:0}&lt;/style&gt;
     if (snapshot?.privateContent?.version!==1) return;
     const saved = snapshot.privateContent.state;
     if (!saved || saved.deck?.length!==15 || !saved.deck.every(({type,index}) =&gt; Boolean(bank[type]?.variants[index])) ||
-        !Number.isInteger(saved.position) || saved.position&lt;0 || saved.position&gt;=15 || saved.bags?.length!==bank.length) return;
-    state = {...saved,wagerHistory:saved.wagerHistory ?? {},card:{...newCard(),...saved.card}};
+        !Number.isInteger(saved.position) || saved.position&lt;0 || saved.position&gt;=15) return;
+    state = {...initial(),...saved,mode:Object.hasOwn(modes,saved.mode) ? saved.mode : &#x27;medium&#x27;,card:{...newCard(),...saved.card}};
+    state.card.attempts = state.card.attempts.slice(-40);
     if (current().type===5 &amp;&amp; state.card.stake&gt;=1 &amp;&amp; state.card.stake&lt;=3) {
       state.card.stake = wagerValues[state.card.stake-1];
     }
@@ -3725,7 +3899,8 @@ html&gt;body{padding:0}&lt;/style&gt;
     for (const choice of task.querySelectorAll(&#x27;.mg-picture&#x27;)) choice.setAttribute(&#x27;aria-pressed&#x27;,String(choice===button));
     save();
   }
-  const handlers = {play,check,hint:requestHint,skip,next,clue:reveal,picture:pickPicture,square:button =&gt; pickSquare(button.dataset.square),
+  const handlers = {play:button =&gt; play(button.dataset.mode),modes:() =&gt; chooseMode(true),resume:() =&gt; chooseMode(false),
+    check,hint:requestHint,skip,next,clue:reveal,picture:pickPicture,square:button =&gt; pickSquare(button.dataset.square),
     toggle:button =&gt; button.setAttribute(&#x27;aria-pressed&#x27;,String(button.getAttribute(&#x27;aria-pressed&#x27;)!==&#x27;true&#x27;))};
   root.addEventListener(&#x27;click&#x27;, event =&gt; {
     const button = event.target.closest(&#x27;button[data-action]&#x27;);
