@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Play a quick puzzle, a shared daily challenge, or an Unlimited Mind Games run with three difficulty levels.">
+<meta name="description" content="Play a quick puzzle, a shared daily challenge, or a 10-puzzle Mind Games run with three difficulty levels.">
 <title>Mind Games</title>
 <style>
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
@@ -255,6 +255,20 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   #mind-games .mg-crossword td { position:relative; }
   #mind-games .mg-crossword small { position:absolute; inset:1px auto auto 3px; pointer-events:none; }
 #mind-games .mg-home .mg-meta { margin: 8px 0; }
+#mind-games .mg-home .mg-streak {
+  display: flex; align-items: center; gap: 6px; margin: 16px 0;
+  color: var(--mg-ink); font-weight: 650;
+}
+#mind-games .mg-play-modes { display: grid; gap: 8px; max-width: 430px; }
+#mind-games .mg-play-modes .mg-daily-hero {
+  min-height: 76px; text-align: left; padding-inline: 20px; font: 700 25px/1.2 system-ui, sans-serif;
+}
+#mind-games .mg-play-modes #mg-daily-reset { margin: 0 0 6px; }
+#mind-games .mg-secondary-modes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+#mind-games .mg-play-modes #mg-resume { justify-self: start; }
+#mind-games .mg-difficulty { margin-top: 24px; }
+#mind-games .mg-difficulty h2 { font-size: clamp(26px,5vw,38px); }
+#mind-games .mg-difficulty p { margin: 8px 0 12px; }
 #mind-games .mg-home .mg-mode-buttons { margin: 14px 0; }
 #mind-games .mg-settings { margin-top: 20px; max-width: 45ch; }
 #mind-games .mg-settings summary, #mind-games .mg-settings label { cursor: pointer; }
@@ -297,20 +311,28 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     <section class="mg-home" id="mg-home">
       <div>
         <h1>Mind Games</h1>
-        <p>Play one puzzle, today’s daily set, or an Unlimited run.</p>
-        <div class="mg-mode-buttons" aria-label="Play options">
-          <button class="mg-button mg-primary" data-action="quick" type="button">Quick Play</button>
-          <button class="mg-button" id="mg-daily-start" data-action="daily" type="button">Daily Play</button>
-          <button class="mg-button" id="mg-resume" data-action="resume" type="button" hidden>Resume full run</button>
+        <div id="mg-play-choices">
+          <p class="mg-streak"><span aria-hidden="true">🔥</span> <span id="mg-streak"></span></p>
+          <div class="mg-play-modes" aria-label="Play options">
+            <button class="mg-button mg-primary mg-daily-hero" id="mg-daily-start" data-action="daily" type="button">Daily Play</button>
+            <p class="mg-meta" id="mg-daily-reset"></p>
+            <div class="mg-secondary-modes">
+              <button class="mg-button" data-action="pick-quick" type="button">Quick Play</button>
+              <button class="mg-button" data-action="pick-full" type="button">Play Now</button>
+            </div>
+            <button class="mg-small" id="mg-resume" data-action="resume" type="button" hidden>Resume full run</button>
+          </div>
         </div>
-        <p class="mg-meta" id="mg-streak"></p>
-        <p class="mg-meta" id="mg-daily-reset"></p>
-        <h3>Unlimited</h3>
-        <div class="mg-mode-buttons" aria-label="Difficulty">
-          <button class="mg-button" data-action="play" data-mode="easy" type="button">Easy · 60 pts</button>
-          <button class="mg-button" data-action="play" data-mode="medium" type="button">Medium · 100 pts</button>
-          <button class="mg-button" data-action="play" data-mode="hard" type="button">Hard · 160 pts</button>
-        </div>
+        <section class="mg-difficulty" id="mg-difficulty" aria-labelledby="mg-difficulty-title" hidden>
+          <h2 id="mg-difficulty-title"></h2>
+          <p id="mg-difficulty-note">Choose a difficulty.</p>
+          <div class="mg-mode-buttons" aria-label="Difficulty">
+            <button class="mg-button" data-action="start-mode" data-mode="easy" type="button">Easy</button>
+            <button class="mg-button" data-action="start-mode" data-mode="medium" type="button">Medium</button>
+            <button class="mg-button" data-action="start-mode" data-mode="hard" type="button">Hard</button>
+          </div>
+          <button class="mg-small" data-action="modes" type="button">Back</button>
+        </section>
         <details class="mg-settings" id="mg-saved-scores">
           <summary>Scores saved on this device</summary>
           <div id="mg-device-scores"></div>
@@ -369,15 +391,15 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       </table>
       <div class="mg-mode-buttons">
         <button class="mg-button mg-primary" data-action="play" type="button">Play again &nbsp; →</button>
-        <button class="mg-button" data-action="modes" type="button">Change difficulty</button>
+        <button class="mg-button" data-action="pick-full" type="button">Change difficulty</button>
       </div>
     </section>
     <section id="mg-quick-results" class="mg-results mg-card" hidden>
       <h2 id="mg-quick-heading">Quick puzzle complete</h2>
       <p id="mg-quick-summary"></p>
       <div class="mg-mode-buttons">
-        <button class="mg-button mg-primary" data-action="full" type="button">Try Unlimited</button>
-        <button class="mg-button" data-action="quick" type="button">Play another quick puzzle</button>
+        <button class="mg-button mg-primary" data-action="pick-full" type="button">Try Play Now</button>
+        <button class="mg-button" data-action="quick-again" type="button">Play another quick puzzle</button>
       </div>
     </section>
     <section id="mg-daily-results" class="mg-results mg-card" hidden>
@@ -906,11 +928,12 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   let quickRun = null;
   let dailyRun = null;
   let view = 'home';
+  let difficultyFor = null;
   let dailyRuns = {};
   let dailyResults = {};
   let streak = {day:null,count:0};
   let optionsState = {timer:false,analytics:false};
-  let quickPrevious = '';
+  let quickPrevious = {};
   const lastPuzzle = () => !state.unlimited && state.position===state.deck.length-1;
   const scoreSet = () => ({history:{},bests:[]});
   let deviceScores = {unlimited:scoreSet(),current:scoreSet(),legacy:scoreSet()};
@@ -1838,6 +1861,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     closeClip();
     endTimingScope();
     view = screen;
+    difficultyFor = null;
     state = run;
     choosingMode = screen==='home';
     render();
@@ -1879,18 +1903,37 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   function play(mode = fullRun.mode) {
     if (!Object.hasOwn(modes,mode)) return;
     const deck = drawInto(mode,runTypes());
-    fullRun = {...newRun(mode,deck),unlimited:true,number:fullRun.number+1,modeDraws:fullRun.modeDraws,wagerHistory:fullRun.wagerHistory};
+    fullRun = {...newRun(mode,deck),number:fullRun.number+1,modeDraws:fullRun.modeDraws,wagerHistory:fullRun.wagerHistory};
     activate('full',fullRun);
     track('full-start');
   }
 
-  function quick() {
-    const candidates = [[2,0],[2,3],[2,4],[2,5],[2,6]];
-    const [type,index] = shuffle(candidates.filter(item => item.join(':')!==quickPrevious))[0];
-    quickPrevious = [type,index].join(':');
-    quickRun = newRun('easy',[makeItem(type,index)]);
+  function chooseDifficulty(target) {
+    activate('home');
+    difficultyFor = target;
+    renderHome();
+    const title = el('difficulty-title');
+    title.setAttribute('tabindex','-1');
+    title.focus();
+  }
+
+  function quick(mode) {
+    if (!Object.hasOwn(modes,mode)) return;
+    const pool = modePools[2][modes[mode].tier];
+    const index = shuffle(pool.filter(index => index!==quickPrevious[mode]))[0];
+    quickPrevious[mode] = index;
+    quickRun = newRun(mode,[makeItem(2,index)]);
     activate('quick',quickRun);
     track('quick-start');
+  }
+
+  function quickExample() {
+    const examples = {
+      easy:'If the clue says “tap the bicycle,” choose 🚲 even if its caption says “Car.”',
+      medium:'If the clue says “one square north of the kite,” find the kite picture and move one square straight up.',
+      hard:'If the clue says “diagonally across from the kite” and the kite is at the top left, tap the bottom-right square.'
+    };
+    return 'Worked example: '+examples[state.mode];
   }
 
   // Keep the variant IDs stable so older links continue to open the same puzzles.
@@ -1927,11 +1970,11 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   function updateHelp() {
     el('help').textContent = !choosingMode && state.deck.length && !state.finished ?
       rules().title+' — '+rules().how+(current().type===12 ? ' Each incorrect guess costs '+codePenalty()+' available points.' : '') :
-      'Quick Play is one puzzle. Daily Play has three shared puzzles. Unlimited keeps going until you choose Finish run. Harder difficulties earn more points.';
+      'Daily Play has three shared puzzles. Choose a difficulty for one puzzle in Quick Play or 10 puzzles in Play Now.';
   }
 
   function updateProgress() {
-    const heading = view==='full' ? activeMode().label : view==='quick' ? 'Quick Play' : 'Daily #'+challengeNumber(state.day);
+    const heading = view==='full' ? activeMode().label : view==='quick' ? 'Quick Play · '+activeMode().label : 'Daily #'+challengeNumber(state.day);
     const progress = ' · Puzzle '+(state.position+1)+(state.unlimited ? '' : ' of '+state.deck.length);
     const label = heading+progress+(view==='quick' ? '' : ' · Score '+state.score);
     el('finish-run').hidden = !state.unlimited;
@@ -2118,11 +2161,17 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     el('resume').textContent = fullRun.unlimited ? 'Resume Unlimited' : 'Resume '+fullRun.deck.length+'-puzzle run';
     el('daily-start').textContent = dailyResults[today] ? 'Daily results' :
       dailyRuns[today] ? 'Resume Daily Play' : 'Daily Play';
+    el('play-choices').hidden = Boolean(difficultyFor);
+    el('difficulty').hidden = !difficultyFor;
+    if (difficultyFor) {
+      el('difficulty-title').textContent = difficultyFor==='quick' ? 'Quick Play' : 'Play Now';
+      el('difficulty-note').textContent = difficultyFor==='quick' ? 'Choose a difficulty for one puzzle.' : 'Choose a difficulty for a 10-puzzle run.';
+    }
     el('streak').textContent = streak.count+' day'+(streak.count===1 ? '' : 's')+' in a row';
     const next = new Date(Date.parse(today+'T00:00:00Z')+dayLength);
     el('daily-reset').textContent = 'Next daily set '+next.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-    el('device-scores').innerHTML = savedTable('Unlimited bests',deviceScores.unlimited.bests)+
-      (deviceScores.current.bests.length ? savedTable('10-puzzle bests',deviceScores.current.bests) : '')+
+    el('device-scores').innerHTML = savedTable('10-puzzle bests',deviceScores.current.bests)+
+      (deviceScores.unlimited.bests.length ? savedTable('Unlimited bests',deviceScores.unlimited.bests) : '')+
       (deviceScores.legacy.bests.length ? savedTable('15-puzzle bests',deviceScores.legacy.bests) : '');
     el('timer-option').checked = optionsState.timer;
     el('analytics-option').checked = optionsState.analytics;
@@ -2152,7 +2201,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
         drawScoreHistory();
       } else if (view==='quick') {
         el('quick-heading').textContent = state.solved ? 'Quick puzzle solved' : 'Quick puzzle complete';
-        el('quick-summary').textContent = state.solved ? 'Play another or try a full run.' : 'Try another puzzle when you’re ready.';
+        el('quick-summary').textContent = state.solved ? 'Play another or try the 10-puzzle run.' : 'Try another puzzle when you’re ready.';
       } else {
         const {score,outcomes} = dailyResult();
         el('daily-heading').textContent = 'Daily challenge #'+challengeNumber(state.day);
@@ -2234,7 +2283,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     const data = variant();
     track('hint');
     state.card.hintText = level===3 ? explainSolution(type,data) :
-      view==='quick' && level===0 ? 'Worked example: if the clue says “tap the bicycle,” choose 🚲 even if its caption says “Car.” Now find the object in your clue.' :
+      view==='quick' && level===0 ? quickExample() :
       'Hint '+(level+1)+' — '+hints[type](data,level);
     state.card.hintsUsed++;
     el('hint').textContent = state.card.hintText;
@@ -2489,7 +2538,9 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       deviceScores = {...deviceScores,...payload.deviceScores};
       streak = payload.streak ?? streak;
       optionsState = {...optionsState,...payload.optionsState};
-      quickPrevious = payload.quickPrevious ?? '';
+      const previousQuick = payload.quickPrevious;
+      quickPrevious = typeof previousQuick==='string' ? (previousQuick ? {easy:Number(previousQuick.split(':')[1])} : {}) :
+        previousQuick ?? {};
     } else {
       const legacyKey = 'codex:visualization-widget-state-v2:'+JSON.stringify([window.location.pathname,'']);
       const previous = payload?.state ?? storageRead(legacyKey)?.privateContent?.state;
@@ -2557,14 +2608,13 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   }
   const handlers = {
     play:button=>play(button.dataset.mode ?? state.mode),
-    full:()=>{
-      activate('home');
-      const first = el('resume').hidden ? el('home').querySelector('[data-mode]') : el('resume');
-      first?.focus();
-    },
+    'pick-quick':()=>chooseDifficulty('quick'),
+    'pick-full':()=>chooseDifficulty('full'),
+    'start-mode':button=>(difficultyFor==='quick' ? quick : play)(button.dataset.mode),
+    'quick-again':()=>quick(state.mode),
     modes:()=>activate('home'),
     resume:()=>activate('full',fullRun),
-    quick,daily:()=>daily(),
+    daily:()=>daily(),
     'daily-practice':()=>daily(state.day,true),
     'share-score':()=>shareDaily(false),
     'copy-link':()=>shareDaily(true),
