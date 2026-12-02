@@ -102,7 +102,7 @@
   --red: light-dark(rgb(224 46 42), rgb(255 103 100));
   --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
   --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
-  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --viz-series-1: var(--primary);
   --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
   --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
   --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
@@ -1677,66 +1677,20 @@ html&gt;body{padding:0}&lt;/style&gt;
       postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
     });
   };
-  const bindingElement = document.getElementById(&quot;codex-visualization-bindings&quot;);
   const mockElement = document.getElementById(&quot;codex-connector-mocks&quot;);
-  const fileElement = document.getElementById(&quot;codex-preview-files&quot;);
   const connectorGlobals = {};
-  if (bindingElement != null || mockElement != null || fileElement != null) {
-    const bindings = parse(bindingElement?.textContent ?? &quot;{}&quot;);
-    bindingElement?.remove();
-    const values = new Map();
-    for (const [name, binding] of Object.entries(bindings)) {
-      if (binding.type === &quot;json&quot;) values.set(name, structuredClone(binding.value));
-    }
-    const pending = [bindings];
-    while (pending.length) {
-      const object = pending.pop();
-      Object.freeze(object);
-      for (const child of Object.values(object)) {
-        if (child !== null &amp;&amp; typeof child === &quot;object&quot;) pending.push(child);
-      }
-    }
-    const updates = [];
-    if (mockElement != null) {
-      const mocks = Object.entries(parse(mockElement.textContent));
-      mockElement.remove();
-      for (const [name, value] of mocks) {
-        values.set(name, value);
-        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;json&quot;, value } });
-      }
-    }
-    if (fileElement != null) {
-      const files = parse(fileElement.textContent);
-      fileElement.remove();
-      const blobs = new Map();
-      const urls = [];
-      for (const [name, binding] of Object.entries(bindings)) {
-        if (binding.type !== &quot;file&quot; || !hasOwn(files, binding.path)) continue;
-        const file = files[binding.path];
-        let blob = blobs.get(binding.path);
-        if (blob == null) {
-          const bytes = Uint8Array.fromBase64?.(file.base64) ??
-            Uint8Array.from(atob(file.base64), (char) =&gt; char.charCodeAt(0));
-          blob = new Blob([bytes], { type: file.mimeType });
-          blobs.set(binding.path, blob);
-        }
-        const url = URL.createObjectURL(blob);
-        urls.push(url);
-        values.set(name, { name: file.name, blob, url });
-        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;file&quot;, ...file } });
-      }
-      globalThis.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
-        // A persisted pagehide can restore this same document and its subscriptions.
-        if (event.persisted) return;
-        for (const url of urls) URL.revokeObjectURL(url);
-        urls.length = 0;
-      });
-    }
-    if (mockElement != null || fileElement != null) connectorGlobals.visualizationData = { updates };
+  if (mockElement != null) {
+    const values = new Map(Object.entries(parse(mockElement.textContent)));
+    mockElement.remove();
+    connectorGlobals.visualizationData = {
+      updates: Array.from(values, ([name, value]) =&gt; ({
+        name,
+        revision: 1,
+        state: &quot;ready&quot;,
+        value: { type: &quot;json&quot;, value },
+      })),
+    };
     connectorGlobals.visualization = {
-      get bindings() {
-        return bindings;
-      },
       /** @param {string} name @param {(value: unknown) =&gt; void} callback */
       onData(name, callback) {
         if (typeof callback !== &quot;function&quot;) {
@@ -1748,7 +1702,7 @@ html&gt;body{padding:0}&lt;/style&gt;
           // oxlint-disable-next-line no-console -- Keep authored callback failures local.
           console.error(&quot;Live visualization data callback failed&quot;, error);
         }
-        // A static preview delivers the current value once per subscription.
+        // A static preview delivers the current fixture once per subscription.
         return () =&gt; {};
       },
     };
@@ -2130,6 +2084,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 @media (pointer: coarse) {
   #mind-games .mg-small { min-height: 44px; }
 }
+  #mind-games .mg-crossword td { position:relative; }
+  #mind-games .mg-crossword small { position:absolute; inset:1px auto auto 3px; pointer-events:none; }
 &lt;/style&gt;
 &lt;div id=&quot;mind-games&quot; aria-label=&quot;Mind Games interactive demo&quot;&gt;
   &lt;header class=&quot;mg-top&quot;&gt;
@@ -2157,7 +2113,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;section class=&quot;mg-home&quot; id=&quot;mg-home&quot;&gt;
       &lt;div&gt;
         &lt;h1&gt;Mind Games&lt;/h1&gt;
-        &lt;p&gt;15 challenges per round. Harder modes earn more points. Wrong answers and hints halve the reward.&lt;/p&gt;
+        &lt;p&gt;15 challenges per round. Harder modes earn more points.&lt;/p&gt;
         &lt;div class=&quot;mg-mode-buttons&quot; aria-label=&quot;Difficulty&quot;&gt;
           &lt;button class=&quot;mg-button&quot; data-action=&quot;play&quot; data-mode=&quot;easy&quot; type=&quot;button&quot;&gt;Easy · 60 pts&lt;/button&gt;
           &lt;button class=&quot;mg-button mg-primary&quot; data-action=&quot;play&quot; data-mode=&quot;medium&quot; type=&quot;button&quot;&gt;Medium · 100 pts&lt;/button&gt;
@@ -2332,7 +2288,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       [[&#x27;Food&#x27;,&#x27;Which legume is the main ingredient in traditional hummus?&#x27;, &#x27;chickpea|chickpeas|garbanzo bean|garbanzo beans|garbanzo|garbanzos&#x27;], [&#x27;History&#x27;,&#x27;In which city were the first modern Olympic Games held?&#x27;, &#x27;Athens|Athens Greece&#x27;], [&#x27;Words&#x27;,&#x27;What is the term for a word that reads the same forward and backward?&#x27;, &#x27;palindrome&#x27;, 10]],
       [[&#x27;Ocean&#x27;,&#x27;What is the largest animal alive today?&#x27;, &#x27;blue whale|blue whales&#x27;], [&#x27;Space&#x27;,&#x27;Which planet is best known for its bright, broad rings?&#x27;, &#x27;Saturn&#x27;], [&#x27;Music&#x27;,&#x27;How many keys does a standard full-size piano have?&#x27;, &#x27;88|eighty eight|88 keys|eighty eight keys&#x27;]]
     ]},
-    { title:&#x27;Mini Crossword&#x27;, family:&#x27;Wordplay&#x27;, how:&#x27;Solve both clues. The two three-letter answers share their middle square. Some clues use wordplay.&#x27;, variants:[
+    { title:&#x27;Mini Crossword&#x27;, family:&#x27;Wordplay&#x27;, how:&#x27;Solve the Across and Down clues. Words share a letter where they meet. Some clues use wordplay.&#x27;, variants:[
       [&#x27;Household pet that purrs.&#x27;,&#x27;Pub found in embargo (3).&#x27;,&#x27;CAT&#x27;,&#x27;BAR&#x27;],
       [&#x27;Pet that barks.&#x27;,&#x27;Small bed hidden in apricot (3).&#x27;,&#x27;DOG&#x27;,&#x27;COT&#x27;],
       [&#x27;Star at the centre of the Solar System.&#x27;,&#x27;Drinking vessel hidden in hiccup (3).&#x27;,&#x27;SUN&#x27;,&#x27;CUP&#x27;],
@@ -2480,6 +2436,50 @@ html&gt;body{padding:0}&lt;/style&gt;
     pools(14,indices(0,5),indices(6,13),indices(14,21))
   ];
 
+  function addModeVariants(type,tier,keep,variants) {
+    const pool = modePools[type][tier];
+    const cards = bank[type].variants;
+    modePools[type][tier] = [...pool.filter(keep),...variants.map(card =&gt; cards.push(card)-1)];
+  }
+
+  addModeVariants(0,0,index =&gt; index!==0 &amp;&amp; index!==3,[
+    [&#x27;Which animal says “meow”?&#x27;,[&#x27;Dog&#x27;,&#x27;Cat&#x27;,&#x27;Duck&#x27;],&#x27;Cat&#x27;,&#x27;A duck has feathers.&#x27;,&#x27;True&#x27;],
+    [&#x27;How many sides does a square have?&#x27;,[&#x27;Three&#x27;,&#x27;Four&#x27;,&#x27;Five&#x27;],&#x27;Four&#x27;,&#x27;A triangle has three sides.&#x27;,&#x27;True&#x27;]
+  ]);
+  addModeVariants(1,0,index =&gt; index!==2 &amp;&amp; index!==3,[
+    [&#x27;What animal gives us wool?&#x27;,&#x27;sheep&#x27;,&#x27;Name two other animals you might see on a farm.&#x27;,&#x27;cow|cows|cattle,pig|pigs|hog|hogs,horse|horses,goat|goats,chicken|chickens|hen|hens,duck|ducks,donkey|donkeys,turkey|turkeys,goose|geese,alpaca|alpacas,llama|llamas,rabbit|rabbits&#x27;],
+    [&#x27;How many days are in a week?&#x27;,&#x27;7|seven&#x27;,&#x27;Name two days of the week.&#x27;,&#x27;monday,tuesday,wednesday,thursday,friday,saturday,sunday&#x27;]
+  ]);
+  addModeVariants(3,0,() =&gt; false,modePools[3][0].map(index =&gt; {
+    const [events,question,year,margin] = bank[3].variants[index];
+    return [events,question,year,margin,&#x27;Easy&#x27;, [year-20,year,year+20].map(String)];
+  }));
+  addModeVariants(4,0,index =&gt; index&gt;=4,[
+    [[&#x27;I am the largest planet in the Solar System.&#x27;,&#x27;I have a Great Red Spot.&#x27;,&#x27;One of my moons is Ganymede.&#x27;],&#x27;Jupiter&#x27;],
+    [[&#x27;I am a tall iron tower in Paris.&#x27;,&#x27;I opened in 1889.&#x27;,&#x27;I am named after Gustave Eiffel.&#x27;],&#x27;Eiffel Tower|the Eiffel Tower&#x27;],
+    [[&#x27;You use me to keep dry when it rains.&#x27;,&#x27;I open above your head.&#x27;,&#x27;Many models fold up when you go indoors.&#x27;],&#x27;umbrella|rain umbrella&#x27;],
+    [[&#x27;I am an insect that makes honey.&#x27;,&#x27;I live in a hive with a queen.&#x27;,&#x27;I carry pollen from flowers.&#x27;],&#x27;bee|honeybee|honey bee&#x27;]
+  ]);
+  addModeVariants(6,1,() =&gt; false,[
+    [&#x27;A feline kept inside the word “catalogue”.&#x27;,&#x27;Where you might order a round, or the exam a lawyer must pass.&#x27;,&#x27;CAT&#x27;,&#x27;BAR&#x27;],
+    [&#x27;Follow persistently, like a hound.&#x27;,&#x27;A place to sleep hidden in “apricot”.&#x27;,&#x27;DOG&#x27;,&#x27;COT&#x27;],
+    [&#x27;Our daytime star, tucked into “sunken”.&#x27;,&#x27;The prize a team lifts after a final.&#x27;,&#x27;SUN&#x27;,&#x27;CUP&#x27;],
+    [&#x27;A cutting tool whose name is also the past tense of see.&#x27;,&#x27;Betray someone by informing on them.&#x27;,&#x27;SAW&#x27;,&#x27;RAT&#x27;]
+  ]);
+  addModeVariants(6,2,() =&gt; false,[
+    {across:[&#x27;The path a satellite traces, or the sphere in which one has influence.&#x27;,&#x27;ORBIT&#x27;],
+      down:[[&#x27;A display of choices, or an ordered collection in code.&#x27;,&#x27;ARRAY&#x27;],[&#x27;Polish a surface until it does this.&#x27;,&#x27;SHINE&#x27;]]},
+    {across:[&#x27;A long-necked bird, a construction machine, or what you do to see over a crowd.&#x27;,&#x27;CRANE&#x27;],
+      down:[[&#x27;A botanical category that includes a grape and a banana.&#x27;,&#x27;BERRY&#x27;],[&#x27;An addition to a building, or to territory.&#x27;,&#x27;ANNEX&#x27;]]},
+    {across:[&#x27;Combine so that the boundaries are hard to distinguish.&#x27;,&#x27;BLEND&#x27;],
+      down:[[&#x27;A heartbeat, or the category of dry crops that includes lentils.&#x27;,&#x27;PULSE&#x27;],[&#x27;The first note of a scale, or the mixer that contains quinine.&#x27;,&#x27;TONIC&#x27;]]}
+  ]);
+  addModeVariants(13,0,index =&gt; index===1,[
+    [[&#x27;You drink from it.&#x27;,&#x27;A red or green fruit that grows on a tree.&#x27;,&#x27;A hot drink made by steeping leaves.&#x27;],[&#x27;CUP&#x27;,&#x27;APPLE&#x27;,&#x27;TEA&#x27;],[1,1,1],&#x27;A pet that purrs.&#x27;],
+    [[&#x27;A pet that barks.&#x27;,&#x27;The opposite of closed.&#x27;,&#x27;Green blades that cover a lawn.&#x27;],[&#x27;DOG&#x27;,&#x27;OPEN&#x27;,&#x27;GRASS&#x27;],[1,1,1],&#x27;A pet that wags its tail.&#x27;],
+    [[&#x27;The color of a clear daytime sky.&#x27;,&#x27;The opposite of down.&#x27;,&#x27;What a spider spins.&#x27;],[&#x27;BLUE&#x27;,&#x27;UP&#x27;,&#x27;WEB&#x27;],[1,1,3],&#x27;A vehicle that carries many passengers.&#x27;]
+  ]);
+
   const nonogramPractice = [
     [[&#x27;.....&#x27;,&#x27;.....&#x27;,&#x27;+++++&#x27;,&#x27;.....&#x27;,&#x27;.....&#x27;],&#x27;The middle row’s clue is 5. Tap all five outlined squares to fill that row.&#x27;],
     [[&#x27;+....&#x27;,&#x27;+....&#x27;,&#x27;#####&#x27;,&#x27;+....&#x27;,&#x27;+....&#x27;],&#x27;The left column also has a 5. Tap its four outlined squares. The middle one is already filled.&#x27;],
@@ -2559,7 +2559,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     walkthrough([
       [&#x27;Start with the oldest event&#x27;,&#x27;Open the Oldest menu and choose the first event in time. The example mixes up the events before you start.&#x27;],
       [&#x27;Place the middle and newest events&#x27;,&#x27;Assign each event to one position. The Suez Canal opened before the Panama Canal, and the Berlin Wall fell much later.&#x27;],
-      [&#x27;Enter a four-digit year&#x27;,&#x27;This example accepts guesses within ten years. A guess of 1870 is only one year away from 1869, so it counts.&#x27;]
+      [&#x27;Answer the year question&#x27;,&#x27;Easy gives you a choice of years. When you type a year, check the allowed range. A guess of 1870 is only one year away from 1869, so it counts in this example.&#x27;]
     ],step =&gt; lessonLabel(&#x27;Estimate within 10 years&#x27;)+lessonFields([[&#x27;Oldest&#x27;,&#x27;Suez Canal opens ▾&#x27;,step===0 ? &#x27;target&#x27; : &#x27;done&#x27;],
       [&#x27;Middle&#x27;,step ? &#x27;Panama Canal opens ▾&#x27; : &#x27;Choose… ▾&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;],
       [&#x27;Newest&#x27;,step ? &#x27;Berlin Wall falls ▾&#x27; : &#x27;Choose… ▾&#x27;,step===1 ? &#x27;target&#x27; : step===2 ? &#x27;done&#x27; : &#x27;&#x27;],
@@ -2588,7 +2588,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       lessonGrid([[null,step ? &#x27;A&#x27; : &#x27;&#x27;,null],[&#x27;D&#x27;,&#x27;R&#x27;,&#x27;Y&#x27;],[null,step ? &#x27;M&#x27; : &#x27;&#x27;,null]],{
         label:&#x27;Practice crossword&#x27;,targets:step===0 ? [&#x27;1,0&#x27;,&#x27;1,1&#x27;,&#x27;1,2&#x27;] : step===1 ? [&#x27;0,1&#x27;,&#x27;1,1&#x27;,&#x27;2,1&#x27;] : [],
         finished:step===2 ? [&#x27;0,1&#x27;,&#x27;1,0&#x27;,&#x27;1,1&#x27;,&#x27;1,2&#x27;,&#x27;2,1&#x27;] : []
-      })+lessonCheck(step===2)),
+      })+(state.mode===&#x27;hard&#x27; ? lessonLabel(&#x27;On the larger board, 1 and 2 mark where each Down answer starts.&#x27;) : &#x27;&#x27;)+lessonCheck(step===2)),
     walkthrough([
       [&#x27;Change one letter at a time&#x27;,&#x27;Choose a word for each of the three menus. Each move must change exactly one letter and still make a real word.&#x27;],
       [&#x27;Compare adjacent words&#x27;,&#x27;HATE becomes HAVE by changing T to V. HAVE becomes HIVE by changing A to I.&#x27;],
@@ -2624,7 +2624,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     walkthrough([
       [&#x27;Submit a three-digit guess&#x27;,&#x27;Use three different digits from the range shown on the card. This practice starts with 123.&#x27;],
       [&#x27;Use both feedback counts&#x27;,&#x27;“1 in place” means exactly one digit is in the correct slot. “1 elsewhere” means another digit belongs in the code but in a different slot. The counts keep the matching digits hidden.&#x27;],
-      [&#x27;Rearrange and try again&#x27;,&#x27;143 has two digits elsewhere. Switching 4 and 3 gives 134, the example solution. Each wrong guess halves the available points.&#x27;]
+      [&#x27;Rearrange and try again&#x27;,&#x27;143 has two digits elsewhere. Switching 4 and 3 gives 134, the example solution. On Hard, each wrong guess costs 10 available points.&#x27;]
     ],step =&gt; lessonFields([[&#x27;Your guess&#x27;,step===2 ? &#x27;134&#x27; : &#x27;123&#x27;,&#x27;target&#x27;]])+
       (step ? lessonLabel(&#x27;Previous guesses&#x27;)+lessonLine(lessonBox(&#x27;123 · 1 in place · 1 elsewhere&#x27;,step===1 ? &#x27;target&#x27; : &#x27;&#x27;)) : &#x27;&#x27;)+
       (step===2 ? lessonLine(lessonBox(&#x27;143 · 1 in place · 2 elsewhere&#x27;)) : &#x27;&#x27;)+lessonCheck(step===2,&#x27;Code cracked&#x27;)),
@@ -2654,6 +2654,8 @@ html&gt;body{padding:0}&lt;/style&gt;
   let state = initial();
   let choosingMode = false;
   const activeMode = () =&gt; modes[state.mode];
+  const easyMode = () =&gt; state.mode===&#x27;easy&#x27;;
+  const hardCode = () =&gt; state.mode===&#x27;hard&#x27; &amp;&amp; current()?.type===12;
 
   const wagerValues = [25,50,100];
   const wagerDifficulties = [&#x27;Easy&#x27;,&#x27;Medium&#x27;,&#x27;Hard&#x27;];
@@ -2881,6 +2883,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   };
   const pointsAvailable = () =&gt; {
     const {stake,misses,hintsUsed,revealed} = state.card;
+    if (hardCode()) return Math.max(0,Math.floor(activeMode().points / 2 ** hintsUsed) - 10*misses);
     return Math.floor((stake || activeMode().points) / 2 ** (misses + hintsUsed + revealed - 1));
   };
   const wagerCategories = Object.keys(wagerBank);
@@ -2913,6 +2916,22 @@ html&gt;body{padding:0}&lt;/style&gt;
   const mainAnswer = answers =&gt; answers.split(&#x27;|&#x27;)[0];
   const withoutArticle = value =&gt; value.trim().replace(/^(?:a|an|the)\s+/i,&#x27;&#x27;);
   const matchesName = (value, answers) =&gt; matches(value,answers) || matches(withoutArticle(value),answers);
+  function crossword(data) {
+    if (Array.isArray(data)) {
+      const [across,down,a,d] = data;
+      return {size:3,entries:[
+        [&#x27;Across&#x27;,across,a,[&#x27;a0&#x27;,&#x27;middle&#x27;,&#x27;a2&#x27;]],
+        [&#x27;Down&#x27;,down,d,[&#x27;d0&#x27;,&#x27;middle&#x27;,&#x27;d2&#x27;]]
+      ],grid:[null,&#x27;d0&#x27;,null,&#x27;a0&#x27;,&#x27;middle&#x27;,&#x27;a2&#x27;,null,&#x27;d2&#x27;,null]};
+    }
+    const [clue,answer] = data.across;
+    const entries = [
+      [&#x27;Across&#x27;,clue,answer,[&#x27;x10&#x27;,&#x27;x11&#x27;,&#x27;x12&#x27;,&#x27;x13&#x27;,&#x27;x14&#x27;]],
+      ...data.down.map(([clue,answer],i) =&gt; [&#x27;Down &#x27;+(i+1),clue,answer,indices(0,4).map(row =&gt; &#x27;x&#x27;+(row*5+1+i*2))])
+    ];
+    const cells = new Set(entries.flatMap(([, , ,names]) =&gt; names));
+    return {size:5,entries,grid:indices(0,24).map(i =&gt; cells.has(&#x27;x&#x27;+i) ? &#x27;x&#x27;+i : null)};
+  }
   const huntLetters = (answers,indexes) =&gt; answers.map((answer,i) =&gt; answer[indexes[i]-1]);
   const incorrectHuntClue = (answers,letters) =&gt; answers.findIndex((answer,i) =&gt;
     !matches(read(&#x27;hunt&#x27;+i),answer+&#x27;|&#x27;+letters[i]));
@@ -3117,19 +3136,22 @@ html&gt;body{padding:0}&lt;/style&gt;
       }
     },
     {
-      draw: ([events,question,,margin,difficulty]) =&gt; {
-        const order = current().permutation.map(index =&gt; events[index]);
-        return &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27;+escape((difficulty ? difficulty+&#x27; · &#x27; : &#x27;&#x27;)+&#x27;Estimate within &#x27;+margin+&#x27; years&#x27;)+&#x27;&lt;/p&gt;&#x27; +
-          prompt(&#x27;Put these events in chronological order.&#x27;) + [&#x27;Oldest&#x27;,&#x27;Middle&#x27;,&#x27;Newest&#x27;].map((label,i) =&gt; options(&#x27;order&#x27;+i,label,order)).join(&#x27;&#x27;) +
-          field(&#x27;year&#x27;,question,digit);
+      draw: ([events,question,,margin,difficulty,years]) =&gt; {
+        const permutation = current().permutation;
+        const order = permutation.map(index =&gt; events[index]);
+        const yearField = years ? options(&#x27;year&#x27;,question,permutation.map(index =&gt; years[index])) : field(&#x27;year&#x27;,question,digit);
+        return &#x27;&lt;p class=&quot;mg-meta&quot;&gt;&#x27;+escape(years ? &#x27;Choose from three years&#x27; : (difficulty ? difficulty+&#x27; · &#x27; : &#x27;&#x27;)+&#x27;Estimate within &#x27;+margin+&#x27; years&#x27;)+&#x27;&lt;/p&gt;&#x27; +
+          prompt(&#x27;Put these events in chronological order.&#x27;) + [&#x27;Oldest&#x27;,&#x27;Middle&#x27;,&#x27;Newest&#x27;].map((label,i) =&gt; options(&#x27;order&#x27;+i,label,order)).join(&#x27;&#x27;) + yearField;
       },
-      check: ([events,,year,margin]) =&gt; {
+      check: ([events,,year,margin,,years]) =&gt; {
         const orderCorrect = events.every((event,i) =&gt; read(&#x27;order&#x27;+i)===event);
         const guess = read(&#x27;year&#x27;).trim();
-        if (![&#x27;order0&#x27;,&#x27;order1&#x27;,&#x27;order2&#x27;].every(read) || !/^\d{4}$/.test(guess)) return incomplete(&#x27;Choose all three events and enter a four-digit year.&#x27;);
-        const yearCorrect = /^\d{4}$/.test(guess) &amp;&amp; Math.abs(Number(guess)-year) &lt;= margin;
-        return judge(orderCorrect &amp;&amp; yearCorrect,&#x27;Correct order. The year was &#x27; + year + &#x27; (within &#x27; + margin + &#x27; years accepted).&#x27;,
-          !orderCorrect ? &#x27;The event order needs another look.&#x27; : &#x27;Try a closer four-digit year.&#x27;);
+        if (![&#x27;order0&#x27;,&#x27;order1&#x27;,&#x27;order2&#x27;].every(read) || !/^\d{4}$/.test(guess)) {
+          return incomplete(years ? &#x27;Choose all three events and a year.&#x27; : &#x27;Choose all three events and enter a four-digit year.&#x27;);
+        }
+        const yearCorrect = years ? Number(guess)===year : Math.abs(Number(guess)-year)&lt;=margin;
+        return judge(orderCorrect &amp;&amp; yearCorrect,&#x27;Correct order. The year was &#x27;+year+(years ? &#x27;.&#x27; : &#x27; (within &#x27;+margin+&#x27; years accepted).&#x27;),
+          !orderCorrect ? &#x27;The event order needs another look.&#x27; : years ? &#x27;Try another year.&#x27; : &#x27;Try a closer four-digit year.&#x27;);
       },
       solution: ([events,,year]) =&gt; events.join(&#x27; → &#x27;) + &#x27; · &#x27; + year
     },
@@ -3178,20 +3200,25 @@ html&gt;body{padding:0}&lt;/style&gt;
       solution: list =&gt; state.card.category === null ? &#x27;&#x27; : mainAnswer(wagerQuestion(list)[2])
     },
     {
-      draw: ([across,down]) =&gt; {
-        const coords = [null,&#x27;d0&#x27;,null,&#x27;a0&#x27;,&#x27;middle&#x27;,&#x27;a2&#x27;,null,&#x27;d2&#x27;,null];
-        return prompt(&#x27;Across — &#x27; + across) + prompt(&#x27;Down — &#x27; + down) + &#x27;&lt;table class=&quot;mg-matrix&quot; aria-label=&quot;Crossword grid&quot;&gt;&lt;tbody&gt;&#x27; +
-          [0,1,2].map(row =&gt; &#x27;&lt;tr&gt;&#x27; + coords.slice(row*3,row*3+3).map(id =&gt; id ?
-            &#x27;&lt;td&gt;&lt;input name=&quot;&#x27; + id + &#x27;&quot; maxlength=&quot;1&quot; aria-label=&quot;&#x27; +
-            ({d0:&#x27;Down first letter&#x27;,d2:&#x27;Down last letter&#x27;,a0:&#x27;Across first letter&#x27;,a2:&#x27;Across last letter&#x27;,middle:&#x27;Shared middle letter&#x27;})[id] + &#x27;&quot;&gt;&lt;/td&gt;&#x27; :
-            &#x27;&lt;td aria-hidden=&quot;true&quot;&gt;&lt;/td&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;;
+      draw: data =&gt; {
+        const {size,entries,grid} = crossword(data);
+        const clues = entries.map(([label,clue,answer]) =&gt; prompt(label+&#x27; — &#x27;+clue.replace(/ \(3\)\.$/,&#x27;&#x27;)+&#x27; (&#x27;+answer.length+&#x27;)&#x27;)).join(&#x27;&#x27;);
+        return clues + &#x27;&lt;table class=&quot;mg-matrix mg-crossword&quot; aria-label=&quot;Crossword grid&quot;&gt;&lt;tbody&gt;&#x27; +
+          indices(0,size-1).map(row =&gt; &#x27;&lt;tr&gt;&#x27; + grid.slice(row*size,(row+1)*size).map((id,col) =&gt; {
+            if (!id) return &#x27;&lt;td aria-hidden=&quot;true&quot;&gt;&lt;/td&gt;&#x27;;
+            const position = entries.filter(entry =&gt; entry[3].includes(id)).map(([label,,,names]) =&gt; label+&#x27; letter &#x27;+(names.indexOf(id)+1)).join(&#x27;, &#x27;);
+            const marker = ({x1:&#x27;1&#x27;,x3:&#x27;2&#x27;})[id];
+            return &#x27;&lt;td&gt;&#x27;+(marker ? &#x27;&lt;small aria-hidden=&quot;true&quot;&gt;&#x27;+marker+&#x27;&lt;/small&gt;&#x27; : &#x27;&#x27;)+&#x27;&lt;input name=&quot;&#x27;+id+&#x27;&quot; maxlength=&quot;1&quot; aria-label=&quot;&#x27;+
+              escape(position+&#x27; (row &#x27;+(row+1)+&#x27;, column &#x27;+(col+1)+&#x27;)&#x27;)+&#x27;&quot;&gt;&lt;/td&gt;&#x27;;
+          }).join(&#x27;&#x27;)+&#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;;
       },
-      check: ([,,a,d]) =&gt; {
-        const [a0,middle,a2,d0,d2] = [&#x27;a0&#x27;,&#x27;middle&#x27;,&#x27;a2&#x27;,&#x27;d0&#x27;,&#x27;d2&#x27;].map(read);
-        if (![a0,middle,a2,d0,d2].every(letter =&gt; /^[a-z]$/i.test(letter))) return incomplete(&#x27;Enter one letter in every square.&#x27;);
-        return judge(matches(a0+middle+a2,a) &amp;&amp; matches(d0+middle+d2,d),&#x27;Both words cross correctly.&#x27;,&#x27;Check each word and the shared middle letter.&#x27;);
+      check: data =&gt; {
+        const {entries,grid} = crossword(data);
+        if (!grid.filter(Boolean).every(id =&gt; /^[a-z]$/i.test(read(id)))) return incomplete(&#x27;Enter one letter in every square.&#x27;);
+        return judge(entries.every(([,,answer,names]) =&gt; matches(names.map(read).join(&#x27;&#x27;),answer)),
+          &#x27;All the words cross correctly.&#x27;,&#x27;Check the clues and the letters where the words cross.&#x27;);
       },
-      solution: ([,,a,d]) =&gt; &#x27;Across &#x27; + a + &#x27; · Down &#x27; + d
+      solution: data =&gt; crossword(data).entries.map(([label,,answer]) =&gt; label+&#x27; &#x27;+answer).join(&#x27; · &#x27;)
     },
     {
       draw: ([start,end,words]) =&gt; prompt(start + &#x27; → ? → ? → ? → &#x27; + end) +
@@ -3263,13 +3290,15 @@ html&gt;body{padding:0}&lt;/style&gt;
       solution: rows =&gt; rows.join(&#x27; / &#x27;) + &#x27; (1 = filled)&#x27;
     },
     {
-      draw: () =&gt; field(&#x27;code&#x27;,&#x27;Three different digits, 1–&#x27;+activeMode().codeLimit,digit,3) + &#x27;&lt;ol id=&quot;mg-attempts&quot; aria-label=&quot;Previous guesses&quot;&gt;&#x27; +
+      draw: code =&gt; (easyMode() ? prompt(&#x27;The first digit is &#x27;+code[0]+&#x27;.&#x27;) : hardCode() ? prompt(&#x27;Each incorrect guess costs 10 available points.&#x27;) : &#x27;&#x27;) +
+        field(&#x27;code&#x27;,&#x27;Three different digits, 1–&#x27;+activeMode().codeLimit,digit,3) + &#x27;&lt;ol id=&quot;mg-attempts&quot; aria-label=&quot;Previous guesses&quot;&gt;&#x27; +
         state.card.attempts.map(({guess,exact,other}) =&gt; &#x27;&lt;li&gt;&#x27; + guess + &#x27; — &#x27; + exact + &#x27; in place, &#x27; + other + &#x27; elsewhere&lt;/li&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/ol&gt;&#x27;,
       check: code =&gt; {
         const guess = read(&#x27;code&#x27;).trim();
         if (guess.length!==3 || new Set(guess).size!==3 || [...guess].some(value =&gt; !/^[1-9]$/.test(value) || Number(value)&gt;activeMode().codeLimit)) {
           return incomplete(&#x27;Use three different digits from 1 to &#x27;+activeMode().codeLimit+&#x27;.&#x27;);
         }
+        if (easyMode() &amp;&amp; guess[0]!==code[0]) return incomplete(&#x27;Start your guess with &#x27;+code[0]+&#x27;.&#x27;);
         const exact = [...guess].filter((digit,index) =&gt; code[index]===digit).length;
         if (exact===3) return correct(&#x27;You cracked the code: &#x27; + code + &#x27;.&#x27;);
         const other = [...guess].filter(digit =&gt; code.includes(digit)).length - exact;
@@ -3310,7 +3339,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         const finishing = state.card.chessStep===1;
         const goal = puzzle.setup &amp;&amp; !finishing ? &#x27;Checkmate in two&#x27; : &#x27;Checkmate in one&#x27;;
         const moveLabel = finishing ? &#x27;Black played &#x27;+puzzle.reply[1]+&#x27;. Find the finishing move.&#x27; : &#x27;Choose a white piece.&#x27;;
-        return prompt(&#x27;White to move · &#x27;+goal) + chessBoard(position,state.card) +
+        return prompt(&#x27;White to move · &#x27;+goal) + (easyMode() ? prompt(&#x27;Use the white queen. Give check and leave the black king no escape.&#x27;) : &#x27;&#x27;) + chessBoard(position,state.card) +
           &#x27;&lt;p id=&quot;mg-move&quot; class=&quot;mg-meta&quot; aria-live=&quot;polite&quot;&gt;&#x27;+escape(moveLabel)+&#x27;&lt;/p&gt;&#x27;;
       },
       check: position =&gt; {
@@ -3390,11 +3419,11 @@ html&gt;body{padding:0}&lt;/style&gt;
       return [direction ?? &#x27;Match the object in the question to one of the illustrated landmarks.&#x27;,
         &#x27;Look in the &#x27; + row + &#x27; row.&#x27;, &#x27;Choose the &#x27; + row + &#x27;-&#x27; + column + &#x27; square.&#x27;][level];
     },
-    ([events,,year,margin],level) =&gt; {
+    ([events,,year,margin,,years],level) =&gt; {
       const mismatch = events.findIndex((event,index) =&gt; read(&#x27;order&#x27;+index)!==event);
       if (!read(&#x27;year&#x27;).trim() &amp;&amp; mismatch&lt;0) return &#x27;The year was in the &#x27; + Math.floor(year/10)*10 + &#x27;s.&#x27;;
       const guess = Number(read(&#x27;year&#x27;));
-      if (mismatch&lt;0 || (level&gt;0 &amp;&amp; Math.abs(guess-year)&gt;margin)) {
+      if (mismatch&lt;0 || (level&gt;0 &amp;&amp; Math.abs(guess-year)&gt;(years ? 0 : margin))) {
         return [&#x27;The year was &#x27; + (guess&lt;year ? &#x27;later&#x27; : &#x27;earlier&#x27;) + &#x27; than your guess.&#x27;,
           &#x27;The year was in the &#x27; + Math.floor(year/10)*10 + &#x27;s.&#x27;,
           &#x27;The year was &#x27; + year + &#x27;.&#x27;][level];
@@ -3417,14 +3446,12 @@ html&gt;body{padding:0}&lt;/style&gt;
           &#x27;It starts with &#x27; + begins(answer,2) + &#x27; and has &#x27; + key.split(&#x27; &#x27;).map(word =&gt; word.length).join(&#x27;–&#x27;) + &#x27; letters&#x27; + (key.includes(&#x27; &#x27;) ? &#x27; across its words.&#x27; : &#x27;.&#x27;),
         &#x27;The answer is &#x27; + (/^\d/.test(key) ? key : begins(answer,Math.max(3,key.length-2))) + &#x27;.&#x27;][level];
     },
-    ([,,across,down],level) =&gt; {
-      const acrossRight = matches(read(&#x27;a0&#x27;)+read(&#x27;middle&#x27;)+read(&#x27;a2&#x27;),across);
-      const downRight = matches(read(&#x27;d0&#x27;)+read(&#x27;middle&#x27;)+read(&#x27;d2&#x27;),down);
-      if (level===0) return downRight ? &#x27;Down is right. Recheck the Across definition.&#x27; :
-        &#x27;Find the Down answer inside another word in its clue.&#x27;;
-      if (level===1) return &#x27;Both answers share &#x27; + across[1] + &#x27; in the center square.&#x27;;
-      return acrossRight ? &#x27;Down begins with &#x27; + down.slice(0,2) + &#x27;…&#x27; :
-        &#x27;Across begins with &#x27; + across.slice(0,2) + &#x27;… The Down answer starts with &#x27; + down[0] + &#x27;.&#x27;;
+    (data,level) =&gt; {
+      const entry = crossword(data).entries.find(([,,answer,names]) =&gt; !matches(names.map(read).join(&#x27;&#x27;),answer));
+      if (!entry) return &#x27;All crossword answers are filled correctly. Check them when ready.&#x27;;
+      const [label,,answer] = entry;
+      return [&#x27;Focus on &#x27;+label+&#x27; and check the letters it shares with any crossing words.&#x27;,
+        label+&#x27; starts with &#x27;+answer[0]+&#x27;.&#x27;,label+&#x27; starts with &#x27;+answer.slice(0,-1)+&#x27;…&#x27;][level];
     },
     ([start,end,words],level) =&gt; {
       const route = hasRun(start,end,words,4);
@@ -3477,7 +3504,9 @@ html&gt;body{padding:0}&lt;/style&gt;
         &#x27;Recheck row &#x27; + (row+1) + &#x27;. Its filled runs should be &#x27; + runs([...rows[row]]) + &#x27;.&#x27;,
         squareLabel(index,5) + &#x27; should be &#x27; + (image[index]===&#x27;1&#x27; ? &#x27;filled.&#x27; : &#x27;empty.&#x27;)][level];
     },
-    (code,level) =&gt; [
+    (code,level) =&gt; easyMode() ? [
+      &#x27;Keep the given first digit and try two different digits from the remaining three.&#x27;,
+      &#x27;The second digit is &#x27;+code[1]+&#x27;.&#x27;,&#x27;The code ends in &#x27;+code[2]+&#x27;.&#x27;][level] : [
       state.card.attempts.length ? &#x27;Keep the digits already in the right position and try moving any correct digits that are elsewhere.&#x27; :
         &#x27;Try any three different digits from 1 to &#x27;+activeMode().codeLimit+&#x27; to learn how many are in the code.&#x27;,
       &#x27;One digit in the code is &#x27; + code[0] + &#x27;.&#x27;,
@@ -3539,7 +3568,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     const opener = shuffle(types.slice(0,3).filter(type =&gt; type!==previousOpening))[0];
     const deck = [opener,...shuffle(types.filter(type =&gt; type!==opener))].map(type =&gt; {
       const pool = modePools[type][modes[mode].tier];
-      const bag = draws.bags[type];
+      const bag = draws.bags[type] = draws.bags[type].filter(index =&gt; pool.includes(index));
       if (!bag.length) {
         bag.push(...shuffle(pool));
         if (bag.length&gt;1 &amp;&amp; bag.at(-1)===draws.previous[type]) [bag[0],bag[bag.length-1]] = [bag[bag.length-1],bag[0]];
@@ -3566,8 +3595,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 
   function updateHelp() {
     el(&#x27;help&#x27;).textContent = !choosingMode &amp;&amp; state.deck.length &amp;&amp; !state.finished ?
-      rules().title + &#x27; — &#x27; + rules().how :
-      &#x27;Choose a difficulty for 15 challenges. A first-try solve earns up to 60, 100, or 160 points. Wrong answers and hints halve the reward.&#x27;;
+      rules().title + &#x27; — &#x27; + rules().how + (hardCode() ? &#x27; Each incorrect guess costs 10 available points.&#x27; : &#x27;&#x27;) :
+      &#x27;Choose a difficulty for 15 challenges. A first-try solve earns up to 60, 100, or 160 points. Hints and most wrong answers halve the reward. Hard Secret Code guesses cost 10 points each.&#x27;;
   }
 
   function updateProgress() {
@@ -3757,7 +3786,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       const wagerLost = type===5 &amp;&amp; state.card.misses===0;
       if (wagerLost) state.score -= state.card.stake;
       state.card.misses++;
-      const status = type===12 || type===13 || type===14 ? result.text : &#x27;Incorrect. Try again.&#x27;;
+      const status = [3,6,12,13,14].includes(type) ? result.text : &#x27;Incorrect. Try again.&#x27;;
       state.feedback = {text:(wagerLost ? &#x27;Wager lost (−&#x27;+state.card.stake+&#x27; points). &#x27; : &#x27;&#x27;)+status,kind:&#x27;error&#x27;};
       if (type===14) {
         Object.assign(state.card,{from:&#x27;&#x27;,to:&#x27;&#x27;});
@@ -3920,42 +3949,15 @@ html&gt;body{padding:0}&lt;/style&gt;
 })();
 &lt;/script&gt;
 
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
 &lt;script&gt;
 (() =&gt; {
-  let positioningReady = window.FloatingUIDOM
-    ? Promise.resolve(window.FloatingUIDOM)
-    : null;
-  const loadScript = (src) =&gt; new Promise((resolve, reject) =&gt; {
-    const script = document.createElement(&quot;script&quot;);
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = () =&gt; {
-      script.remove();
-      reject(new Error(&quot;Could not load tooltip positioning&quot;));
-    };
-    document.head.appendChild(script);
-  });
-  const loadPositioning = async () =&gt; {
-    const domUrl = &quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;;
-    const preload = document.createElement(&quot;link&quot;);
-    preload.rel = &quot;preload&quot;;
-    preload.as = &quot;script&quot;;
-    preload.href = domUrl;
-    document.head.appendChild(preload);
-    try {
-      if (window.FloatingUICore == null) {
-        await loadScript(&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;);
-      }
-      await loadScript(domUrl);
-      return window.FloatingUIDOM;
-    } finally {
-      preload.remove();
-    }
-  };
-  const getPositioning = () =&gt; positioningReady ??= loadPositioning().catch((error) =&gt; {
-    positioningReady = null;
-    throw error;
-  });
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
   const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
   const tooltipId = `codex-visualization-tooltip-${
     window.crypto?.randomUUID?.() ?? Date.now().toString(36)
@@ -4039,7 +4041,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       skipDelayUntil = Date.now() + skipDelay;
     }
   };
-  const updatePosition = (trigger, floating, { computePosition, flip, offset, shift, size }) =&gt; {
+  const updatePosition = (trigger, floating) =&gt; {
     const request = ++positionRequest;
     void computePosition(trigger, floating, {
       middleware: [
@@ -4094,14 +4096,8 @@ html&gt;body{padding:0}&lt;/style&gt;
     document.body.appendChild(floating);
     activeTrigger = trigger;
     setDescribedBy(trigger, true);
-    const request = positionRequest;
-    void getPositioning().then((positioning) =&gt; {
-      if (request !== positionRequest || !trigger.isConnected) return;
-      autoUpdateCleanup = positioning.autoUpdate(trigger, floating, () =&gt; {
-        updatePosition(trigger, floating, positioning);
-      });
-    }).catch(() =&gt; {
-      if (request === positionRequest) closeTooltip(false);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
     });
   };
   const requestOpen = (trigger, immediate = false) =&gt; {
