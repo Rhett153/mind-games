@@ -340,8 +340,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
         <details class="mg-settings">
           <summary>Timer and privacy</summary>
           <label><input id="mg-timer-option" type="checkbox"> Show active-time timer</label>
-          <label><input id="mg-analytics-option" type="checkbox"> Keep anonymous play statistics on this device</label>
-          <p class="mg-meta">Optional. No answers, names, or recordings are collected. The last 30 days of counts and active time stay in this browser. Turning this off clears them.</p>
+          <label><input id="mg-analytics-option" type="checkbox" aria-describedby="mg-analytics-notice"> Keep anonymous play statistics</label>
+          <p class="mg-meta" id="mg-analytics-notice">Your browser keeps 30 days of play counts and active time. Turn this off to stop tracking and clear the local statistics.</p>
           <button class="mg-small" id="mg-usage-export" data-action="usage" type="button" hidden>Download play statistics</button>
         </details>
       </div>
@@ -921,6 +921,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   const fullLength = 10;
   const storageKey = 'mind-games:demo-v2';
   const statsKey = 'mind-games:anonymous-stats-v1';
+  const statsCollector = '';
+  const countedDayKey = 'mind-games:last-counted-play-day';
   const canonical = 'https://rhett153.github.io/mind-games/';
   const todayUTC = () => new Date().toISOString().slice(0,10);
   const localDay = now => Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/dayLength);
@@ -932,7 +934,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   let dailyRuns = {};
   let dailyResults = {};
   let streak = {day:null,count:0};
-  let optionsState = {timer:false,analytics:false};
+  let optionsState = {timer:false,analytics:true};
   let quickPrevious = {};
   const lastPuzzle = () => !state.unlimited && state.position===state.deck.length-1;
   const scoreSet = () => ({history:{},bests:[]});
@@ -2185,6 +2187,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       (deviceScores.legacy.bests.length ? savedTable('15-puzzle bests',deviceScores.legacy.bests) : '');
     el('timer-option').checked = optionsState.timer;
     el('analytics-option').checked = optionsState.analytics;
+    if (statsCollector) el('analytics-notice').textContent =
+      'Share anonymous counts of plays, shown puzzles, skips, and wrong attempts. Your browser also keeps 30 days of play statistics. You can turn tracking off here.';
     el('usage-export').hidden = !optionsState.analytics;
   }
 
@@ -2449,11 +2453,31 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     const cutoff = new Date(Date.now()-29*dayLength).toISOString().slice(0,10);
     for (const day of Object.keys(usage.days)) if (day<cutoff) delete usage.days[day];
   }
+  function reportCount(event,puzzle) {
+    if (!statsCollector || typeof fetch!=='function') return;
+    const send = (name,id) => fetch(statsCollector,{
+      method:'POST', body:name+'|'+id, credentials:'omit', referrerPolicy:'no-referrer', keepalive:true
+    }).catch(()=>{});
+    if (event==='puzzle-open') {
+      const countFirstPlay = () => {
+        const day = todayUTC();
+        if (!optionsState.analytics || storageRead(countedDayKey)===day) return;
+        storageWrite(countedDayKey,day);
+        if (storageRead(countedDayKey)===day) return send('player','');
+      };
+      if (window.navigator?.locks) window.navigator.locks.request(countedDayKey,countFirstPlay).catch(()=>{});
+      else countFirstPlay();
+      send('shown',puzzle);
+    } else if (event==='skip' || event==='incorrect') {
+      send(event==='incorrect' ? 'wrong' : 'skip',puzzle);
+    }
+  }
   function track(action,seconds = 0) {
     if (!optionsState.analytics) return;
     trimUsage();
     const day = usage.days[todayUTC()] ??= {};
     const puzzle = view==='home' || state.finished || !current() ? 'none' : current().type+':'+current().index;
+    if (puzzle!=='none') reportCount(action,puzzle);
     const key = [deviceClass(),roundMode(),puzzle,action].join('|');
     const item = day[key] ??= {count:0,activeSeconds:0};
     item.count++;
