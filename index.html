@@ -921,7 +921,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   const fullLength = 10;
   const storageKey = 'mind-games:demo-v2';
   const statsKey = 'mind-games:anonymous-stats-v1';
-  const statsCollector = '';
+  const statsCollector = 'https://script.google.com/macros/s/AKfycbzbPwkCWQyMg-FoXZ762tJBSXuIYEiNx-7hnWwALkuRzfrbcDVK-2cEp9KQlOy019cTJQ/exec';
   const countedDayKey = 'mind-games:last-counted-play-day';
   const canonical = 'https://rhett153.github.io/mind-games/';
   const todayUTC = () => new Date().toISOString().slice(0,10);
@@ -2456,7 +2456,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   function reportCount(event,puzzle) {
     if (!statsCollector || typeof fetch!=='function') return;
     const send = (name,id) => fetch(statsCollector,{
-      method:'POST', body:name+'|'+id, credentials:'omit', referrerPolicy:'no-referrer', keepalive:true
+      method:'POST', mode:'no-cors', body:name+'|'+id, credentials:'omit', referrerPolicy:'no-referrer', keepalive:true
     }).catch(()=>{});
     if (event==='puzzle-open') {
       const countFirstPlay = () => {
