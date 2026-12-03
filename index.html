@@ -1889,11 +1889,19 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     });
   }
 
-  function runTypes() {
-    const [first,second,third] = shuffle([0,1,2,4]);
-    const [middle,later] = shuffle([3,5,6]);
-    const [grid1,grid2] = shuffle([8,9,10,11]);
-    return [first,second,middle,grid1,third,12,later,grid2,shuffle([7,13])[0],14];
+  // Estimated difficulty within each mode, from a single pick to multi-step puzzles.
+  const runOrder = {
+    easy:   [2,0,4,1,5,6,3,7,8,12,13,9,11,10,14],
+    medium: [2,0,4,1,6,5,9,8,3,13,7,11,10,12,14],
+    hard:   [2,4,0,1,5,9,3,8,6,13,11,7,10,12,14]
+  };
+
+  function runTypes(mode) {
+    const warmups = shuffle([0,1,4]).slice(0,2);
+    const words = shuffle([3,5,6]).slice(0,2);
+    const grids = shuffle([8,9,10,11]).slice(0,2);
+    const selected = new Set([2,...warmups,...words,...grids,shuffle([7,13])[0],12,14]);
+    return runOrder[mode].filter(type => selected.has(type));
   }
 
   function newRun(mode,deck) {
@@ -1902,7 +1910,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 
   function play(mode = fullRun.mode) {
     if (!Object.hasOwn(modes,mode)) return;
-    const deck = drawInto(mode,runTypes());
+    const deck = drawInto(mode,runTypes(mode));
     fullRun = {...newRun(mode,deck),number:fullRun.number+1,modeDraws:fullRun.modeDraws,wagerHistory:fullRun.wagerHistory};
     activate('full',fullRun);
     track('full-start');
@@ -1949,10 +1957,12 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       seed = (Math.imul(seed,1664525)+1013904223)>>>0;
       return seed/4294967296;
     };
-    return dailyLineups.map((pool,i) => {
+    const deck = dailyLineups.map((pool,i) => {
       const [type,index] = pool[(Math.floor(number / [1,6,30][i])+i)%pool.length];
       return makeItem(type,index,random);
     });
+    // Keep today's and older share links in their original order.
+    return day<'2026-12-04' ? deck : [deck[1],deck[0],deck[2]];
   }
 
   function daily(day = todayUTC(),practise = false) {
@@ -2319,7 +2329,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       }
       track(view+'-complete');
     } else {
-      if (state.position===state.deck.length-1) state.deck.push(...drawInto(state.mode,runTypes()));
+      if (state.position===state.deck.length-1) state.deck.push(...drawInto(state.mode,runTypes(state.mode)));
       state.position++;
       track('puzzle-open');
     }
