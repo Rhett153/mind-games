@@ -1891,17 +1891,18 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     });
   }
 
-  // Estimated difficulty within each mode, from a single pick to multi-step puzzles.
+  // Order each mode by the work needed: recognition, short deductions, then multi-step solves.
   const runOrder = {
-    easy:   [2,0,4,1,5,6,3,7,8,12,13,9,11,10,14],
-    medium: [2,0,4,1,6,5,9,8,3,13,7,11,10,12,14],
-    hard:   [2,4,0,1,5,9,3,8,6,13,11,7,10,12,14]
+    easy:   [2,0,1,4,5,6,14,8,9,3,7,13,11,12,10],
+    medium: [2,0,1,4,5,6,9,8,14,3,13,7,11,10,12],
+    hard:   [2,0,4,1,5,6,9,3,8,13,11,7,10,12,14]
   };
 
   function runTypes(mode) {
     const warmups = shuffle([0,1,4]).slice(0,2);
     const words = shuffle([3,5,6]).slice(0,2);
-    const grids = shuffle([8,9,10,11]).slice(0,2);
+    const advancedGrid = shuffle([10,11])[0];
+    const grids = [advancedGrid,shuffle([8,9,10,11].filter(type => type!==advancedGrid))[0]];
     const selected = new Set([2,...warmups,...words,...grids,shuffle([7,13])[0],12,14]);
     return runOrder[mode].filter(type => selected.has(type));
   }
@@ -2177,7 +2178,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     el('difficulty').hidden = !difficultyFor;
     if (difficultyFor) {
       el('difficulty-title').textContent = difficultyFor==='quick' ? 'Quick Play' : 'Play Now';
-      el('difficulty-note').textContent = difficultyFor==='quick' ? 'Choose a difficulty for one puzzle.' : 'Choose a difficulty for a 10-puzzle run.';
+      el('difficulty-note').textContent = difficultyFor==='quick' ? 'Choose a difficulty for one puzzle.' : 'Choose a difficulty for a 10-puzzle run that starts with easier puzzles.';
     }
     el('streak').textContent = streak.count+' day'+(streak.count===1 ? '' : 's')+' in a row';
     const next = new Date(Date.parse(today+'T00:00:00Z')+dayLength);
@@ -2188,7 +2189,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     el('timer-option').checked = optionsState.timer;
     el('analytics-option').checked = optionsState.analytics;
     if (statsCollector) el('analytics-notice').textContent =
-      'Share anonymous counts of plays, shown puzzles, skips, wrong attempts, and active time per puzzle. Your browser also keeps 30 days of play statistics. You can turn tracking off here.';
+      'Share anonymous counts of plays, shown puzzles, skips, wrong attempts, and active time per puzzle and difficulty. Your browser also keeps 30 days of play statistics. You can turn tracking off here.';
     el('usage-export').hidden = !optionsState.analytics;
   }
 
@@ -2471,7 +2472,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     } else if (event==='skip' || event==='incorrect') {
       send(event==='incorrect' ? 'wrong' : 'skip',puzzle);
     } else if (event==='active-puzzle' && Math.round(seconds)>0) {
-      send('time',puzzle+'|'+Math.min(86400,Math.round(seconds)));
+      const difficulty = view==='daily' ? '' : '|'+state.mode;
+      send('time',puzzle+'|'+Math.min(86400,Math.round(seconds))+difficulty);
     }
   }
   function track(action,seconds = 0) {
