@@ -2188,7 +2188,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     el('timer-option').checked = optionsState.timer;
     el('analytics-option').checked = optionsState.analytics;
     if (statsCollector) el('analytics-notice').textContent =
-      'Share anonymous counts of plays, shown puzzles, skips, and wrong attempts. Your browser also keeps 30 days of play statistics. You can turn tracking off here.';
+      'Share anonymous counts of plays, shown puzzles, skips, wrong attempts, and active time per puzzle. Your browser also keeps 30 days of play statistics. You can turn tracking off here.';
     el('usage-export').hidden = !optionsState.analytics;
   }
 
@@ -2439,7 +2439,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     const delta = wasVisible ? Math.max(0,Math.min(now,timing.input+idleMs)-timing.last) : 0;
     timing.last = now;
     timing.session += delta;
-    if (view!=='home' && !state.finished && state.deck.length) {
+    if (view!=='home' && !state.finished && !state.feedback?.complete && state.deck.length) {
       timing.puzzle += delta;
       state.activeMs = (state.activeMs ?? 0)+delta;
     }
@@ -2453,7 +2453,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     const cutoff = new Date(Date.now()-29*dayLength).toISOString().slice(0,10);
     for (const day of Object.keys(usage.days)) if (day<cutoff) delete usage.days[day];
   }
-  function reportCount(event,puzzle) {
+  function reportCount(event,puzzle,seconds) {
     if (!statsCollector || typeof fetch!=='function') return;
     const send = (name,id) => fetch(statsCollector,{
       method:'POST', mode:'no-cors', body:name+'|'+id, credentials:'omit', referrerPolicy:'no-referrer', keepalive:true
@@ -2470,6 +2470,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       send('shown',puzzle);
     } else if (event==='skip' || event==='incorrect') {
       send(event==='incorrect' ? 'wrong' : 'skip',puzzle);
+    } else if (event==='active-puzzle' && Math.round(seconds)>0) {
+      send('time',puzzle+'|'+Math.min(86400,Math.round(seconds)));
     }
   }
   function track(action,seconds = 0) {
@@ -2477,7 +2479,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     trimUsage();
     const day = usage.days[todayUTC()] ??= {};
     const puzzle = view==='home' || state.finished || !current() ? 'none' : current().type+':'+current().index;
-    if (puzzle!=='none') reportCount(action,puzzle);
+    if (puzzle!=='none') reportCount(action,puzzle,seconds);
     const key = [deviceClass(),roundMode(),puzzle,action].join('|');
     const item = day[key] ??= {count:0,activeSeconds:0};
     item.count++;
