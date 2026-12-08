@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Play a quick puzzle, a shared daily challenge, or a 10-puzzle Mind Games run with three difficulty levels.">
+<meta name="description" content="Play the shared Mind Games Daily. Seven puzzles build from quick warmups to a hard code, with wager trivia along the way.">
 <title>Mind Games</title>
 <style>
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
@@ -14,13 +14,13 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 <style>
 #mind-games {
   color-scheme: light dark;
-  --mg-paper: light-dark(#f3f1e8,#181a16);
-  --mg-panel: light-dark(#fffdf5,#242720);
-  --mg-ink: light-dark(#20261f,#f3f1e8);
-  --mg-muted: light-dark(#595e52,#b3b9a9);
-  --mg-line: light-dark(#d9d9ca,#424a3c);
-  --mg-action: light-dark(#273c2e,#dceaa5);
-  --mg-on-action: light-dark(#f7fbdf,#26301e);
+  --mg-paper: light-dark(#f5f3ed,#181b25);
+  --mg-panel: light-dark(#fffdf8,#222633);
+  --mg-ink: light-dark(#202238,#f4f1e9);
+  --mg-muted: light-dark(#54586a,#bcbed0);
+  --mg-line: light-dark(#dcd9d1,#40465a);
+  --mg-action: light-dark(#34439f,#c1c9ff);
+  --mg-on-action: light-dark(#fff,#1c244d);
   --mg-green: light-dark(#dce9bd,#39452e);
   --mg-blue: light-dark(#dce9eb,#30454a);
   --mg-peach: light-dark(#f2dfce,#542f26);
@@ -280,6 +280,31 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 #mind-games .mg-marker-actions { margin-top: 6px; }
 #mind-games .mg-secondary-actions { flex-wrap: wrap; }
 #mind-games #mg-round > .mg-between { margin-bottom: 8px; }
+#mind-games .mg-daily-guide { padding: clamp(14px,3vw,24px); border: 1px solid var(--mg-line); border-radius: 14px; background: var(--mg-panel); }
+#mind-games .mg-daily-guide h2 { font: 700 18px/1.3 system-ui,sans-serif; letter-spacing: 0; }
+#mind-games .mg-daily-guide ol { list-style: none; margin: 8px 0 0; padding: 0; }
+#mind-games .mg-daily-guide li { display: grid; grid-template-columns: 2ch 1fr auto; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--mg-line); }
+#mind-games .mg-daily-guide li:last-child { border: 0; }
+#mind-games .mg-step { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--mg-muted); }
+#mind-games .mg-tier { border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 650; background: var(--mg-blue); }
+#mind-games .mg-tier-hard { background: var(--mg-gold); }
+#mind-games .mg-tier-easy { background: var(--mg-green); }
+#mind-games .mg-wager-picks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+#mind-games .mg-wager-picks .mg-choice { min-width: 0; padding: 8px; }
+#mind-games .mg-wager-picks small { display: block; }
+#mind-games .mg-wager-slip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-radius: 8px; background: var(--mg-gold); }
+#mind-games .mg-task[data-game="0"] fieldset { padding: 9px 12px 12px; border: 1px solid var(--mg-line); border-radius: 10px; }
+#mind-games .mg-task[data-game="0"] legend { padding: 0 4px; }
+#mind-games .mg-task[data-game="4"] .mg-clues { background: var(--mg-purple); padding-block: 10px; }
+#mind-games .mg-task[data-game="4"] .mg-clues li + li { border-top: 1px solid var(--mg-line); padding-top: 7px; margin-top: 7px; }
+#mind-games .mg-task[data-game="6"] .mg-crossword td:has(input) { background: var(--mg-blue); border-radius: 4px; }
+#mind-games .mg-task[data-game="6"] .mg-crossword input { width: clamp(34px,8vw,47px); min-height: 42px; font-weight: 750; text-transform: uppercase; }
+#mind-games .mg-task input[name=code] { max-width: 15ch; letter-spacing: .4em; font-variant-numeric: tabular-nums; }
+#mind-games #mg-attempts { padding-inline-start: 22px; font-variant-numeric: tabular-nums; }
+#mind-games #mg-attempts li { padding: 4px 0; }
+#mind-games .mg-daily-symbols { max-width: 100%; overflow-wrap: anywhere; }
+#mind-games #mg-daily-breakdown { font-variant-numeric: tabular-nums; }
+@media (max-width: 360px) { #mind-games .mg-wager-picks { grid-template-columns: 1fr; } }
 @media (pointer: coarse) {
   #mind-games .mg-pixel { width: 44px; min-height: 44px; }
   #mind-games .mg-matrix input:not([type=radio]) { width: 40px; min-height: 44px; }
@@ -311,15 +336,12 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     <section class="mg-home" id="mg-home">
       <div>
         <h1>Mind Games</h1>
+        <p>Seven puzzles. Wager on trivia, then work up to the final code.</p>
         <div id="mg-play-choices">
           <p class="mg-streak"><span aria-hidden="true">🔥</span> <span id="mg-streak"></span></p>
           <div class="mg-play-modes" aria-label="Play options">
             <button class="mg-button mg-primary mg-daily-hero" id="mg-daily-start" data-action="daily" type="button">Daily Play</button>
             <p class="mg-meta" id="mg-daily-reset"></p>
-            <div class="mg-secondary-modes">
-              <button class="mg-button" data-action="pick-quick" type="button">Quick Play</button>
-              <button class="mg-button" data-action="pick-full" type="button">Play Now</button>
-            </div>
             <button class="mg-small" id="mg-resume" data-action="resume" type="button" hidden>Resume full run</button>
           </div>
         </div>
@@ -345,7 +367,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
           <button class="mg-small" id="mg-usage-export" data-action="usage" type="button" hidden>Download play statistics</button>
         </details>
       </div>
-      <div class="mg-deck" aria-hidden="true"><span>?</span><span>♞</span><span>Aa</span><span>▦</span><span>✧</span><span>◈</span></div>
+      <aside class="mg-daily-guide" aria-labelledby="mg-lineup-heading"><h2 id="mg-lineup-heading">Today’s lineup</h2><ol id="mg-lineup"></ol></aside>
     </section>
     <section id="mg-round" hidden>
       <div class="mg-between">
@@ -393,21 +415,20 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
         <tbody id="mg-mode-scores"></tbody>
       </table>
       <div class="mg-mode-buttons">
-        <button class="mg-button mg-primary" data-action="play" type="button">Play again &nbsp; →</button>
-        <button class="mg-button" data-action="pick-full" type="button">Change difficulty</button>
+        <button class="mg-button mg-primary" data-action="daily" type="button">Play today’s Daily</button>
       </div>
     </section>
     <section id="mg-quick-results" class="mg-results mg-card" hidden>
       <h2 id="mg-quick-heading">Quick puzzle complete</h2>
       <p id="mg-quick-summary"></p>
       <div class="mg-mode-buttons">
-        <button class="mg-button mg-primary" data-action="pick-full" type="button">Try Play Now</button>
-        <button class="mg-button" data-action="quick-again" type="button">Play another quick puzzle</button>
+        <button class="mg-button mg-primary" data-action="daily" type="button">Play today’s Daily</button>
       </div>
     </section>
     <section id="mg-daily-results" class="mg-results mg-card" hidden>
       <h2 id="mg-daily-heading"></h2>
-      <p id="mg-daily-score"></p>
+      <p class="mg-final-score"><span class="mg-meta">Final score</span><strong id="mg-daily-score"></strong></p>
+      <p id="mg-daily-breakdown"></p>
       <p class="mg-daily-symbols" id="mg-daily-symbols"></p>
       <p class="mg-meta" id="mg-daily-note"></p>
       <div class="mg-mode-buttons">
@@ -916,10 +937,12 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   const initial = () => ({mode:'medium',modeDraws:{},scoreHistory:{},personalBests:[],wagerHistory:{},deck:[],position:0,solved:0,score:0,number:0,card:newCard(),feedback:null,finished:false});
   let state = initial();
   let choosingMode = false;
-  const activeMode = () => modes[state.mode];
-  const easyMode = () => state.mode==='easy';
-  const codePenalty = () => ({easy:5,medium:8,hard:10})[state.mode];
+  const activeDifficulty = () => view==='daily' ? current()?.mode ?? state.mode : state.mode;
+  const activeMode = () => modes[activeDifficulty()];
+  const easyMode = () => activeDifficulty()==='easy';
+  const codePenalty = () => ({easy:5,medium:8,hard:10})[activeDifficulty()];
   const dailyEpoch = Date.UTC(2026,10,27);
+  const dailyV2Start = '2026-12-08';
   const dayLength = 86400000;
   const fullLength = 10;
   const storageKey = 'mind-games:demo-v2';
@@ -928,6 +951,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   const countedDayKey = 'mind-games:last-counted-play-day';
   const canonical = 'https://rhett153.github.io/mind-games/';
   const todayUTC = () => new Date().toISOString().slice(0,10);
+  const dailyVersion = day => day>=dailyV2Start ? 2 : 1;
+  const dailyKey = (day,version) => version===2 ? day+'~2' : day;
   const localDay = now => Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/dayLength);
   let fullRun = state;
   let quickRun = null;
@@ -962,6 +987,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       return validDay(day) ? day : null;
     } catch { return null; }
   }
+  const linkedVersion = day => day===dailyV2Start && new URLSearchParams(location.search).get('v')!=='2' ? 1 : dailyVersion(day);
 
   const wagerValues = [25,50,100];
   const wagerDifficulties = ['Easy','Medium','Hard'];
@@ -1196,8 +1222,14 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   const picturePositions = ['top left','top right','bottom left','bottom right'];
   const relativePictures = ['north','east','opposite','clockwise'];
   const wagerOptions = () => [activeMode().points/4,activeMode().points/2,activeMode().points];
+  const dailyWager = () => view==='daily' && state.version===2;
+  const wagerTierFor = index => dailyWager() ? (state.position===2 ? index : Math.min(2,index+1)) : activeMode().tier;
 
   function selectWagerQuestion(category,tier) {
+    if (dailyWager()) {
+      const offset = challengeNumber(state.day)+state.position+wagerCategories.indexOf(category);
+      return offset%wagerBank[category][tier].length;
+    }
     const key = category + ':tier-' + tier;
     const questions = wagerBank[category][tier];
     const all = questions.map((_,index) => index);
@@ -1476,12 +1508,13 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
         if (state.card.category !== null) {
           const [category,question,,letters] = wagerQuestion(list);
           const difficulty = wagerDifficulties[state.card.wagerTier ?? wagerValues.indexOf(state.card.stake)];
-          return '<p class="mg-meta">' + escape(category) + (typeof state.card.category==='string' ? ' · '+difficulty : '') + ' · ' + state.card.stake + ' point wager</p>' +
+          return '<p class="mg-wager-slip"><strong>' + escape(category) + '</strong>' + (typeof state.card.category==='string' ? ' · '+difficulty : '') + ' · ' + state.card.stake + ' point wager</p>' +
             field('wager-answer',question + (letters ? ' ('+letters+' letters)' : ''));
         }
-        return prompt(activeMode().label+' question. A higher wager raises the reward and the cost of a first miss.') +
-          options('category','Category',wagerCategories) +
-          options('stake','Points to wager',wagerOptions().map(String));
+        return prompt(dailyWager() ? 'Pick a topic and a stake. Your first miss costs the stake.' : activeMode().label+' question. A higher wager raises the reward and the cost of a first miss.') +
+          options('category','Category',wagerCategories) + (dailyWager() ? '<fieldset><legend>Points to wager</legend>'+choices('stake',
+            wagerOptions().map((stake,index)=>[String(stake),'<span><strong>'+stake+'</strong><small>'+wagerDifficulties[wagerTierFor(index)]+'</small></span>']),'mg-wager-picks')+'</fieldset>' :
+            options('stake','Points to wager',wagerOptions().map(String)));
       },
       check: list => {
         if (state.card.category === null) {
@@ -1489,7 +1522,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
           if (!Object.hasOwn(wagerBank,category) || !wagerOptions().includes(stake)) return incomplete('Choose a category and a wager first.');
           state.card.category = category;
           state.card.stake = stake;
-          state.card.wagerTier = activeMode().tier;
+          state.card.wagerTier = wagerTierFor(wagerOptions().indexOf(stake));
           state.card.questionIndex = selectWagerQuestion(category,state.card.wagerTier);
           return {redraw:true};
         }
@@ -1956,8 +1989,17 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     [[2,0],[2,3],[2,4],[2,5],[2,6]],
     [[6,4],[6,5],[12,12],[12,13],[13,1],[11,5]]
   ];
-  function dailyDeck(day) {
+  function dailyDeck(day,version = dailyVersion(day)) {
     const number = challengeNumber(day)-1;
+    if (version===2) {
+      const offset = (Date.parse(day)-Date.parse(dailyV2Start))/dayLength;
+      const lineup = [[0,'easy'],[4,'easy'],[5,'medium'],[6,'medium'],[offset%2===0 ? 0 : 6,'hard'],[5,'hard'],[12,'hard']];
+      return lineup.map(([type,mode],position)=>{
+        const pool = modePools[type][modes[mode].tier];
+        const rotation = position===4 ? Math.floor(offset/2) : offset;
+        return {...makeItem(type,pool[(rotation+position)%pool.length]),mode};
+      });
+    }
     let seed = (number+1)>>>0;
     const random = () => {
       seed = (Math.imul(seed,1664525)+1013904223)>>>0;
@@ -1971,13 +2013,14 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     return day<'2026-12-04' ? deck : [deck[1],deck[0],deck[2]];
   }
 
-  function daily(day = todayUTC(),practise = false) {
+  function daily(day = todayUTC(),practise = false,version = dailyVersion(day)) {
     if (!validDay(day)) return;
-    const existing = dailyRuns[day];
-    const result = dailyResults[day];
-    dailyRun = !practise && existing ? existing : {...newRun('easy',dailyDeck(day)),day,practise};
-    if (!practise && result) Object.assign(dailyRun,{finished:true,score:result.score,outcomes:result.outcomes});
-    else if (!practise) dailyRuns[day] = dailyRun;
+    const key = dailyKey(day,version);
+    const existing = dailyRuns[key];
+    const result = dailyResults[key];
+    dailyRun = !practise && existing ? existing : {...newRun('easy',dailyDeck(day,version)),day,practise,version};
+    if (!practise && result) Object.assign(dailyRun,result,{finished:true});
+    else if (!practise) dailyRuns[key] = dailyRun;
     activate('daily',dailyRun);
     if (practise) track('daily-practice');
     else if (!existing && !result) track('daily-start');
@@ -1986,7 +2029,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   function updateHelp() {
     el('help').textContent = !choosingMode && state.deck.length && !state.finished ?
       rules().title+' — '+rules().how+(current().type===12 ? ' Each incorrect guess costs '+codePenalty()+' available points.' : '') :
-      'Daily Play has three shared puzzles. Choose a difficulty for one puzzle in Quick Play or 10 puzzles in Play Now.';
+      'Play seven shared puzzles from warmup to hard. You earn puzzle points and up to 120 bonus points for solving quickly. The timer counts active puzzle time.';
   }
 
   function updateProgress() {
@@ -1996,8 +2039,9 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     el('finish-run').hidden = !state.unlimited;
     el('finish-run').disabled = state.position===0 && !state.feedback?.complete;
     const choosingWager = current().type===5 && state.card.category===null;
-    el('progress-label').textContent = state.feedback?.complete || choosingWager || view==='quick' ? label :
-      label+' · '+pointsAvailable()+' pts available';
+    const difficulty = view==='daily' && state.version===2 ? ' · '+activeMode().label : '';
+    el('progress-label').textContent = (state.feedback?.complete || choosingWager || view==='quick' ? label :
+      label+' · '+pointsAvailable()+' pts available')+difficulty;
   }
 
   let clipStep = 0;
@@ -2141,14 +2185,23 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 
   const savedTable = (title,bests) => '<h3>'+title+'</h3><table class="mg-score-table"><thead><tr><th scope="col">Rank</th><th scope="col">Difficulty</th><th scope="col">Score</th></tr></thead><tbody>'+bestRows(bests)+'</tbody></table>';
 
-  function dailyResult() {
-    return dailyResults[state.day] ?? {score:state.score,outcomes:state.outcomes ?? []};
+  function dailyResult(forShare = false) {
+    const saved = dailyResults[dailyKey(state.day,state.version)];
+    if (saved && (!state.practise || forShare)) return saved;
+    const outcomes = state.outcomes ?? [];
+    if (state.version!==2) return {score:state.score,outcomes};
+    const activeSeconds = Math.floor(state.activeMs/1000);
+    const speed = Math.max(0,1-Math.max(0,activeSeconds-120)/480);
+    const timeBonus = Math.floor(120*speed*outcomes.filter(Boolean).length/state.deck.length);
+    return {score:state.score+timeBonus,puzzlePoints:state.score,timeBonus,activeSeconds,outcomes:[...outcomes]};
   }
+  const timeLabel = seconds => Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s';
 
   const scoreSymbols = outcomes => outcomes.map(solved => solved ? '🟩' : '⬜').join('');
   const challengeLink = day => {
     const link = new URL(canonical);
     link.searchParams.set('daily',day);
+    if (state.version===2) link.searchParams.set('v','2');
     link.searchParams.set('via','invite');
     const first = optionsState.analytics && storageRead(growthKey)?.first;
     if (first && daysSince(first.day)<=7) link.searchParams.set('cohort',first.day);
@@ -2156,10 +2209,11 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   };
 
   async function shareDaily(copyLink) {
-    const {score,outcomes} = dailyResult();
+    const {score,outcomes,activeSeconds} = dailyResult(true);
     const title = 'Mind Games Daily #'+challengeNumber(state.day);
     const link = challengeLink(state.day);
-    const text = copyLink ? link : 'Can you beat my '+score+' points on '+title+'?\n'+scoreSymbols(outcomes)+'\n'+link;
+    const time = activeSeconds===undefined ? '' : ' in '+timeLabel(activeSeconds);
+    const text = copyLink ? link : 'Can you beat my '+score+' points'+time+' on '+title+'?\n'+scoreSymbols(outcomes)+'\n'+link;
     try {
       if (!copyLink && typeof navigator.share==='function') await navigator.share({title,text});
       else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
@@ -2181,10 +2235,13 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 
   function renderHome() {
     const today = todayUTC();
+    const key = dailyKey(today,dailyVersion(today));
     el('resume').hidden = !fullRun.deck.length || fullRun.finished;
     el('resume').textContent = fullRun.unlimited ? 'Resume Unlimited' : 'Resume '+fullRun.deck.length+'-puzzle run';
-    el('daily-start').textContent = dailyResults[today] ? 'Daily results' :
-      dailyRuns[today] ? 'Resume Daily Play' : 'Daily Play';
+    el('daily-start').textContent = dailyResults[key] ? 'Daily results' :
+      dailyRuns[key] ? 'Resume Daily Play' : 'Start today’s Daily';
+    el('lineup').innerHTML = dailyDeck(today).map(({type,mode},index)=>'<li><span class="mg-step">'+(index+1)+'</span><span>'+escape(bank[type].title)+'</span>'+
+      (mode ? '<span class="mg-tier mg-tier-'+mode+'">'+modes[mode].label+'</span>' : '')+'</li>').join('');
     el('play-choices').hidden = Boolean(difficultyFor);
     el('difficulty').hidden = !difficultyFor;
     if (difficultyFor) {
@@ -2228,14 +2285,17 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
         drawScoreHistory();
       } else if (view==='quick') {
         el('quick-heading').textContent = state.solved ? 'Quick puzzle solved' : 'Quick puzzle complete';
-        el('quick-summary').textContent = state.solved ? 'Play another or try the 10-puzzle run.' : 'Try another puzzle when you’re ready.';
+        el('quick-summary').textContent = 'Today’s Daily is ready when you are.';
       } else {
-        const {score,outcomes} = dailyResult();
+        const {score,outcomes,puzzlePoints,timeBonus,activeSeconds} = dailyResult();
         el('daily-heading').textContent = 'Daily challenge #'+challengeNumber(state.day);
-        el('daily-score').textContent = score+' points · '+outcomes.filter(Boolean).length+' of '+outcomes.length+' solved';
+        el('daily-score').textContent = score.toLocaleString();
+        const solved = outcomes.filter(Boolean).length+' of '+outcomes.length+' solved';
+        el('daily-breakdown').textContent = activeSeconds===undefined ? solved :
+          solved+' · '+puzzlePoints+' puzzle points · +'+timeBonus+' time bonus · '+timeLabel(activeSeconds)+' active';
         el('daily-symbols').textContent = scoreSymbols(outcomes);
         el('daily-symbols').setAttribute('aria-label',outcomes.map(solved => solved ? 'Solved' : 'Skipped').join(', '));
-        el('daily-note').textContent = state.practise ? 'Practice complete. Sharing still uses your first result.' : 'Your first result is saved on this device.';
+        el('daily-note').textContent = state.practise ? 'Practice complete.' : 'Your first result is saved on this device.';
         el('share-status').textContent = '';
         el('share-copy').hidden = true;
       }
@@ -2250,6 +2310,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     el('format').textContent = family;
     el('format').className = 'mg-format ' + ({'Wordplay':'words','Logic':'logic','Chess':'chess','Puzzle Hunt':'hunt'}[family] ?? '');
     el('title').textContent = title;
+    task.dataset.game = type;
     task.innerHTML = games[type].draw(variant());
     for (const field of task.querySelectorAll(draftFields)) {
       const value = state.card.draft[field.name];
@@ -2340,10 +2401,13 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     track('puzzle-complete');
     if (state.finished) {
       if (view==='full') recordScore();
-      if (view==='daily' && !state.practise && !dailyResults[state.day]) {
-        dailyResults[state.day] = {score:state.score,outcomes:[...state.outcomes]};
-        delete dailyRuns[state.day];
-        track('daily-finish');
+      if (view==='daily' && !state.practise) {
+        const key = dailyKey(state.day,state.version);
+        if (!dailyResults[key]) {
+          dailyResults[key] = dailyResult();
+          delete dailyRuns[key];
+          track('daily-finish');
+        }
       }
       track(view+'-complete');
     } else {
@@ -2603,8 +2667,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   }
   function updateTimer() {
     const timer = el('timer');
-    timer.hidden = !optionsState.timer || view==='home' || state.finished;
-    if (!timer.hidden) timer.textContent = 'Active time '+Math.floor((state.activeMs ?? 0)/1000)+'s';
+    timer.hidden = (!optionsState.timer && !(view==='daily' && state.version===2)) || view==='home' || state.finished;
+    if (!timer.hidden) timer.textContent = 'Active time '+timeLabel(Math.floor((state.activeMs ?? 0)/1000));
   }
   function updateStreak(now = new Date()) {
     const day = localDay(now);
@@ -2635,9 +2699,10 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 
   let booted = false;
   function save() {
-    const data = {fullRun,quickRun,dailyRun:dailyRun?.practise ? dailyRun : null,dailyRuns,dailyResults,deviceScores,streak,optionsState,quickPrevious,view,day:state.day};
+    const data = {fullRun,quickRun,dailyRun:dailyRun?.practise ? dailyRun : null,dailyRuns,dailyResults,deviceScores,streak,optionsState,quickPrevious,view,day:state.day,dailyVersion:state.version};
     if (window.openai?.setWidgetState) {
-      const privateContent = {version:2,...data,dailyRuns:state.day && dailyRuns[state.day] ? {[state.day]:dailyRuns[state.day]} : {}};
+      const key = dailyKey(state.day,state.version);
+      const privateContent = {version:2,...data,dailyRuns:state.day && dailyRuns[key] ? {[key]:dailyRuns[key]} : {}};
       window.openai.setWidgetState({modelContent:{mode:state.mode,challenge:view==='home' ? 'Home' : state.finished ? 'Round complete' : rules().title,solved:state.solved,points:state.score},privateContent}).catch(()=>{});
     } else storageWrite(storageKey,data);
   }
@@ -2665,8 +2730,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     if (payload?.fullRun) {
       fullRun = normalRun(payload.fullRun,[0,10,15]) ?? initial();
       quickRun = normalRun(payload.quickRun,[1]);
-      dailyRuns = Object.fromEntries(Object.entries(payload.dailyRuns ?? {}).filter(([day])=>validDay(day))
-        .map(([day,run])=>[day,normalRun(run,[3])]).filter(([,run])=>run));
+      dailyRuns = Object.fromEntries(Object.entries(payload.dailyRuns ?? {}).filter(([key])=>validDay(key.split('~')[0]))
+        .map(([key,run])=>[key,normalRun(run,[3,7])]).filter(([,run])=>run));
       dailyResults = payload.dailyResults ?? {};
       deviceScores = {...deviceScores,...payload.deviceScores};
       streak = payload.streak ?? streak;
@@ -2692,13 +2757,13 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     updateStreak();
     growthLanding();
     const link = linkedDay();
-    if (link) daily(link);
+    if (link) daily(link,false,linkedVersion(link));
     else if (payload?.view==='full' && fullRun.deck.length) activate('full',fullRun);
     else if (payload?.view==='quick' && quickRun) activate('quick',quickRun);
     else if (payload?.view==='daily' && validDay(payload.day)) {
-      dailyRun = normalRun(payload.dailyRun,[3]);
+      dailyRun = normalRun(payload.dailyRun,[3,7]);
       if (dailyRun?.practise) activate('daily',dailyRun);
-      else daily(payload.day);
+      else daily(payload.day,false,payload.dailyVersion ?? 1);
     } else activate('home');
   }
 
@@ -2749,7 +2814,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     modes:()=>activate('home'),
     resume:()=>activate('full',fullRun),
     daily:()=>daily(),
-    'daily-practice':()=>daily(state.day,true),
+    'daily-practice':()=>daily(state.day,true,state.version ?? 1),
     'share-score':()=>shareDaily(false),
     'copy-link':()=>shareDaily(true),
     usage:downloadUsage,
@@ -2818,7 +2883,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   window.addEventListener('pagehide',recordSession);
   window.setInterval(()=>{
     if (document.hidden) return;
-    if (optionsState.timer || optionsState.analytics) checkpointActive();
+    if (optionsState.timer || optionsState.analytics || (view==='daily' && state.version===2)) checkpointActive();
     updateTimer();
     const day = localDay(new Date());
     if (view==='home' && streak.day!==day) {
