@@ -9,7 +9,7 @@
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
 body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 </style>
-<meta name="mind-games-build" content="87de3e0481a9103e49e22b2728a0a6e03836796117d353dbafe6ae793625fd93">
+<meta name="mind-games-build" content="566a8cc2111b547cdffc14d21cf392036eea816d3c13a3eb80d54f9025429b84">
 </head>
 <body>
 <style>
@@ -337,7 +337,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     <section class="mg-home" id="mg-home">
       <div class="mg-masthead">
         <h1>Mind Games</h1>
-        <p>Seven puzzles. Wager on trivia, then work up to the final challenge.</p>
+        <p>Seven puzzles. Warm up, pick your trivia wager, then work up to the final challenge.</p>
       </div>
       <div class="mg-home-controls">
         <div id="mg-play-choices">
@@ -382,6 +382,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       </div>
       <div id="mg-timer" class="mg-meta" hidden></div>
       <div id="mg-progress" class="mg-progress" aria-hidden="true"></div>
+      <p id="mg-opening-progress" class="mg-meta" hidden></p>
       <article class="mg-card">
         <span id="mg-format" class="mg-format"></span>
         <h2 id="mg-title"></h2>
@@ -398,9 +399,6 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
           </div>
           <button class="mg-button mg-primary" id="mg-check" data-action="check" type="button">Check answer</button>
         </div>
-        <p id="mg-discovery" class="mg-meta" hidden><label for="mg-discovery-answer">How did you hear about Mind Games? (optional)</label>
-          <select id="mg-discovery-answer"><option value="">Choose an answer</option><option value="friend">Friend or group chat</option><option value="social">Social media</option><option value="search">Search</option><option value="other">Other</option></select>
-        </p>
       </article>
     </section>
     <section id="mg-results" class="mg-results mg-card" hidden>
@@ -433,6 +431,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       <h2 id="mg-daily-heading"></h2>
       <p class="mg-final-score"><span class="mg-meta">Final score</span><strong id="mg-daily-score"></strong></p>
       <p id="mg-daily-breakdown"></p>
+      <p id="mg-daily-goal" class="mg-meta" hidden></p>
+      <p id="mg-weekly-goal" class="mg-meta"></p>
       <p class="mg-daily-symbols" id="mg-daily-symbols"></p>
       <p class="mg-meta" id="mg-daily-note"></p>
       <div class="mg-mode-buttons">
@@ -443,6 +443,9 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       </div>
       <p id="mg-share-status" aria-live="polite"></p>
       <textarea class="mg-share-copy" id="mg-share-copy" aria-label="Share text" rows="4" readonly hidden></textarea>
+      <p id="mg-discovery" class="mg-meta" hidden><label for="mg-discovery-answer">How did you hear about Mind Games? (optional)</label>
+        <select id="mg-discovery-answer"><option value="">Choose an answer</option><option value="friend">Friend or group chat</option><option value="social">Social media</option><option value="search">Search</option><option value="other">Other</option></select>
+      </p>
     </section>
   </div>
 </div>
@@ -963,6 +966,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   let fullRun = state;
   let quickRun = null;
   let dailyRun = null;
+  let rematchRun = null;
   let view = 'home';
   let difficultyFor = null;
   let dailyRuns = {};
@@ -1616,15 +1620,15 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
        (composer,_,detail) => 'Which work by '+composer+' '+detail+'?')
   };
 
-  const pointsAvailable = () => {
+  const pointsAvailable = (extraHints = 0) => {
     const {stake,misses,hintsUsed,revealed} = state.card;
-    if (current()?.type===12) return Math.max(0,Math.floor(activeMode().points / 2 ** hintsUsed) - codePenalty()*misses);
-    return Math.floor((stake || activeMode().points) / 2 ** (misses + hintsUsed + revealed - 1));
+    if (current()?.type===12) return Math.max(0,Math.floor(activeMode().points / 2 ** (hintsUsed+extraHints)) - codePenalty()*misses);
+    return Math.floor((stake || activeMode().points) / 2 ** (misses + hintsUsed + extraHints + revealed - 1));
   };
   const wagerCategories = Object.keys(wagerBank);
   const picturePositions = ['top left','top right','bottom left','bottom right'];
   const relativePictures = ['north','east','opposite','clockwise'];
-  const wagerOptions = () => [activeMode().points/4,activeMode().points/2,activeMode().points];
+  const wagerOptions = (mode = activeMode()) => [mode.points/4,mode.points/2,mode.points];
   const dailyWager = () => view==='daily' && state.version===2;
   const wagerTierFor = index => dailyWager() ? (state.position===2 ? index : Math.min(2,index+1)) : activeMode().tier;
   const expandedWagerSlot = () => dailyWager() ? dailyWagerVariants.indexOf(current().index) : -1;
@@ -1826,6 +1830,43 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     return squares;
   }
 
+  function whiteAttacks(board,from,to) {
+    const x = chessFiles.indexOf(from[0]), y = Number(from[1]);
+    const dx = chessFiles.indexOf(to[0])-x, dy = Number(to[1])-y;
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    if (!ax && !ay) return false;
+    const piece = board[from];
+    if (piece==='P') return ax===1 && dy===1;
+    if (piece==='N') return (ax===1 && ay===2) || (ax===2 && ay===1);
+    if (piece==='K') return ax<=1 && ay<=1;
+    if (!(ax===ay ? piece==='B' || piece==='Q' : (ax===0 || ay===0) && (piece==='R' || piece==='Q'))) return false;
+    for (let i=1;i<Math.max(ax,ay);i++) {
+      if (board[chessFiles[x+i*Math.sign(dx)]+(y+i*Math.sign(dy))]) return false;
+    }
+    return true;
+  }
+
+  function chessFinishReason(position) {
+    const puzzle = chessPuzzle(position);
+    const move = puzzle.mate.find(([candidate])=>candidate===state.card.from+state.card.to) ?? puzzle.mate[0];
+    const board = chessPosition(position,{chessStep:puzzle.setup ? 1 : 0},move[0]);
+    const king = Object.keys(board).find(square=>board[square]==='k');
+    const file = chessFiles.indexOf(king[0]), rank = Number(king[1]);
+    for (const x of [file-1,file,file+1]) {
+      for (const y of [rank-1,rank,rank+1]) {
+        if (!chessFiles[x] || y<1 || y>8 || (x===file && y===rank)) continue;
+        const target = chessFiles[x]+y;
+        if (board[target] && !whitePiece(board[target])) continue;
+        const after = {...board,[target]:'k'};
+        delete after[king];
+        const defender = Object.keys(after).find(square=>whitePiece(after[square]) && whiteAttacks(after,square,target));
+        if (defender) return move[1]+' gives check, and '+target+' is covered by the white '+pieces[after[defender].toLowerCase()][1]+
+          ' on '+defender+', so the king cannot escape there.';
+      }
+    }
+    return move[1]+' gives check while Black’s own pieces block the king’s neighboring squares.';
+  }
+
   function renderChessBoard(squarePieces,from,to,interactive) {
     const description = interactive ? 'Chessboard' : 'Practice chessboard. '+Object.entries(squarePieces).map(([square,piece]) =>
       (whitePiece(piece) ? 'White ' : 'Black ')+pieces[piece.toLowerCase()][1]+' on '+square).join(', ')+'.';
@@ -1853,7 +1894,11 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       draw: ([question,answers,,tf]) => quickGroup(question,'quick',shuffle(answers)) + quickGroup(tf,'tf',['True','False']),
       check: ([,,answer,,tfAnswer]) => {
         if (!read('quick') || !read('tf')) return incomplete('Choose an answer for both questions.');
-        return judge(read('quick')===answer && read('tf')===tfAnswer,'Both answers are right.','One or both answers need another look.');
+        const quizRight = read('quick')===answer;
+        const statementRight = read('tf')===tfAnswer;
+        return judge(quizRight && statementRight,'Both answers are right.',quizRight ?
+          'The multiple-choice answer is right. Recheck the statement.' : statementRight ?
+            'The true-or-false answer is right. Recheck the first question.' : 'Recheck both answers.');
       },
       solution: ([,,answer,,tf]) => answer + ' · ' + tf
     },
@@ -1864,8 +1909,12 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
         const groups = items.split(',');
         const indexes = ['list1','list2'].map(name => groups.findIndex(group => matchesName(read(name),group)));
         if (indexes[0]>=0 && indexes[0]===indexes[1]) return incomplete('Both entries name the same item. Enter two different items.');
-        return judge(matchesName(read('recall'),answer) && indexes.every(i => i >= 0),
-          'Short answer and both list items are right.','Check the short answer and give two different list items.');
+        const recallRight = matchesName(read('recall'),answer);
+        const parts = ['short answer','first list item','second list item'];
+        const review = [!recallRight,...indexes.map(index=>index<0)].flatMap((bad,i)=>bad ? [parts[i]] : []);
+        const message = (recallRight && review.length ? 'Your short answer is right. ' : '')+
+          (review.length ? 'Recheck the '+review.join(' and the ')+'.' : '');
+        return judge(!review.length,'Short answer and both list items are right.',message);
       },
       solution: ([,answer,,items]) => answer + ' · For example, ' + items.split(',').slice(0,2).map(mainAnswer).join(' and ')
     },
@@ -1937,14 +1986,20 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
           return '<p class="mg-wager-slip"><strong>' + escape(category) + '</strong>' + (typeof state.card.category==='string' ? ' · '+difficulty : '') + ' · ' + state.card.stake + ' point wager</p>' +
             (answers ? quickGroup(question,'wager-answer',answers) : field('wager-answer',question + (letters ? ' ('+letters+' letters)' : '')));
         }
-        return prompt(dailyWager() ? 'Pick a topic and a stake. Your first miss costs the stake.' : activeMode().label+' question. A higher wager raises the reward and the cost of a first miss.') +
+        const fixed = state.rematch?.[state.position];
+        if (fixed) {
+          const tier = wagerTierFor(wagerOptions().indexOf(fixed.stake));
+          return prompt('Rematch wager: '+fixed.category+' · '+wagerDifficulties[tier]+' · '+fixed.stake+' points. Your first wrong answer subtracts the stake.');
+        }
+        return prompt(dailyWager() ? 'Pick a category and a stake, then reveal your question. Your first wrong answer subtracts the stake.' : activeMode().label+' question. A higher wager raises the reward and the cost of a first miss.') +
           options('category','Category',wagerCategories) + (dailyWager() ? '<fieldset><legend>Points to wager</legend>'+choices('stake',
             wagerOptions().map((stake,index)=>[String(stake),'<span><strong>'+stake+'</strong><small>'+wagerDifficulties[wagerTierFor(index)]+'</small></span>']),'mg-wager-picks')+'</fieldset>' :
             options('stake','Points to wager',wagerOptions().map(String)));
       },
       check: list => {
         if (state.card.category === null) {
-          const category = read('category'), stake = Number(read('stake'));
+          const fixed = state.rematch?.[state.position];
+          const category = fixed?.category ?? read('category'), stake = fixed?.stake ?? Number(read('stake'));
           if (!Object.hasOwn(wagerBank,category) || !wagerOptions().includes(stake)) return incomplete('Choose a category and a wager first.');
           state.card.category = category;
           state.card.stake = stake;
@@ -1980,8 +2035,8 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       check: data => {
         const {entries,grid} = crossword(data);
         if (!grid.filter(Boolean).every(id => /^[a-z]$/i.test(read(id)))) return incomplete('Enter one letter in every square.');
-        return judge(entries.every(([,,answer,names]) => matches(names.map(read).join(''),answer)),
-          'All the words cross correctly.','Check the clues and the letters where the words cross.');
+        const firstWrong = entries.find(([,,answer,names]) => !matches(names.map(read).join(''),answer));
+        return judge(!firstWrong,'All the words cross correctly.','Recheck '+firstWrong?.[0]+' and the letters it shares with the other words.');
       },
       solution: data => crossword(data).entries.map(([label,,answer]) => label+' '+answer).join(' · ')
     },
@@ -2662,12 +2717,38 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     return deck;
   }
 
-  function daily(day = todayDaily(),practise = false,version = dailyVersion(day)) {
+  function validWagers(wagers,deck) {
+    return Object.fromEntries(Object.entries(wagers ?? {}).filter(([position,choice]) => {
+      const item = deck[Number(position)];
+      return /^\d+$/.test(position) && item?.type===5 && item.mode &&
+        Object.hasOwn(wagerBank,choice?.category) && wagerOptions(modes[item.mode]).includes(choice.stake);
+    }));
+  }
+
+  function linkedWagers(day,version) {
+    const raw = new URLSearchParams(location.search).get('w');
+    if (version!==2 || !raw || raw.length>120) return null;
+    const entries = raw.split(',').map(item => /^(\d):([A-Za-z]+):(\d{1,3})$/.exec(item));
+    if (entries.some(entry=>!entry)) return null;
+    const choices = validWagers(Object.fromEntries(entries.map(([,position,category,stake]) =>
+      [Number(position)-1,{category,stake:Number(stake)}])),dailyDeck(day,version));
+    return Object.keys(choices).length===entries.length ? choices : null;
+  }
+
+  function daily(day = todayDaily(),practise = false,version = dailyVersion(day),rematch = null) {
     if (!validDay(day)) return;
+    if (rematch && !practise) {
+      const same = rematchRun?.day===day && rematchRun.version===version &&
+        JSON.stringify(rematchRun.rematch)===JSON.stringify(rematch);
+      if (!same) rematchRun = {...newRun('easy',dailyDeck(day,version)),day,version,rematch};
+      dailyRun = rematchRun;
+      activate('daily',dailyRun);
+      return;
+    }
     const key = dailyKey(day,version);
     const existing = dailyRuns[key];
     const result = dailyResults[key];
-    dailyRun = !practise && existing ? existing : {...newRun('easy',dailyDeck(day,version)),day,practise,version};
+    dailyRun = !practise && existing ? existing : {...newRun('easy',dailyDeck(day,version)),day,practise,version,rematch};
     if (!practise && result) Object.assign(dailyRun,result,{finished:true});
     else if (!practise) dailyRuns[key] = dailyRun;
     activate('daily',dailyRun);
@@ -2682,7 +2763,8 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
   }
 
   function updateProgress() {
-    const heading = view==='full' ? activeMode().label : view==='quick' ? 'Quick Play · '+activeMode().label : 'Daily #'+challengeNumber(state.day);
+    const heading = view==='full' ? activeMode().label : view==='quick' ? 'Quick Play · '+activeMode().label :
+      (state.rematch ? 'Daily rematch #' : 'Daily #')+challengeNumber(state.day);
     const progress = ' · Puzzle '+(state.position+1)+(state.unlimited ? '' : ' of '+state.deck.length);
     const label = heading+progress+(view==='quick' ? '' : ' · Score '+state.score);
     el('finish-run').hidden = !state.unlimited;
@@ -2691,6 +2773,10 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     const difficulty = view==='daily' && state.version===2 ? ' · '+activeMode().label : '';
     el('progress-label').textContent = (state.feedback?.complete || choosingWager || view==='quick' ? label :
       label+' · '+pointsAvailable()+' pts available')+difficulty;
+    const opening = el('opening-progress');
+    opening.hidden = view!=='daily' || state.deck.length!==7 || state.position>3;
+    const openingComplete = state.position===3 || (state.position===2 && state.feedback?.complete);
+    opening.textContent = openingComplete ? 'Opening three complete · 4 to go' : 'Opening three · Goal: solve 5 of 7';
   }
 
   let clipStep = 0;
@@ -2773,6 +2859,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     const pointsText = feedback?.solved && Number.isFinite(award) ? '+'+award+' '+(award===1 ? 'point' : 'points') : '';
     if (popup.textContent!==pointsText) popup.textContent = pointsText;
     const details = el('solution');
+    if (details.hidden && feedback?.complete) details.open = true;
     details.hidden = !feedback?.complete;
     if (!feedback?.complete) details.open = false;
     el('explanation').textContent = feedback?.complete ? explainSolution(current().type,variant()) : '';
@@ -2797,7 +2884,9 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     const used = state.card.hintsUsed;
     hintButton.hidden = !hintAvailable();
     hintButton.disabled = used>=4;
-    hintButton.textContent = ['Hint','Next hint','Next hint','Show solution','Solution shown'][used];
+    const hintCost = pointsAvailable()-pointsAvailable(1);
+    hintButton.textContent = ['Hint','Next hint','Next hint','Show solution','Solution shown'][used]+
+      (used<4 ? (hintCost ? ' (−'+hintCost+' pts)' : ' (free)') : '');
     if (complete) task.querySelectorAll('input,button,select').forEach(input => { input.disabled = true; });
   }
 
@@ -2840,33 +2929,46 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
 
   function dailyResult(forShare = false) {
     const saved = dailyResults[dailyKey(state.day,state.version)];
-    if (saved && (!state.practise || forShare)) return saved;
+    if (!state.rematch && saved && (!state.practise || forShare)) return saved;
     const outcomes = state.outcomes ?? [];
     if (state.version!==2) return {score:state.score,outcomes};
     const activeSeconds = Math.floor(state.activeMs/1000);
     const speed = Math.max(0,1-Math.max(0,activeSeconds-120)/480);
     const timeBonus = Math.floor(120*speed*outcomes.filter(Boolean).length/state.deck.length);
-    return {score:state.score+timeBonus,puzzlePoints:state.score,timeBonus,activeSeconds,outcomes:[...outcomes]};
+    return {score:state.score+timeBonus,puzzlePoints:state.score,timeBonus,activeSeconds,outcomes:[...outcomes],
+      wagers:state.wagers ?? {},recoveries:state.recoveries ?? 0};
   }
   const timeLabel = seconds => Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s';
 
   const scoreSymbols = outcomes => outcomes.map(solved => solved ? '🟩' : '⬜').join('');
-  const challengeLink = day => {
+  function weeklyDailies(today = todayDaily()) {
+    const date = new Date(today+'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
+    const monday = date.toISOString().slice(0,10);
+    return new Set(Object.keys(dailyResults).map(key=>key.split('~')[0])
+      .filter(day=>day>=monday && validDay(day,today))).size;
+  }
+
+  const challengeLink = (day,wagers) => {
     const link = new URL(canonical);
     link.searchParams.set('daily',day);
     if (state.version===2) link.searchParams.set('v','2');
     link.searchParams.set('via','invite');
+    const picks = Object.entries(validWagers(wagers,state.deck)).map(([position,{category,stake}]) =>
+      (Number(position)+1)+':'+category+':'+stake);
+    if (picks.length) link.searchParams.set('w',picks.join(','));
     const first = optionsState.analytics && storageRead(growthKey)?.first;
     if (first && daysSince(first.day)<=7) link.searchParams.set('cohort',first.day);
     return link.href;
   };
 
   async function shareDaily(copyLink) {
-    const {score,outcomes,activeSeconds} = dailyResult(true);
+    const {score,outcomes,activeSeconds,wagers} = dailyResult(true);
     const title = 'Mind Games Daily #'+challengeNumber(state.day);
-    const link = challengeLink(state.day);
+    const link = challengeLink(state.day,wagers);
     const time = activeSeconds===undefined ? '' : ' in '+timeLabel(activeSeconds);
-    const text = copyLink ? link : 'Can you beat my '+score+' points'+time+' on '+title+'?\n'+scoreSymbols(outcomes)+'\n'+link;
+    const sameWagers = new URL(link).searchParams.has('w') ? ' Try my wager picks.' : '';
+    const text = copyLink ? link : 'Can you beat my '+score+' points'+time+' on '+title+'?'+sameWagers+'\n'+scoreSymbols(outcomes)+'\n'+link;
     try {
       if (!copyLink && typeof navigator.share==='function') await navigator.share({title,text});
       else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
@@ -2940,15 +3042,24 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
         el('quick-heading').textContent = state.solved ? 'Quick puzzle solved' : 'Quick puzzle complete';
         el('quick-summary').textContent = 'Today’s Daily is ready when you are.';
       } else {
-        const {score,outcomes,puzzlePoints,timeBonus,activeSeconds} = dailyResult();
-        el('daily-heading').textContent = 'Daily challenge #'+challengeNumber(state.day);
+        const {score,outcomes,puzzlePoints,timeBonus,activeSeconds,recoveries} = dailyResult();
+        el('daily-heading').textContent = (state.rematch ? 'Daily rematch #' : 'Daily challenge #')+challengeNumber(state.day);
         el('daily-score').textContent = score.toLocaleString();
-        const solved = outcomes.filter(Boolean).length+' of '+outcomes.length+' solved';
+        const solvedCount = outcomes.filter(Boolean).length;
+        const solved = solvedCount+' of '+outcomes.length+' solved';
         el('daily-breakdown').textContent = activeSeconds===undefined ? solved :
           solved+' · '+puzzlePoints+' puzzle points · +'+timeBonus+' time bonus · '+timeLabel(activeSeconds)+' active';
         el('daily-symbols').textContent = scoreSymbols(outcomes);
         el('daily-symbols').setAttribute('aria-label',outcomes.map(solved => solved ? 'Solved' : 'Skipped').join(', '));
-        el('daily-note').textContent = state.practise ? 'Practice complete.' : 'Your first result is saved on this device.';
+        el('daily-note').textContent = state.practise ? 'Practice complete.' :
+          state.rematch ? 'Your rematch result is saved on this device.' : 'Your first result is saved on this device.';
+        el('daily-goal').hidden = outcomes.length!==7;
+        el('daily-goal').textContent = (solvedCount>=5 ? 'Daily goal reached · 5 or more solved' : 'Daily goal · '+solvedCount+' of 5 solved')+
+          (recoveries ? ' · '+recoveries+' solved after a retry or help' : '');
+        const weekly = weeklyDailies();
+        el('weekly-goal').textContent = weekly>=3 ? 'Weekly goal reached · '+weekly+' Dailies finished' :
+          weekly+' of 3 Dailies finished this week';
+        el('discovery').hidden = state.practise || !optionsState.analytics || !onPublicDemo() || Boolean(storageRead(growthKey)?.seen?.discovery);
         el('share-status').textContent = '';
         el('share-copy').hidden = true;
       }
@@ -2983,7 +3094,9 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     const {type} = current();
     const game = games[type];
     const data = variant();
+    const revealingWager = type===5 && state.card.category===null;
     const result = game.check(data);
+    if (!result.incomplete && !revealingWager) track('answer-attempt');
     if (!result.solved) track(result.incomplete ? 'incomplete' : result.redraw ? 'stage-complete' : 'incorrect');
     if (result.redraw) {
       state.feedback = null;
@@ -2997,6 +3110,9 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       state.feedback = {text:result.text,kind:'ok',complete:true,solved:true,award};
       state.score += award;
       state.solved++;
+      if (view==='daily' && (state.card.misses || state.card.hintsUsed || state.card.revealed>1)) {
+        state.recoveries = (state.recoveries ?? 0)+1;
+      }
       if (type===14) render();
       track('correct');
     } else if (result.incomplete) {
@@ -3036,7 +3152,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
 
   function skip() {
     track('skip');
-    state.feedback = {text:'Puzzle skipped. Open “Why this works” to see the solution.',kind:'ok',complete:true,solved:false};
+    state.feedback = {text:'Puzzle skipped.',kind:'ok',complete:true,solved:false};
     updateProgress();
     drawFeedback();
     drawActions();
@@ -3048,13 +3164,17 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     if (state.finished || !state.feedback?.complete) return;
     closeClip();
     endTimingScope();
+    if (view==='daily' && current().type===5 && typeof state.card.category==='string') {
+      state.wagers ??= {};
+      state.wagers[state.position] = {category:state.card.category,stake:state.card.stake};
+    }
     state.outcomes ??= [];
     state.outcomes.push(Boolean(state.feedback.solved));
     state.finished = lastPuzzle();
     track('puzzle-complete');
     if (state.finished) {
       if (view==='full') recordScore();
-      if (view==='daily' && !state.practise) {
+      if (view==='daily' && !state.practise && !state.rematch) {
         const key = dailyKey(state.day,state.version);
         if (!dailyResults[key]) {
           dailyResults[key] = dailyResult();
@@ -3143,13 +3263,18 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     const solution = games[type].solution(data);
     if (!solution) return 'Choose and reveal a wager question to see its answer.';
     const reason = [
-      () => 'The multiple-choice answer fits the first question. The second answer judges the statement as written.',
+      () => data[5] ?? 'The statement “'+data[3]+'” is '+data[4].toLowerCase()+'.',
       () => 'The first answer fits the question, and each example in the list belongs to the requested category.',
       () => 'The picture satisfies the clue. The shuffled caption does not affect the answer.',
       () => 'The events happened in that order. The last number answers the year question.',
-      () => data[0].join(' '),
-      () => 'The answer fits the category and the specific wording of the question.',
-      () => 'Each answer fits its clue and uses the same letters where the words cross.',
+      () => 'The last clue ties the answer to a familiar meaning: '+data[0].at(-1),
+      () => 'This was the '+wagerQuestion(data)[0]+' question: '+wagerQuestion(data)[1],
+      () => {
+        const [across,down] = crossword(data).entries;
+        const shared = across[3].find(name=>down[3].includes(name));
+        return '“'+across[2]+'” fits “'+across[1].replace(/\s*\(\d+\)\.?$/,'')+'” and shares '+
+          across[2][across[3].indexOf(shared)]+' with '+down[2]+'.';
+      },
       () => 'Every neighboring pair changes exactly one letter, and all five words are different.',
       () => 'Each row, column, and outlined box contains the digits 1 through 4 once.',
       () => 'The digits add to the row and column clues with no repeats in either.',
@@ -3157,7 +3282,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       () => 'Count the uninterrupted runs of filled squares in each row and column to check the clues.',
       () => 'A guess with these three digits in this order has three in place and zero elsewhere.',
       () => 'Extract each numbered letter and join the letters in clue order to get the final answer.',
-      () => 'On the finishing move, the black king is in check and cannot escape, block it, or capture the checking piece.'
+      () => chessFinishReason(data)
     ][type]();
     return 'Solution — '+solution+'. '+reason;
   }
@@ -3219,20 +3344,27 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
   }
 
   function growthProgress(action) {
-    if (!['puzzle-open','correct','incorrect','daily-finish','quick-complete','full-complete'].includes(action) || view==='home' || state.practise) return;
+    if (!['puzzle-open','correct','answer-attempt','daily-finish','daily-complete','quick-complete','full-complete'].includes(action) ||
+        view==='home' || state.practise) return;
     const mode = view==='daily' ? 'daily' : view+'-'+state.mode;
     const source = entrySource;
     const group = source+':'+mode;
     const position = state.position;
     const invited = view==='daily' && state.day===dailyInvite?.day ? dailyInvite : null;
-    const run = state;
+    const rematch = Boolean(state.rematch);
+    const engagementDay = view==='daily' && state.deck.length===7 && !rematch ? state.day : null;
     updateGrowth((ledger,once,today,messages)=>{
-      if (action==='puzzle-open') {
+      if (action==='puzzle-open' && !rematch) {
         once('start:'+today+':'+group,'start',group);
         if (ledger.first && daysSince(ledger.first.day)===1) once('return:'+today,'return',ledger.first.source);
+        if (engagementDay) {
+          once('daily-start:'+engagementDay,'daily-start',engagementDay);
+          if (position>=2) once('daily-three:'+engagementDay,'daily-three',engagementDay);
+        }
       }
-      if (action.endsWith('-complete') || action==='daily-finish') once('complete:'+today+':'+group,'complete',group);
-      if (invited && (action==='correct' || action==='incorrect')) once('invite-play:'+invited.day,'invite-play','daily');
+      if (!rematch && (action.endsWith('-complete') || action==='daily-finish')) once('complete:'+today+':'+group,'complete',group);
+      if (action==='daily-finish' && engagementDay) once('daily-finish:'+engagementDay,'daily-finish',engagementDay);
+      if (invited && action==='answer-attempt') once('invite-play:'+invited.day,'invite-play','daily');
       if (action!=='correct') return;
       if (position===0) once('solve:'+today+':'+group,'solve',group);
       if (invited) once('invite-solve:'+invited.day,'invite-solve','daily');
@@ -3240,9 +3372,6 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       ledger.first = {day:today,source};
       messages.push(['activate',source]);
       if (invited?.cohort && daysSince(invited.cohort)<=7) messages.push(['refer',invited.cohort]);
-      return () => {
-        if (state===run && state.position===position && !state.finished && state.feedback?.solved) el('discovery').hidden = false;
-      };
     });
   }
 
@@ -3353,7 +3482,8 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
 
   let booted = false;
   function save() {
-    const data = {fullRun,quickRun,dailyRun:dailyRun?.practise ? dailyRun : null,dailyRuns,dailyResults,deviceScores,streak,optionsState,quickPrevious,view,day:state.day,dailyVersion:state.version};
+    const data = {fullRun,quickRun,dailyRun:dailyRun?.practise ? dailyRun : null,rematchRun,dailyRuns,dailyResults,
+      deviceScores,streak,optionsState,quickPrevious,view,day:state.day,dailyVersion:state.version,viewRematch:Boolean(state.rematch)};
     if (window.openai?.setWidgetState) {
       const key = dailyKey(state.day,state.version);
       const privateContent = {version:2,...data,dailyRuns:state.day && dailyRuns[key] ? {[key]:dailyRuns[key]} : {}};
@@ -3387,6 +3517,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       dailyRuns = Object.fromEntries(Object.entries(payload.dailyRuns ?? {}).filter(([key])=>validDay(key.split('~')[0]))
         .map(([key,run])=>[key,normalRun(run,[3,7])]).filter(([,run])=>run));
       dailyResults = payload.dailyResults ?? {};
+      rematchRun = validDay(payload.rematchRun?.day) ? normalRun(payload.rematchRun,[7]) : null;
       deviceScores = {...deviceScores,...payload.deviceScores};
       streak = payload.streak ?? streak;
       optionsState = {...optionsState,...payload.optionsState};
@@ -3411,12 +3542,16 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     updateStreak();
     growthLanding();
     const link = linkedDay();
-    if (link) daily(link,false,linkedVersion(link));
+    if (link) {
+      const version = linkedVersion(link);
+      daily(link,false,version,linkedWagers(link,version));
+    }
     else if (payload?.view==='full' && fullRun.deck.length) activate('full',fullRun);
     else if (payload?.view==='quick' && quickRun) activate('quick',quickRun);
     else if (payload?.view==='daily' && validDay(payload.day)) {
       dailyRun = normalRun(payload.dailyRun,[3,7]);
       if (dailyRun?.practise) activate('daily',dailyRun);
+      else if (payload.viewRematch && rematchRun?.rematch) activate('daily',rematchRun);
       else daily(payload.day,false,payload.dailyVersion ?? 1);
     } else activate('home');
   }
@@ -3468,7 +3603,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     modes:()=>activate('home'),
     resume:()=>activate('full',fullRun),
     daily:()=>daily(),
-    'daily-practice':()=>daily(state.day,true,state.version ?? 1),
+    'daily-practice':()=>daily(state.day,true,state.version ?? 1,state.rematch),
     'share-score':()=>shareDaily(false),
     'copy-link':()=>shareDaily(true),
     usage:downloadUsage,
