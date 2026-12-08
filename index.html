@@ -9,7 +9,7 @@
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
 body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 </style>
-<meta name="mind-games-build" content="45b4cb809c69731cf72f78917f264e7c1ecedc83846780828f118643d6bbcc94">
+<meta name="mind-games-build" content="87de3e0481a9103e49e22b2728a0a6e03836796117d353dbafe6ae793625fd93">
 </head>
 <body>
 <style>
@@ -1219,6 +1219,403 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       ]
     ]
   };
+  // Keep the Daily question pools separate from the saved Play Now and legacy Daily pools.
+  const dailyExpandedStart = '2026-12-10';
+  const dailyWagerPairs = (rows,first,last) => rows.trim().split('\n').map(line => {
+    const [left,right,detail,followup] = line.split(';');
+    const answer = value => value.split('|')[0];
+    return [[first(answer(left),answer(right),detail,followup),left],
+      [last(answer(left),answer(right),detail,followup),right]];
+  });
+
+  const dailyWagerCards = {
+    Nature: dailyWagerPairs(`
+Lion;Panthera;Panthera leo;big cat often known for a mane
+Tiger;Panthera;Panthera tigris;striped big cat
+Gray wolf|grey wolf|wolf;Canis;Canis lupus;wild canine sometimes seen in a pack
+Red fox|fox;Vulpes;Vulpes vulpes;fox often depicted with an orange coat and a white-tipped tail
+Brown bear|grizzly bear|grizzly;Ursus;Ursus arctos;bear of which the grizzly is a North American form
+Giant panda|panda;Ailuropoda;Ailuropoda melanoleuca;black-and-white relative of bears known for eating bamboo
+Meerkat;Suricata;Suricata suricatta;African mongoose that often stands upright to keep watch
+Cheetah;Acinonyx;Acinonyx jubatus;spotted felid famous for its sprint speed
+Sloth bear;Melursus;Melursus ursinus;bear with a shaggy coat that often feeds on termites
+American bison|bison|buffalo;Bison;Bison bison;large North American grazer also known as a buffalo
+African bush elephant|African savanna elephant|African savannah elephant;Loxodonta;Loxodonta africana;large African elephant of open grasslands
+Asian elephant|Asiatic elephant;Elephas;Elephas maximus;elephant native to Asia
+Hippopotamus|hippo|common hippopotamus;Hippopotamus;Hippopotamus amphibius;large semiaquatic herbivore often seen in African rivers
+Platypus|duck billed platypus;Ornithorhynchus;Ornithorhynchus anatinus;egg-laying mammal with a ducklike bill
+Koala;Phascolarctos;Phascolarctos cinereus;marsupial that commonly feeds on eucalyptus leaves
+Red kangaroo;Osphranter|Macropus;Osphranter rufus;large kangaroo whose name refers to the male’s reddish coat
+Raccoon|common raccoon;Procyon;Procyon lotor;mammal with a masklike marking and a ringed tail
+Common wombat|bare nosed wombat|wombat;Vombatus;Vombatus ursinus;burrowing Australian marsupial also called bare-nosed
+Tasmanian devil;Sarcophilus;Sarcophilus harrisii;stocky carnivorous marsupial associated with Tasmania
+Mountain gorilla;Gorilla;Gorilla beringei beringei;highland subspecies of the eastern gorilla
+Chimpanzee|common chimpanzee|chimp;Pan;Pan troglodytes;great ape also known as the common chimp
+Bonobo|pygmy chimpanzee;Pan;Pan paniscus;great ape of the Congo basin formerly called a pygmy chimpanzee
+Moose|elk;Alces;Alces alces;large deer whose males often have flattened antlers
+White tailed deer|whitetail deer|whitetail;Odocoileus;Odocoileus virginianus;American deer named for the underside of its tail
+Reindeer|caribou;Rangifer;Rangifer tarandus;northern deer also known as caribou
+European rabbit|common rabbit|rabbit;Oryctolagus;Oryctolagus cuniculus;rabbit native to southwestern Europe and the ancestor of domestic rabbits
+Alpaca;Lama|Vicugna;Lama pacos;domesticated Andean camelid raised for fleece
+Llama;Lama;Lama glama;Andean camelid often trained to carry loads
+Emu;Dromaius;Dromaius novaehollandiae;tall flightless bird native to Australia
+Common ostrich|ostrich;Struthio;Struthio camelus;large African flightless bird that is closely related to the Somali ostrich
+Barn owl|western barn owl;Tyto;Tyto alba;owl with a pale heart-shaped face
+Bald eagle;Haliaeetus;Haliaeetus leucocephalus;North American bird of prey with a white head in adulthood
+    `, (_,__,scientific,cue) => 'Which '+cue+' has the scientific name '+scientific+'?',
+       (name) => 'What is the genus of the '+name.toLowerCase()+'?'),
+    Science: dailyWagerPairs(`
+Hydrogen;H
+Helium;He
+Lithium;Li
+Boron;B
+Carbon;C
+Nitrogen;N
+Oxygen;O
+Fluorine;F
+Neon;Ne
+Sodium;Na
+Magnesium;Mg
+Aluminium|aluminum;Al
+Silicon;Si
+Phosphorus;P
+Sulfur|sulphur;S
+Chlorine;Cl
+Argon;Ar
+Potassium;K
+Calcium;Ca
+Chromium;Cr
+Manganese;Mn
+Iron;Fe
+Cobalt;Co
+Nickel;Ni
+Copper;Cu
+Zinc;Zn
+Bromine;Br
+Silver;Ag
+Tin;Sn
+Iodine;I
+Gold;Au
+Mercury;Hg
+    `, (_,symbol) => 'Which element has the chemical symbol '+symbol+'?',
+       (element) => 'What is the chemical symbol for '+element.toLowerCase()+'?'),
+    Arts: dailyWagerPairs(`
+Leonardo da Vinci|Leonardo|da Vinci;Mona Lisa|La Gioconda|La Joconde;features a sitter with an enigmatic smile and hangs in the Louvre
+Vincent van Gogh|Van Gogh;The Starry Night|Starry Night;shows a swirling night sky over a village with a cypress in the foreground
+Edvard Munch|Munch;The Scream|Scream;places a distressed figure on a bridge beneath a red sky
+Grant Wood|Wood;American Gothic;shows a pitchfork in front of a house with a pointed window
+Salvador Dalí|Dali|Salvador Dali;The Persistence of Memory|Persistence of Memory;depicts soft watches draped over hard surfaces
+Sandro Botticelli|Botticelli;The Birth of Venus|Birth of Venus;shows its central figure arriving on a seashell
+Johannes Vermeer|Vermeer;Girl with a Pearl Earring|The Girl with a Pearl Earring;shows a girl looking over her shoulder in a blue-and-yellow head wrap
+Jacques-Louis David|Jacques Louis David|David;The Death of Marat|Death of Marat;shows a French revolutionary dead in a bathtub
+Eugène Delacroix|Eugene Delacroix|Delacroix;Liberty Leading the People;shows an allegorical figure carrying the French tricolor over a barricade
+Rembrandt van Rijn|Rembrandt;The Night Watch|Night Watch;depicts Captain Frans Banninck Cocq and his civic guard
+Gustav Klimt|Klimt;The Kiss|Kiss;wraps an embracing couple in glittering gold patterns
+René Magritte|Rene Magritte|Magritte;The Son of Man|Son of Man;shows a green apple floating in front of a bowler-hatted man's face
+Pablo Picasso|Picasso;Guernica;responds to the bombing of a Basque town in a large monochrome composition
+Edward Hopper|Hopper;Nighthawks;shows a nearly empty late-night diner seen from the street
+James McNeill Whistler|Whistler;Whistler’s Mother|Whistlers Mother|Arrangement in Grey and Black No 1;shows a seated woman in profile against a gray wall
+Claude Monet|Monet;Impression, Sunrise|Impression Sunrise;depicts the port of Le Havre with a small orange sun
+Georges Seurat|Seurat;A Sunday on La Grande Jatte|A Sunday Afternoon on the Island of La Grande Jatte|Sunday Afternoon on the Island of La Grande Jatte;arranges parkgoers using small dots of color
+Henri Matisse|Matisse;The Red Studio|Red Studio|L’Atelier Rouge;shows the artist’s paintings and furniture in a room flooded with red
+Jean-Honoré Fragonard|Jean Honore Fragonard|Fragonard;The Swing|Swing;shows a woman kicking off a shoe above a hidden observer
+John Everett Millais|Millais;Ophelia;shows a character from Hamlet floating amid flowers
+Caspar David Friedrich|Friedrich;Wanderer above the Sea of Fog|The Wanderer above the Sea of Fog;shows a figure seen from behind, looking out over mist
+Thomas Gainsborough|Gainsborough;The Blue Boy|Blue Boy;portrays a boy wearing a blue satin costume
+Pieter Bruegel the Elder|Pieter Bruegel|Bruegel|Brueghel;Hunters in the Snow|The Hunters in the Snow;shows men and dogs returning to a snowy village
+Hieronymus Bosch|Bosch;The Garden of Earthly Delights|Garden of Earthly Delights;is a triptych filled with fantastical creatures, giant fruit, and scenes of paradise and torment
+Utagawa Hiroshige|Hiroshige;Sudden Shower over Shin-Ōhashi Bridge and Atake|Sudden Shower over Shin Ohashi Bridge and Atake|Sudden Shower over the Great Bridge Near Atake|Sudden Shower;shows people hurrying across a bridge beneath diagonal lines of rain
+Katsushika Hokusai|Hokusai;The Great Wave off Kanagawa|Great Wave off Kanagawa|The Great Wave|Great Wave;shows boats dwarfed by a breaking wave with Mount Fuji in the distance
+Francisco Goya|Francisco de Goya|Goya;The Third of May 1808|Third of May 1808|The 3rd of May 1808;shows a man in white facing a firing squad near Madrid
+John Constable|Constable;The Hay Wain|Hay Wain;shows a farm wagon in water beside a cottage in Suffolk
+J. M. W. Turner|JMW Turner|William Turner|Turner;The Fighting Temeraire|Fighting Temeraire;shows an old warship being towed toward its final berth
+Jean-François Millet|Jean Francois Millet|Millet;The Gleaners|Gleaners;shows three women gathering leftover grain after a harvest
+Édouard Manet|Edouard Manet|Manet;A Bar at the Folies-Bergère|Bar at the Folies Bergere;shows a barmaid facing the viewer with a large mirror behind her
+Diego Velázquez|Diego Velazquez|Velazquez;Las Meninas|The Maids of Honour|The Maids of Honor;includes the young Infanta Margarita and the painter beside a large canvas
+    `, (_,work) => 'Who created the artwork “'+work+'”?',
+       (artist,_,detail) => 'Which work by '+artist+' '+detail+'?'),
+    Space: dailyWagerPairs(`
+Andromeda;Chained Maiden|Princess Andromeda|Princess
+Aquarius;Water Bearer|Water Carrier
+Aquila;Eagle
+Aries;Ram
+Auriga;Charioteer
+Boötes|Bootes;Herdsman|Herdsman constellation|Plowman
+Cancer;Crab
+Canis Major;Great Dog|Greater Dog|Big Dog
+Canis Minor;Little Dog|Lesser Dog|Small Dog
+Capricornus|Capricorn;Sea Goat|Goat Fish
+Cassiopeia;Seated Queen|Queen|Queen Cassiopeia
+Centaurus;Centaur
+Cepheus;King Cepheus|King
+Cetus;Sea Monster|Whale
+Columba;Dove
+Corona Borealis;Northern Crown|North Crown
+Corvus;Crow|Raven
+Cygnus;Swan
+Delphinus;Dolphin
+Draco;Dragon
+Equuleus;Little Horse|Foal
+Gemini;Twins
+Grus;Crane
+Lepus;Hare
+Libra;Scales|Balance|Weighing Scales
+Lupus;Wolf
+Lyra;Lyre|Harp
+Monoceros;Unicorn
+Orion;Hunter
+Pavo;Peacock
+Sagitta;Arrow
+Taurus;Bull
+    `, (_,figure) => 'Which constellation represents the '+figure.toLowerCase()+'?',
+       (name) => 'What figure does the constellation '+name+' traditionally represent?'),
+    Games: dailyWagerPairs(`
+Chess;castling|castle;the move that repositions the king and a rook together
+Go;atari|in atari;the situation when a stone or connected group has just one liberty left
+Backgammon;bar|the bar;the strip where hit checkers wait before reentering
+Scrabble;bingo;the play that earns a 50-point bonus for using all seven tiles from your rack
+Monopoly;Free Parking;the space between New York Avenue and Kentucky Avenue on the classic US board
+Risk;Australia;the continent made up of Indonesia, New Guinea, Western Australia and Eastern Australia
+Clue|Cluedo;study;the room with a secret passage to the kitchen on the classic board
+Connect Four|Connect 4;diagonal;the slanted direction in which four dropped discs can line up to win
+Battleship|Battle Ship;carrier|aircraft carrier;the standard fleet’s five-hole ship
+Yahtzee;full house;the scoring pattern made of three of one number and two of another
+Cribbage;crib|the crib;the dealer’s extra hand created from discarded cards
+Bridge|Contract Bridge;dummy|the dummy;the declarer’s partner whose cards are laid face up
+Poker|Five Card Poker;flush;the five-card hand with all cards of one suit and ranks that are not consecutive
+Hearts;shooting the moon|shoot the moon;the feat of taking every heart and the queen of spades
+Euchre;right bower;the jack of the trump suit and the highest trump
+Pinochle;pinochle|a pinochle;the meld consisting of the queen of spades and the jack of diamonds
+Gin Rummy|Gin;deadwood;the unmatched cards that do not belong to a run or set
+Blackjack|Twenty-one|21;soft seventeen|soft 17;the hand worth 17 in which an ace is counted as 11
+Bocce|Bocce Ball;pallino|jack;the small target ball players roll their larger balls toward
+Croquet;wicket|hoop;the wire gate a player tries to send their ball through
+Curling;button|the button;the very center of the target rings
+Bowling|Ten-pin Bowling|Ten Pin Bowling;spare;knocking down all ten pins over both rolls of a frame
+Darts|501;double out|double-out;the finish rule that requires your last dart to land in a double
+Boggle;cube|letter cube|die|dice|letter die;the individual lettered piece that tumbles before the word hunt starts
+Othello|Reversi;disc|disk;the two-sided piece that is flipped when captured
+Checkers|Draughts|American Checkers;king|crowned checker;the checker promoted when it reaches the far row
+Mahjong|Mah-jongg;pung|pong|pon;the three-tile meld of identical tiles
+Dominoes;double|doublet;the tile that shows the same number of pips on both ends
+Catan|Settlers of Catan|The Settlers of Catan;robber|the robber;the piece moved when a seven is rolled
+Carcassonne;meeple|follower;the person-shaped wooden piece placed to claim a feature
+Ticket to Ride;locomotive|wild card|wild;the multicolored train card that can stand in for another color
+Mastermind;codebreaker|code breaker;the player who guesses the hidden pattern of colored pegs
+    `, (_,__,detail) => 'In which game would you find '+detail+'?',
+       (game,_,detail) => 'In '+game+', what is the term for '+detail+'?'),
+    Geography: dailyWagerPairs(`
+Canada;Ottawa
+Australia;Canberra
+New Zealand;Wellington
+Japan;Tokyo
+South Korea|Republic of Korea|Korea;Seoul
+Thailand;Bangkok|Krung Thep Maha Nakhon
+Vietnam|Viet Nam;Hanoi|Ha Noi
+Philippines|The Philippines;Manila
+Mongolia;Ulaanbaatar|Ulan Bator|Ulanbaatar
+Nepal;Kathmandu|Katmandu
+India;New Delhi|Delhi
+Pakistan;Islamabad
+Bangladesh;Dhaka|Dacca
+Kenya;Nairobi
+Ethiopia;Addis Ababa
+Ghana;Accra
+Senegal;Dakar
+Morocco;Rabat
+Argentina;Buenos Aires
+Chile;Santiago|Santiago de Chile
+Peru;Lima
+Colombia;Bogotá|Bogota
+Uruguay;Montevideo
+Paraguay;Asunción|Asuncion
+Ecuador;Quito
+Portugal;Lisbon|Lisboa
+Finland;Helsinki
+Norway;Oslo
+Iceland;Reykjavík|Reykjavik
+Czechia|Czech Republic|The Czech Republic;Prague|Praha
+Hungary;Budapest
+Greece|Hellas;Athens|Athina
+    `, (_,capital) => capital+' is the capital of which country?',
+       (country) => 'What is the capital of '+country+'?'),
+    Food: dailyWagerPairs(`
+Hummus;chickpeas|chickpea|garbanzo beans;Levantine dip with tahini and lemon;legume
+Guacamole;avocado|avocados;Mexican dip often made with lime and cilantro;creamy green fruit
+Tzatziki;cucumber|cucumbers;Greek yogurt dip often flavored with garlic and dill;vegetable commonly grated into it
+Baba ganoush|baba ghanoush|baba ghanouj;eggplant|aubergine;smoky Levantine dip usually made with tahini;vegetable typically roasted over a flame before mixing
+Marzipan;almonds|almond;confection made from ground nuts and sugar;nut traditionally ground into the paste
+Praline|pecan praline;pecans|pecan;New Orleans candy with nuts in a sugary, creamy base;nut most associated with the New Orleans version
+Tiramisu;mascarpone;Italian layered dessert with coffee-soaked ladyfingers;soft Italian cheese
+Panna cotta|pannacotta;gelatin|gelatine;Italian chilled dessert made from sweetened cream set in a mold;traditional setting agent
+Crème brûlée|creme brulee;sugar;French custard dessert with a crackly burnt topping;ingredient caramelized to form the crust
+Pavlova;egg whites|egg white;meringue dessert topped with fruit and whipped cream;part of the egg whipped to make the base
+Lemon curd;lemon|lemons;thick citrus spread made with eggs, butter and sugar;fruit traditionally used in the classic yellow version
+Baklava;phyllo|filo|phyllo pastry|filo pastry;layered nut pastry drenched in syrup;paper-thin pastry used for its layers
+Naan;tandoor|tandoor oven;South Asian flatbread traditionally baked against a clay oven wall;type of clay oven
+Gnocchi|potato gnocchi;potato|potatoes;Italian dumplings whose classic version is rolled off a fork or ridged board;starchy tuber in the best-known version
+Polenta;cornmeal|maize meal|ground corn;Italian porridge that can be served soft or cooled and cut into slices;ground grain that makes the traditional yellow dish
+Socca|farinata;chickpea flour|gram flour|garbanzo flour;thin savory pancake associated with Nice;flour that makes up most of its batter
+Falafel;fava beans|fava bean|broad beans|broad bean;fried legume patties found across the Middle East;legume used in the traditional Egyptian version instead of chickpeas
+Risotto;rice;Italian dish made by slowly cooking grains in stock until creamy;grain used in the classic technique
+Minestrone;beans|bean|legumes|cannellini beans|borlotti beans|kidney beans;hearty Italian vegetable soup whose name suggests a substantial dish;legumes often added alongside its vegetables and pasta
+Pad Thai|Phat Thai;tamarind;Thai stir-fried noodle dish usually served with crushed peanuts and lime;fruit whose pulp gives the classic sauce its tang
+Tom yum|tom yam;lemongrass|lemon grass;hot-and-sour Thai soup often made with shrimp;stalk with a citrus aroma often simmered in the stock
+Kimchi|baechu kimchi;napa cabbage|Chinese cabbage|napa|baechu;Korean fermented vegetable dish whose baechu style uses whole leaves;type of cabbage used in the baechu style
+Miso soup|misoshiru;miso|miso paste;Japanese soup made by stirring a fermented paste into dashi;fermented soybean paste
+Mochi;glutinous rice|sticky rice|sweet rice|mochigome;Japanese chewy rice cake traditionally made by pounding steamed grains;type of rice that gives it its sticky texture
+Gazpacho|Andalusian gazpacho;tomatoes|tomato;cold Andalusian soup often blended with cucumber and peppers;fruit that gives the classic red version its color
+Ratatouille;zucchini|courgette|zucchinis|courgettes;Provençal vegetable stew containing eggplant and red bell pepper;summer squash that often joins the eggplant
+Goulash|gulyás|gulyas;paprika;Hungarian stew or soup whose best-known versions are seasoned with dried red pepper;red spice made from dried ground peppers
+Sauerkraut;cabbage;German-style fermented shredded vegetable often served with sausages;leafy vegetable shredded for fermentation
+Pesto|pesto alla Genovese|basil pesto;basil|sweet basil;green sauce from Genoa typically made with pine nuts, garlic and olive oil;herb in the classic Genoese version
+Chimichurri;parsley|flat leaf parsley;Argentine-style green sauce often served with grilled beef;leafy herb that typically forms its base
+Mole poblano|mole;chocolate|cacao|cocoa;dark Mexican chile sauce most closely associated with Puebla;dark confection commonly added to that Puebla-style sauce
+Coq au vin|coq au vin rouge;red wine|wine;French chicken braise whose name names the cooking liquid;traditional liquid in the red version
+    `, (_,__,description) => 'Name the '+description+'.',
+       (dish,_,__,ingredient) => 'In '+dish+', what is the '+ingredient+'?'),
+    History: dailyWagerPairs(`
+Magna Carta|Great Charter;1215;English barons compelled King John to seal ___ at Runnymede.
+Black Death|plague|bubonic plague;1347;___ reached Mediterranean ports aboard ships and spread across Europe.
+Christopher Columbus|Columbus;1492;On a westward voyage for Spain, ___ made his first Caribbean landfall.
+Martin Luther|Luther;1517;___ circulated his Ninety-Five Theses.
+Spanish Armada|the Armada;1588;The ___, an invasion fleet sent by Philip II, was scattered after fighting English ships.
+Gunpowder Plot;1605;The ___, a scheme to blow up Parliament, was uncovered with Guy Fawkes guarding the explosives.
+Mayflower;1620;The ___ carried the Pilgrims who founded Plymouth Colony.
+Great Fire of London|Great Fire;1666;The ___ began in a bakery on Pudding Lane.
+Glorious Revolution;1688;The ___ overthrew James II and brought William and Mary to the English throne.
+United States Declaration of Independence|Declaration of Independence|US Declaration of Independence;1776;The Continental Congress adopted the ___, announcing a break from Britain.
+Bastille|Storming of the Bastille;1789;Revolutionaries stormed the ___, a Paris prison, on July 14.
+Battle of Waterloo|Waterloo;1815;Napoleon suffered his final defeat at the ___.
+Napoleon Bonaparte|Napoleon;1804;___ crowned himself emperor of the French at Notre-Dame.
+Slavery Abolition Act|Emancipation Act;1833;The ___ provided for ending slavery in most of the British Empire.
+Gold Rush|California Gold Rush;1848;The ___ began after gold was discovered at Sutter’s Mill.
+On the Origin of Species|The Origin of Species|Origin of Species;1859;Charles Darwin published ___, setting out his theory of natural selection.
+Emancipation Proclamation;1863;Abraham Lincoln issued the ___, declaring enslaved people free in Confederate areas still in rebellion.
+Confederation|Canadian Confederation;1867;___ created the Dominion of Canada by uniting four provinces.
+Suez Canal|Suez;1869;The ___, linking the Mediterranean and Red Sea, officially opened.
+Statue of Liberty|Liberty Enlightening the World;1886;The ___, a gift from France, was dedicated in New York Harbor.
+first modern Olympic Games|1896 Summer Olympics|Athens Olympics|Olympics;1896;The ___, a revived international sporting event, opened in Athens.
+Wright brothers|Wilbur and Orville Wright|Orville and Wilbur Wright;1903;The ___ made their first sustained powered flights near Kitty Hawk.
+Titanic|RMS Titanic;1912;The ___ struck an iceberg and sank on its first voyage.
+Panama Canal;1914;The ___ opened between the Atlantic and Pacific.
+Treaty of Versailles|Versailles Treaty;1919;The ___ was signed in the Hall of Mirrors.
+BBC|British Broadcasting Corporation|British Broadcasting Company;1922;The ___ began as a private broadcasting company later replaced by a public corporation with the same initials.
+Wall Street Crash|Stock Market Crash|Great Crash|Crash of 1929;1929;The ___ included Black Tuesday and helped usher in the Great Depression.
+Golden Gate Bridge;1937;The ___ opened between San Francisco and Marin County.
+United Nations|UN;1945;The ___ was established by a charter signed in San Francisco.
+Sputnik 1|Sputnik|Sputnik I;1957;The Soviet spacecraft ___ became the first artificial satellite.
+Apollo 11|Apollo XI;1969;___ became the first crewed mission to land on the Moon.
+Berlin Wall;1989;The ___ opened after an East German announcement about travel.
+    `, (_,year,event) => 'Fill in the blank for '+year+': '+event,
+       (answer,_,event) => 'In what year did this happen? '+event.replace('___',answer)),
+    Words: dailyWagerPairs(`
+alert;later;watchful and ready to react;after the usual or expected time
+angle;glean;the measured space between two meeting lines;to gather information in small amounts
+brag;grab;to boast;to seize quickly
+bored;robed;uninterested from lack of activity;wearing a long loose garment
+cat;act;a small domestic feline;to take action
+cheat;teach;to break the rules to gain advantage;to help someone learn
+cider;cried;a drink made from pressed apples;shed tears
+dusty;study;covered with fine dry particles;to learn by reading or practicing
+earth;heart;the planet we live on;the organ that pumps blood
+elbow;below;the joint between the upper arm and forearm;in a lower place
+fired;fried;dismissed from a job;cooked in hot oil
+flow;wolf;to move like a stream;a wild canine that often lives in a pack
+form;from;shape or structure;a preposition indicating origin
+inch;chin;a unit equal to one twelfth of a foot;the part of the face below the mouth
+lemon;melon;a sour yellow citrus fruit;a large fruit such as a cantaloupe
+listen;silent;to pay attention to sound;making no sound
+mate;team;one member of a pair;a group working together
+meat;tame;animal flesh eaten as food;unafraid of people after domestication or training
+night;thing;the time between sunset and sunrise;an object for which a more specific name is unnecessary
+oared;adore;rowed using a long paddle;to love or admire deeply
+panel;plane;a flat section of a wall or door;a flat surface that extends infinitely in geometry
+pares;spare;trims the outer layer from something;extra and held in reserve
+pears;spear;green or yellow fruits with a narrower top;a long weapon with a pointed head
+post;stop;a sturdy upright support;to cease moving
+race;care;a contest of speed;attention paid to someone’s needs
+rescue;secure;to save from danger;to fasten firmly
+save;vase;to keep from being lost;a container often used to hold flowers
+scare;acres;to frighten;units used to measure land area
+shore;horse;land along the edge of water;a hoofed animal often ridden
+state;taste;a condition or political territory;the sense that distinguishes sweet from sour
+stale;steal;no longer fresh;to take something without permission
+stone;tones;a small piece of rock;qualities of sound or voice
+    `, (_,word,meaning) => 'Rearrange the letters of '+word.toUpperCase()+' to make a word meaning '+meaning+'.',
+       (word,_,__,meaning) => 'Rearrange the letters of '+word.toUpperCase()+' to make a word meaning '+meaning+'.'),
+    Ocean: dailyWagerPairs(`
+Strait of Gibraltar|Gibraltar Strait;Morocco;the narrow waterway where the Atlantic meets the Mediterranean;African country opposite Spain at this strait
+Bering Strait;Russia|Russian Federation;the narrow passage between Alaska and northeastern Asia;country opposite Alaska across this passage
+Bosporus|Bosphorus;Istanbul;the strait connecting the Black Sea to the Sea of Marmara;city that straddles it
+Dardanelles|Hellespont;Aegean Sea|Aegean;the strait that leads from the Sea of Marmara to the Aegean;sea at its southwestern end
+English Channel|the Channel|La Manche;Dover;the stretch of water separating southern England from northern France;English town that names the strait at its narrowest point
+Cook Strait;New Zealand;the strait between the North and South Islands of New Zealand;country whose two main islands lie on either side
+Bass Strait;Tasmania;the stretch of water between the Australian mainland and Tasmania;Australian island across it from Victoria
+Torres Strait;Papua New Guinea|PNG;the narrow waterway between northern Queensland and New Guinea;country directly north of Australia across this strait
+Strait of Malacca|Malacca Strait;Sumatra;the shipping route between the Malay Peninsula and the Indonesian island of Sumatra;Indonesian island on its southwest side
+Strait of Hormuz|Hormuz Strait;Persian Gulf|Arabian Gulf|the Gulf;the narrow outlet from the Persian Gulf toward the Gulf of Oman;gulf it connects to the Gulf of Oman
+Bab el-Mandeb|Bab al Mandab|Bab el Mandeb Strait;Red Sea;the strait between Yemen and Djibouti connecting the Red Sea to the Gulf of Aden;sea immediately to its northwest
+Danish Straits;Baltic Sea|Baltic;the group of passages through Denmark that includes the Great Belt and the Little Belt;sea these passages connect toward the North Sea
+Skagerrak;Norway;the waterway between southern Norway and Denmark’s Jutland Peninsula;country north of it
+Kattegat;Sweden;the body of water between northeastern Denmark and southwestern Sweden;country on its eastern shore
+Bay of Biscay;France;the large Atlantic bay between western France and northern Spain;country on the northeast side of the bay
+Bay of Bengal;Indian Ocean;the huge bay east of India and west of Myanmar;ocean of which this bay is the northeastern arm
+Gulf of California|Sea of Cortez|Sea of Cortes;Baja California|Baja Peninsula|Baja California Peninsula;the narrow sea separating the Baja California Peninsula from mainland Mexico;peninsula separating it from the open Pacific
+Gulf of Alaska;Pacific Ocean|Pacific;the northeastern Pacific gulf south of Alaska;ocean into which it opens
+Gulf of Thailand|Gulf of Siam;Cambodia;the shallow gulf bordered by Thailand, Cambodia, Vietnam and Malaysia;country between Thailand and Vietnam on its northeastern coast
+Gulf of Aden;Yemen;the gulf between Yemen and Somalia that opens toward the Arabian Sea;country on its northern shore
+Gulf of Bothnia;Finland;the northernmost arm of the Baltic Sea, between Sweden and Finland;country on its eastern shore
+Gulf of Finland;Estonia;the arm of the Baltic with Helsinki on the north shore and Tallinn on the south;country on its southern shore
+Barents Sea;Arctic Ocean|Arctic;the Arctic sea north of Norway and European Russia;ocean of which it is a marginal sea
+Labrador Sea;Greenland;the northwestern Atlantic sea west of southern Greenland and east of Labrador;large island on its northeastern side
+Baffin Bay;Baffin Island;the body of water between the west coast of Greenland and Baffin Island;Canadian island across it from Greenland
+Hudson Bay;Canada;the large inland sea whose outlet to the Labrador Sea is via a strait with the same namesake;country surrounding it on three sides
+Ross Sea;Antarctica;the Antarctic sea whose namesake ice shelf is just east of Victoria Land;continent on its south side
+Weddell Sea;Antarctic Peninsula;the Antarctic sea between the Antarctic Peninsula and Coats Land;long Antarctic peninsula on its western side
+Tasman Sea;Australia;the sea between Australia and New Zealand;country on its western side
+Coral Sea;Queensland;the sea off northeastern Australia named for the reefs found there;Australian state along its western side
+Java Sea;Java;the shallow Indonesian sea south of Borneo and north of Java;Indonesian island directly south of it
+Sulu Sea;Philippines|the Philippines;the sea between Palawan and the northern coast of Borneo;country that includes Palawan and the Sulu Archipelago
+    `, (_,__,description) => 'Name '+description+'.',
+       (feature,_,__,description) => 'For the '+feature+', name the '+description+'.'),
+    Music: dailyWagerPairs(`
+Antonio Vivaldi|Vivaldi;The Four Seasons|Four Seasons|Le quattro stagioni;is a set of four violin concertos depicting spring through winter
+Johann Pachelbel|Pachelbel;Canon in D|Canon in D major|Pachelbel’s Canon;builds several violin lines over the same repeating bass in D major
+Johann Sebastian Bach|JS Bach|Bach;Brandenburg Concertos|The Brandenburg Concertos;is a set of six concertos dedicated to the Margrave of Brandenburg
+George Frideric Handel|George Frederick Handel|Handel;Messiah|The Messiah;is the oratorio with the “Hallelujah” chorus
+Joseph Haydn|Franz Joseph Haydn|Haydn;Surprise Symphony|Symphony No 94|Symphony Number 94;has a quiet second movement interrupted by a sudden loud chord
+Wolfgang Amadeus Mozart|Mozart;The Magic Flute|Magic Flute|Die Zauberflöte;is the opera featuring Papageno and the Queen of the Night
+Ludwig van Beethoven|Beethoven;Fidelio|Leonore;is his only completed opera, in which Leonore disguises herself to rescue her husband
+Franz Schubert|Schubert;Erlkönig|Erlkonig|Erlking|The Erlking;sets Goethe’s poem about a father riding on horseback with his frightened son
+Felix Mendelssohn|Mendelssohn;The Hebrides|Hebrides Overture|Fingal’s Cave|Fingals Cave;is the overture inspired by a sea cave off Scotland
+Frédéric Chopin|Frederic Chopin|Chopin;Minute Waltz|Waltz in D-flat major Op 64 No 1|Waltz Op 64 No 1;is the short, fast D-flat major waltz nicknamed for its brevity
+Robert Schumann|Schumann;Kinderszenen|Scenes from Childhood|Scenes of Childhood;is the piano cycle containing “Träumerei”
+Franz Liszt|Liszt;Liebestraum No 3|Liebestraum Number 3|Liebestraum|Love Dream No 3;is the third and best-known of his three piano pieces titled Dreams of Love
+Richard Wagner|Wagner;Parsifal;is his final opera, based on a knight’s quest involving the Holy Grail
+Giuseppe Verdi|Verdi;Aida;is the opera about an Ethiopian princess in ancient Egypt
+Gioachino Rossini|Gioacchino Rossini|Rossini;William Tell|Guillaume Tell;is the opera whose overture ends with the gallop associated with The Lone Ranger
+Giacomo Puccini|Puccini;Turandot;is the opera in which Calaf sings “Nessun dorma”
+Georges Bizet|Bizet;Carmen;is the opera featuring a Habanera and a Toreador Song
+Jacques Offenbach|Offenbach;Orpheus in the Underworld|Orphée aux enfers;is the comic opera whose “Infernal Galop” became a famous cancan tune
+Camille Saint-Saëns|Camille Saint Saens|Saint Saens;The Carnival of the Animals|Carnival of the Animals;is the suite featuring a movement called “The Swan”
+Antonín Dvořák|Antonin Dvorak|Dvorak;New World Symphony|From the New World|Symphony No 9|Symphony Number 9;is the Ninth Symphony he composed while living in the United States
+Bedřich Smetana|Bedrich Smetana|Smetana;The Moldau|Moldau|Vltava|Die Moldau;is the tone poem tracing a Bohemian river from its source
+Edvard Grieg|Grieg;Peer Gynt|Peer Gynt Suite|Peer Gynt Suites;is the incidental music containing “In the Hall of the Mountain King”
+Jean Sibelius|Sibelius;Finlandia;grew out of music written for the Finnish Press Celebrations of 1899
+Pyotr Ilyich Tchaikovsky|Peter Ilyich Tchaikovsky|Tchaikovsky;The Nutcracker|Nutcracker;is the ballet featuring the Dance of the Sugar Plum Fairy
+Nikolai Rimsky-Korsakov|Rimsky-Korsakov|Rimsky Korsakov;Scheherazade|Sheherazade;is the orchestral suite inspired by stories from One Thousand and One Nights
+Modest Mussorgsky|Mussorgsky;Pictures at an Exhibition|Pictures from an Exhibition;is the piano suite that links its pictures with recurring promenades
+Claude Debussy|Debussy;Clair de lune|Moonlight;is the third movement of Suite bergamasque
+Maurice Ravel|Ravel;Boléro|Bolero;builds a long orchestral crescendo above a repeating snare drum rhythm
+Igor Stravinsky|Stravinsky;The Rite of Spring|Rite of Spring|Le Sacre du printemps;is the ballet about a pagan ritual that premiered in Paris in 1913
+Sergei Prokofiev|Prokofiev;Peter and the Wolf;is the narrated work in which different instruments represent story characters
+George Gershwin|Gershwin;Rhapsody in Blue;opens with a clarinet glissando and blends jazz with concert music
+Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates the Shaker tune “Simple Gifts”
+    `, (_,work) => 'Who composed “'+work+'”?',
+       (composer,_,detail) => 'Which work by '+composer+' '+detail+'?')
+  };
+
   const pointsAvailable = () => {
     const {stake,misses,hintsUsed,revealed} = state.card;
     if (current()?.type===12) return Math.max(0,Math.floor(activeMode().points / 2 ** hintsUsed) - codePenalty()*misses);
@@ -1230,9 +1627,15 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   const wagerOptions = () => [activeMode().points/4,activeMode().points/2,activeMode().points];
   const dailyWager = () => view==='daily' && state.version===2;
   const wagerTierFor = index => dailyWager() ? (state.position===2 ? index : Math.min(2,index+1)) : activeMode().tier;
+  const expandedWagerSlot = () => dailyWager() ? dailyWagerVariants.indexOf(current().index) : -1;
 
   function selectWagerQuestion(category,tier) {
     if (dailyWager()) {
+      const slot = expandedWagerSlot();
+      if (slot>=0) {
+        const offset = dailyOffset(state.day)+3*wagerCategories.indexOf(category)+16*slot;
+        return offset%dailyWagerCards[category].length;
+      }
       const offset = challengeNumber(state.day)+state.position+wagerCategories.indexOf(category);
       return offset%wagerBank[category][tier].length;
     }
@@ -1249,6 +1652,23 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   function wagerQuestion(legacyQuestions) {
     const {category, stake, questionIndex, wagerTier} = state.card;
     if (typeof category==='number') return legacyQuestions[category];
+    const slot = expandedWagerSlot();
+    if (slot>=0) {
+      const pool = dailyWagerCards[category];
+      const [question,answer] = pool[questionIndex][slot];
+      if (wagerTier===0) {
+        const answers = [0,5,11,19].map(step => mainAnswer(pool[(questionIndex+step)%pool.length][slot][1]));
+        const turn = questionIndex%answers.length;
+        return [category,question,answer,null,[...answers.slice(turn),...answers.slice(0,turn)]];
+      }
+      if (wagerTier===1) {
+        const key = mainAnswer(answer);
+        const clue = /^\d{4}$/.test(key) ? ' It was in the '+key.slice(0,3)+'0s.' :
+          ' It starts with '+key[0].toUpperCase()+'.';
+        return [category,question+clue,answer];
+      }
+      return [category,question,answer];
+    }
     return [category,...wagerBank[category][wagerTier ?? wagerValues.indexOf(stake)][questionIndex]];
   }
 
@@ -1512,10 +1932,10 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     {
       draw: list => {
         if (state.card.category !== null) {
-          const [category,question,,letters] = wagerQuestion(list);
+          const [category,question,,letters,answers] = wagerQuestion(list);
           const difficulty = wagerDifficulties[state.card.wagerTier ?? wagerValues.indexOf(state.card.stake)];
           return '<p class="mg-wager-slip"><strong>' + escape(category) + '</strong>' + (typeof state.card.category==='string' ? ' · '+difficulty : '') + ' · ' + state.card.stake + ' point wager</p>' +
-            field('wager-answer',question + (letters ? ' ('+letters+' letters)' : ''));
+            (answers ? quickGroup(question,'wager-answer',answers) : field('wager-answer',question + (letters ? ' ('+letters+' letters)' : '')));
         }
         return prompt(dailyWager() ? 'Pick a topic and a stake. Your first miss costs the stake.' : activeMode().label+' question. A higher wager raises the reward and the cost of a first miss.') +
           options('category','Category',wagerCategories) + (dailyWager() ? '<fieldset><legend>Points to wager</legend>'+choices('stake',
@@ -1721,13 +2141,15 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
           'Think of the ocean between Asia and the Americas.',
           'Look for a string instrument among the options.',
           'Look for the mineral used to scratch other hard materials.'][current().index];
-        return [context,'Rule out ' + choices.find(option => option!==answer && option!==read('quick')) + '.',
+        const eliminate = 'Rule out ' + choices.find(option => option!==answer && option!==read('quick')) + '.';
+        return [context ?? eliminate,context ? eliminate : 'The answer starts with ' + begins(answer) + '.',
           'The multiple-choice answer begins with ' + begins(answer,2) + '.'][level];
       }
       return ['Your multiple-choice answer is right. Recheck the true/false statement.',
         statementHint ?? ['Sound travels at different speeds depending on the material it passes through.',
           'The prefix hexa- means six.','The symbol comes from the Latin word aurum.',
-          'Mercury and Venus are the two innermost planets.'][current().index],
+          'Mercury and Venus are the two innermost planets.'][current().index] ??
+          'The statement is ' + truth.toLowerCase() + '.',
         'The statement is ' + truth.toLowerCase() + '.'][level];
     },
     ([,answer,,items,questionHint,listHint], level) => {
@@ -2019,8 +2441,213 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     return day<'2026-12-04' ? deck : [deck[1],deck[0],deck[2]];
   }
 
+  const dailyQuizCard = ([question,choices,statement,truth]) =>
+    [question,choices.split('|'),choices.split('|')[0],statement,truth ? 'True' : 'False'];
+  const dailyWarmupQuizzes = [
+    ['What color are emeralds usually?','Green|Red|Purple','An emerald is a gemstone.',true],
+    ['Which kitchen tool drains water from pasta?','Colander|Rolling pin|Whisk','A rolling pin can flatten dough.',true],
+    ['Which farm animal usually has a curly tail?','Pig|Horse|Goat','A pony is a young cow.',false],
+    ['How many cents make a Canadian quarter?','25|10|50','Five nickels make a quarter.',true],
+    ['What do you use to find north?','Compass|Thermometer|Stopwatch','A compass needle ordinarily points toward magnetic north.',true],
+    ['Which season comes just after summer in Canada?','Autumn|Winter|Spring','Autumn is often called fall.',true],
+    ['Which fruit grows on a grapevine?','Grape|Orange|Pear','An orange usually grows on a tree.',true],
+    ['What piece of clothing has a sole?','Shoe|Hat|Scarf','A hat usually goes on your feet.',false],
+    ['Which musical instrument is played with a bow?','Violin|Trumpet|Flute','A trumpet player blows air through a mouthpiece.',true],
+    ['How many minutes are in half an hour?','30|15|45','Three half-hours make one hour.',false],
+    ['What tool makes a sheet of paper into two pieces without tearing it?','Scissors|Stapler|Tape','A stapler is usually used to fasten sheets together.',true],
+    ['What is a baby dog called?','Puppy|Kitten|Calf','A baby cat is usually called a kitten.',true],
+    ['Which is typically the coldest place to store food?','Freezer|Fridge|Cupboard','A freezer can turn water into ice.',true],
+    ['What do you call a shape with three sides?','Triangle|Rectangle|Hexagon','A rectangle has five corners.',false],
+    ['Which body part is covered by a mitten?','Hand|Foot|Head','A typical mitten has a separate place for the thumb.',true],
+    ['Which month comes immediately before April?','March|May|June','September comes after October.',false],
+    ['What is the main color of a ripe blueberry?','Blue|Yellow|Orange','Blueberries grow on vines like grapes.',false],
+    ['Which team sport has a basketball hoop?','Basketball|Baseball|Ice hockey','In baseball, a batter normally uses a bat.',true],
+    ['How many sides does a hexagon have?','6|5|8','A pentagon has exactly one fewer side than a hexagon.',true],
+    ['Which food is normally chilled to become a frozen dessert?','Ice cream|Toast|Soup','Toast is bread that has been browned by heat.',true],
+    ['What vehicle runs on a railway track?','Train|Bus|Canoe','A canoe is a kind of aircraft.',false],
+    ['Which animal is known for a pouch used to carry its young?','Kangaroo|Penguin|Giraffe','A penguin is a kind of bird.',true],
+    ['What is a line of people waiting their turn called?','Queue|Crowd surfer|Race','The words “queue” and “cue” can sound alike in English.',true],
+    ['Which unit measures a person’s height?','Centimeters|Liters|Minutes','A liter measures volume.',true],
+    ['Which object helps you see in a dark room?','Flashlight|Hammer|Calendar','A calendar shows the days and months of a year.',true],
+    ['What is the middle meal of the day usually called?','Lunch|Breakfast|Supper','Breakfast is normally eaten after lunch.',false],
+    ['Which vehicle travels underwater?','Submarine|Tram|Sailboat','A sailboat can be propelled by wind.',true],
+    ['Which building is most associated with borrowing books?','Library|Greenhouse|Gym','Plants can be grown inside a greenhouse.',true],
+    ['Which part of a plant usually absorbs water from soil?','Roots|Petals|Fruit','The petals are usually the part of a flower that anchors it in the earth.',false],
+    ['What tool would you use to measure the temperature outside?','Thermometer|Ruler|Scale','A ruler can measure length.',true],
+    ['What is the name for water vapor that condenses close to the ground and reduces visibility?','Fog|Sand|Thunder','Thunder is a flash of light.',false],
+    ['Which weekday in English is named directly after the Sun?','Sunday|Monday|Tuesday','In English, “Monday” is named for the Moon.',true]
+  ].map(dailyQuizCard);
+
+  const dailyHardQuizzes = [
+    ['A price rises by 20% and then falls by 20%. What portion of the original price remains?','96%|100%|80%|104%','A percentage decrease is calculated from the value just before that decrease.',true],
+    ['What is the smallest positive number that leaves remainder 1 when divided by both 4 and 6, and is greater than 1?','13|9|19|25','A number is divisible by 6 whenever it is divisible by both 2 and 3.',true],
+    ['How many diagonals connect nonadjacent vertices in a convex pentagon?','5|4|6|10','Drawing all diagonals from one vertex divides a convex pentagon into three triangles.',true],
+    ['A rectangle has perimeter 34 cm and length 11 cm. What is its area?','66 cm²|55 cm²|88 cm²|121 cm²','Doubling only the width of a rectangle doubles its area.',true],
+    ['What is the probability of getting exactly one head in three fair coin tosses?','3/8|1/8|1/3|1/2','Exactly one tail and exactly one head are equally likely in three fair coin tosses.',true],
+    ['What is the mean of the first six positive even integers?','7|6|8|9','For an equally spaced finite list, the mean equals the average of the first and last terms.',true],
+    ['If three equally fast printers make 30 pages in four minutes, how many pages do five make in six minutes?','75|50|60|90','Each printer in this question prints 2.5 pages per minute.',true],
+    ['Which decimal equals seven eighths?','0.875|0.785|0.825|0.925','One eighth is equal to 0.12 exactly.',false],
+    ['A right triangle has legs 9 and 12 units long. What is its hypotenuse?','15|18|20|21','The hypotenuse of a right triangle is opposite the right angle.',true],
+    ['In a group of 40, 25 like tea, 20 like coffee and 10 like both. How many like neither?','5|0|10|15','The sum of the tea and coffee counts includes each person who likes both twice.',true],
+    ['A cube has surface area 150 square units. What is its volume?','125|25|150|216','Tripling a cube’s edge length multiplies its volume by nine.',false],
+    ['What is the median of 4, 11, 5, 18, 8 and 12?','9.5|8|10.5|11','Multiplying every value in a data set by two also doubles its median.',true],
+    ['How many ways can you choose two people from a group of six if order does not matter?','15|12|21|30','Order matters when counting distinct ordered pairs.',true],
+    ['A traveler drives 60 km at 30 km/h and another 60 km at 60 km/h. What is the overall average speed?','40 km/h|45 km/h|36 km/h|50 km/h','The overall average speed is total distance divided by total time.',true],
+    ['How many degrees does the minute hand sweep in 17 minutes?','102°|85°|94°|120°','At 3:30 the hour hand points exactly at the 3.',false],
+    ['What is the next term in 2, 5, 11, 23, 47 if each term is twice the previous one plus one?','95|94|96|97','With this rule, once a term is odd, the next term is also odd.',true]
+  ].map(dailyQuizCard);
+
+  const dailySameAnswers = [
+    ['key',['I can sit in a row with dozens like me.','I can also be cut to fit a lock.','You press me to type a letter.']],
+    ['ring',['You might see me at a boxing match.','I can also be made of gold.','I am jewelry that goes around a finger.']],
+    ['bat',['I am associated with baseball.','I can also be a flying mammal.','In baseball, I hit the ball when swung.']],
+    ['spring',['You might find me in a mattress.','I am also a season that follows winter.','As a coil, I can compress and bounce back.']],
+    ['bark',['I might be heard when a stranger knocks.','I am also something on a tree trunk.','I am the sound a dog makes.']],
+    ['jam',['I might stop traffic.','I can also be spread on toast.','I am usually fruit cooked with sugar.']],
+    ['bank',['I can be beside a river.','I am also associated with money.','I am where you can deposit a paycheck.']],
+    ['seal',['I can be on a letter or an envelope.','I am also an animal that often rests on rocky shores.','The animal has flippers.']],
+    ['bowl',['You might do me at a bowling alley.','I can also hold food.','As a dish, I am round and deep enough for soup.']],
+    ['bridge',['I might be played with cards.','I can also cross water.','As a structure, I let people travel over a river or road.']],
+    ['fan',['I can get loud at a sports game.','I also help people cool off.','As a device, my spinning blades move air.']],
+    ['clip',['I might be a short piece of video.','I can also hold sheets together.','A small wire version often holds papers.']],
+    ['file',['I am often on a computer.','I can also shape the edge of a nail.','On a computer, I might have a name ending in .pdf.']],
+    ['pitch',['You hear me when someone plays a note.','I am also what a baseball pitcher throws.','In music, I describe how high or low a note sounds.']],
+    ['park',['You might visit me to have a picnic.','I am also something you do with a car.','When you do this to a car, you leave it in a space.']],
+    ['train',['I can travel between stations.','I am also something athletes do before a race.','As a vehicle, I run on rails.']],
+    ['watch',['I am something you do with a film.','I can also be worn on a wrist.','When worn, I tell the time.']],
+    ['toast',['I might be made at a celebration.','I can also come out of a small kitchen appliance.','At breakfast, I am sliced bread browned by heat.']],
+    ['court',['I have my own rules.','I can be where a judge works.','I can also be where a tennis match is played.']],
+    ['club',['I might require a membership.','I can also come from a golf bag.','A golfer swings me to strike the ball.']],
+    ['draft',['I can be felt coming through a window.','I might also be a piece of unfinished writing.','A writer often revises me before submitting the final version.']],
+    ['mouse',['I might quietly look for crumbs.','I can also be found next to a keyboard.','On a desk, I move the pointer on a computer screen.']],
+    ['trunk',['I might be where luggage goes.','I am also part of a tree.','An elephant uses its version of me to lift things.']],
+    ['scale',['I can be heard during music practice.','I might also be used in a kitchen.','In the kitchen, I measure how heavy ingredients are.']],
+    ['brush',['I can be found in a painter’s kit.','I might also keep hair neat.','The toothbrush is one example of me.']],
+    ['glasses|eyeglasses|spectacles',['You can clink me together to make a toast.','You can also wear me on your face.','When worn, my lenses can help you see.']],
+    ['wave',['I can travel across the ocean.','I can also be a greeting from far away.','You can make the greeting by moving your hand from side to side.']],
+    ['flute',['You might hear my high sounds in an orchestra.','A different kind of me can hold a sparkling drink.','As an instrument, I am played by blowing across a hole.']],
+    ['light',['I can be something a lamp produces.','I can also describe the weight of a feather.','When I describe weight, I mean the opposite of heavy.']],
+    ['bow',['I can be a way to thank an audience.','I can also be tied on a gift.','A version of me shoots an arrow.']],
+    ['match',['I could be a contest between two teams.','I might be a perfect fit with something else.','I can also be a small stick used to start a fire.']],
+    ['plane',['I can be a flat surface in geometry.','I can also carry passengers.','As a vehicle, I usually have wings and takes off from a runway.']]
+  ].map(([answer,clues]) => [clues,answer]);
+
+  const dailyHardCrosswords = [
+    [['A list of candidates, or a rock that once took the place of a notebook.','SLATE'],
+      ['A passage for pedestrians, or a lane for ten pins.','ALLEY'],
+      ['Space under a roof, or relating to ancient Athens.','ATTIC']],
+    [['Keen enough to cut, or a semitone higher on a score.','SHARP'],
+      ['Pale with shock, or the gray color left by a fire.','ASHEN'],
+      ['A ship carries this. “Car go” sounds like it moves by road.','CARGO']],
+    [['Fresh enough to snap, or the texture of a new banknote.','CRISP'],
+      ['Arrange in rows, or a list given numbered positions in code.','ARRAY'],
+      ['An art form with bars that hold notes.','MUSIC']],
+    [['The skill of smoothing distinctions, as in a mixture of tea leaves.','BLEND'],
+      ['A leaf in a book, or a book size whose sheets are folded once.','FOLIO'],
+      ['One of the letters in the NATO alphabet whose name is also a dance.','TANGO']],
+    [['Follow a path, or a small quantity detectable after the rest is gone.','TRACE'],
+      ['A place for a bird to settle, or a fish with spiny fins.','PERCH'],
+      ['Take place. The root shared with “recur” hints at it.','OCCUR']],
+    [['Measure the depth of, or check that a line is vertical.','PLUMB'],
+      ['An exhibition of art, once also a gathering in a private drawing room.','SALON'],
+      ['A body whose name comes from a word for a long-haired star.','COMET']],
+    [['A current of cold air, or an early version of a manuscript.','DRAFT'],
+      ['An abrupt rise, or a wave of water driven ashore by a storm.','SURGE'],
+      ['Thin biscuit, or the silicon disc from which chips are cut.','WAFER']],
+    [['A period of keeping watch, especially through the night.','VIGIL'],
+      ['A solid that can split white light into a spectrum.','PRISM'],
+      ['Something ground in a mortar to bring out a flavor.','SPICE']]
+  ];
+
+  const dailyCrosswordsExpanded = [
+    [["Return money that was borrowed", "REPAY"], ["Burning or full of fire", "FIERY"], ["A long narrow board", "PLANK"]],
+    [["A warm coat with a hood", "PARKA"], ["Money awarded for a specific purpose", "GRANT"], ["Someone who takes a long walk on a trail", "HIKER"]],
+    [["Go from outside to inside", "ENTER"], ["An intuition that comes without clear evidence", "HUNCH"], ["An open area where crops can grow", "FIELD"]],
+    [["A person competing for the same goal", "RIVAL"], ["Produce a copy on paper", "PRINT"], ["A strap for keeping a dog nearby", "LEASH"]],
+    [["An emblem showing rank or membership", "BADGE"], ["A large celebratory meal", "FEAST"], ["Disagree or make a case", "ARGUE"]],
+    [["A spherical model of Earth", "GLOBE"], ["A book containing maps", "ATLAS"], ["A bird named for its reddish breast", "ROBIN"]],
+    [["A spacecraft sent out to investigate", "PROBE"], ["A marine animal whose skeleton can help form a reef", "CORAL"], ["The entrance area of a hotel", "LOBBY"]],
+    [["Visit a place repeatedly like a ghost", "HAUNT"], ["State that something is true", "CLAIM"], ["A casual restaurant, often with a counter", "DINER"]],
+    [["The opening in the center of the iris", "PUPIL"], ["A long upholstered seat", "COUCH"], ["Making little or no noise", "QUIET"]],
+    [["Sticky material that oozes from certain trees", "RESIN"], ["One side of the face below the eye", "CHEEK"], ["The place where two bones meet", "JOINT"]],
+    [["Sound as opposed to video", "AUDIO"], ["A building in which people live", "HOUSE"], ["Be real or have life", "EXIST"]],
+    [["Fabric used to make clothing", "CLOTH"], ["Become less tense", "RELAX"], ["A machine that converts energy into movement", "MOTOR"]],
+    [["A tree with fragrant wood often used for chests", "CEDAR"], ["The fatty part of milk that can be whipped", "CREAM"], ["Come into sharp conflict", "CLASH"]],
+    [["A small building used for accommodation near a park", "LODGE"], ["A small group of trees", "GROVE"], ["One symbol from zero through nine", "DIGIT"]],
+    [["Cut a shape or design into wood", "CARVE"], ["A burial place in the ground", "GRAVE"], ["A heavy block a blacksmith hammers on", "ANVIL"]],
+    [["Find out how many things there are", "COUNT"], ["Writing that isn't organized as verse", "PROSE"], ["Squeeze between finger and thumb", "PINCH"]],
+    [["A flooded field in which rice is grown", "PADDY"], ["Hold firmly with your hand", "GRASP"], ["The middle of a group or situation", "MIDST"]],
+    [["A group of birds or sheep", "FLOCK"], ["A property such as red, green or blue", "COLOR"], ["Full of small or large stones", "ROCKY"]],
+    [["A thin layer of ice crystals formed on cold surfaces", "FROST"], ["Protective clothing tied over the front", "APRON"], ["A green herb often used in pesto", "BASIL"]],
+    [["Lacking the basic things required to live", "NEEDY"], ["A long search for something", "QUEST"], ["An event featuring competitive cowboy skills", "RODEO"]],
+    [["Picked up with your ears, in the past tense", "HEARD"], ["The soft part of an animal's body", "FLESH"], ["A push or pull in physics", "FORCE"]],
+    [["A place where a bird rests for the night", "ROOST"], ["A device used to call someone", "PHONE"], ["A short piece of nonfiction writing about a topic", "ESSAY"]],
+    [["Grab something in midair", "CATCH"], ["Feed on growing grass", "GRAZE"], ["Devices opened with keys or combinations", "LOCKS"]],
+    [["Connected to a king's or queen's family", "ROYAL"], ["A hand covering with a part for each finger", "GLOVE"], ["Move forward on hands and knees", "CRAWL"]],
+    [["A small bag used to carry money or other personal items", "PURSE"], ["The reason something happens", "CAUSE"], ["A thick smooth mixture, or a type of glue", "PASTE"]],
+    [["Cook over a direct source of heat", "GRILL"], ["Covered in dirt", "DIRTY"], ["A synthetic fiber used in some rope and fabric", "NYLON"]],
+    [["Make something skillfully by hand", "CRAFT"], ["A word placed before a date to mean approximately", "CIRCA"], ["The ordinal number after fourth", "FIFTH"]],
+    [["A group of lions", "PRIDE"], ["A meeting or online space for discussion", "FORUM"], ["A flat metal award often hung from a ribbon", "MEDAL"]],
+    [["Unwanted or bothersome sound", "NOISE"], ["An object that tells the time", "CLOCK"], ["A fertile spot in a desert with water", "OASIS"]],
+    [["Swallowed a liquid, in the past tense", "DRANK"], ["Strange in an unsettling or spooky way", "EERIE"], ["Having to do with the Moon", "LUNAR"]],
+    [["Excited and ready to do something", "EAGER"], ["The transparent material used for most windows", "GLASS"], ["Say hello to someone", "GREET"]],
+    [["Taking very little time", "QUICK"], ["Climb onto a horse or bicycle", "MOUNT"], ["Direct your attention toward one thing", "FOCUS"]],
+  ];
+
+  const dailySudokus = [
+    ["0200", "4002", "2103", "0000"],
+    ["0000", "3120", "0231", "0000"],
+    ["0243", "0301", "0000", "3000"],
+    ["3000", "0003", "0400", "2304"],
+    ["0200", "0310", "0103", "0020"],
+    ["0000", "0301", "1420", "0010"],
+    ["4003", "0000", "0304", "1400"],
+    ["1004", "2000", "0010", "0042"],
+  ];
+
+  // Daily-only variant IDs are persisted with rounds. Leave room for older pools.
+  function dailyVariants(type,puzzles,start = 100) {
+    return puzzles.map((puzzle,index) => {
+      const id = start+index;
+      bank[type].variants[id] = puzzle;
+      return id;
+    });
+  }
+
+  const dailyQuizzes = dailyVariants(0,[...dailyWarmupQuizzes,...dailyHardQuizzes]);
+  const dailyRiddles = dailyVariants(4,dailySameAnswers);
+  const dailyWagerVariants = dailyVariants(5,[[],[]]);
+  const crosswordsForBank = boards => boards.map(([across,...down]) => ({across,down}));
+  const dailyCrosswordVariants = dailyVariants(6,crosswordsForBank([...dailyCrosswordsExpanded,...dailyHardCrosswords]));
+  const dailySudokuVariants = dailyVariants(8,dailySudokus);
+  const existingHardCodes = new Set(modePools[12][2].map(index => bank[12].variants[index]));
+  const distinctCodes = indices(123,987).map(String).filter(code =>
+    !code.includes('0') && new Set(code).size===3 && !existingHardCodes.has(code));
+  const dailyCodeVariants = dailyVariants(12,indices(0,63).map(index => distinctCodes[(137*index)%distinctCodes.length]));
+  const dailyOffset = day => (Date.parse(day)-Date.parse(dailyExpandedStart))/dayLength;
+
+  function expandedDailyDeck(day) {
+    const offset = dailyOffset(day);
+    const cycle = Math.floor(offset/4);
+    const item = (type,index,mode) => ({...makeItem(type,index),mode});
+    const middle = [
+      [0,dailyQuizzes[32+(2*cycle)%16]],
+      [6,dailyCrosswordVariants[32+cycle%8]],
+      [0,dailyQuizzes[32+(2*cycle+1)%16]],
+      [8,dailySudokuVariants[cycle%8]]
+    ][offset%4];
+    const finale = offset%4===1 ?
+      [14,modePools[14][2][cycle%modePools[14][2].length]] : [12,dailyCodeVariants[offset%64]];
+    return [
+      item(0,dailyQuizzes[offset%32],'easy'),item(4,dailyRiddles[offset%32],'easy'),
+      item(5,dailyWagerVariants[0],'medium'),item(6,dailyCrosswordVariants[offset%32],'medium'),
+      item(...middle,'hard'),item(5,dailyWagerVariants[1],'hard'),item(...finale,'hard')
+    ];
+  }
+
   const dailyGuestStart = '2026-12-09';
   function dailyDeck(day,version = dailyVersion(day)) {
+    if (version===2 && day>=dailyExpandedStart) return expandedDailyDeck(day);
     const deck = baseDailyDeck(day,version);
     if (version!==2 || day<dailyGuestStart) return deck;
 
