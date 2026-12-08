@@ -334,9 +334,11 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   </section>
   <div class="mg-main">
     <section class="mg-home" id="mg-home">
-      <div>
+      <div class="mg-masthead">
         <h1>Mind Games</h1>
         <p>Seven puzzles. Wager on trivia, then work up to the final code.</p>
+      </div>
+      <div class="mg-home-controls">
         <div id="mg-play-choices">
           <p class="mg-streak"><span aria-hidden="true">🔥</span> <span id="mg-streak"></span></p>
           <div class="mg-play-modes" aria-label="Play options">
@@ -359,11 +361,11 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
           <summary>Scores saved on this device</summary>
           <div id="mg-device-scores"></div>
         </details>
-        <details class="mg-settings">
+        <details class="mg-settings" id="mg-privacy-settings">
           <summary>Timer and privacy</summary>
           <label><input id="mg-timer-option" type="checkbox"> Show active-time timer</label>
           <label><input id="mg-analytics-option" type="checkbox" aria-describedby="mg-analytics-notice"> Keep anonymous play statistics</label>
-          <p class="mg-meta" id="mg-analytics-notice">Your browser keeps 30 days of play counts and active time. Turn this off to stop tracking and clear the local statistics.</p>
+          <p class="mg-meta" id="mg-analytics-notice">Turn off anonymous play statistics to stop sending play counts and active time. Daily scoring uses active time on this device.</p>
           <button class="mg-small" id="mg-usage-export" data-action="usage" type="button" hidden>Download play statistics</button>
         </details>
       </div>
@@ -384,6 +386,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
         <h2 id="mg-title"></h2>
         <div id="mg-task" class="mg-task"></div>
         <div id="mg-feedback" class="mg-feedback" aria-live="polite"></div>
+        <div class="mg-points-slot"><div id="mg-points-popup" role="status" aria-atomic="true"></div></div>
         <div id="mg-hint" class="mg-hint" aria-live="polite"></div>
         <details id="mg-solution" hidden><summary>Why this works</summary><p id="mg-explanation"></p></details>
         <div class="mg-actions">
@@ -951,6 +954,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   const countedDayKey = 'mind-games:last-counted-play-day';
   const canonical = 'https://rhett153.github.io/mind-games/';
   const todayUTC = () => new Date().toISOString().slice(0,10);
+  // Alberta Time is UTC−06:00 year-round, including on devices with older time-zone data.
+  const todayDaily = (now = new Date()) => new Date(now.getTime()-6*60*60*1000).toISOString().slice(0,10);
   const dailyVersion = day => day>=dailyV2Start ? 2 : 1;
   const dailyKey = (day,version) => version===2 ? day+'~2' : day;
   const localDay = now => Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/dayLength);
@@ -962,7 +967,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   let dailyRuns = {};
   let dailyResults = {};
   let streak = {day:null,count:0};
-  let optionsState = {timer:false,analytics:true};
+  let optionsState = {timer:true,analytics:true};
   let quickPrevious = {};
   const lastPuzzle = () => !state.unlimited && state.position===state.deck.length-1;
   const scoreSet = () => ({history:{},bests:[]});
@@ -976,8 +981,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   function challengeNumber(day) {
     return Math.floor((Date.parse(day+'T00:00:00Z')-dailyEpoch)/dayLength)+1;
   }
-  function validDay(day) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') || day>todayUTC()) return false;
+  function validDay(day, through = todayDaily()) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') || day>through) return false;
     const time = Date.parse(day+'T00:00:00Z');
     return Number.isFinite(time) && time>=dailyEpoch && new Date(time).toISOString().slice(0,10)===day;
   }
@@ -2013,7 +2018,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     return day<'2026-12-04' ? deck : [deck[1],deck[0],deck[2]];
   }
 
-  function daily(day = todayUTC(),practise = false,version = dailyVersion(day)) {
+  function daily(day = todayDaily(),practise = false,version = dailyVersion(day)) {
     if (!validDay(day)) return;
     const key = dailyKey(day,version);
     const existing = dailyRuns[key];
@@ -2119,6 +2124,10 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     const feedback = state.feedback;
     el('feedback').dataset.kind = feedback?.kind ?? '';
     el('feedback').textContent = feedback?.text ?? '';
+    const popup = el('points-popup');
+    const award = feedback?.award;
+    const pointsText = feedback?.solved && Number.isFinite(award) ? '+'+award+' '+(award===1 ? 'point' : 'points') : '';
+    if (popup.textContent!==pointsText) popup.textContent = pointsText;
     const details = el('solution');
     details.hidden = !feedback?.complete;
     if (!feedback?.complete) details.open = false;
@@ -2233,8 +2242,9 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     }
   }
 
+  let displayedDailyDay = null;
   function renderHome() {
-    const today = todayUTC();
+    const today = displayedDailyDay = todayDaily();
     const key = dailyKey(today,dailyVersion(today));
     el('resume').hidden = !fullRun.deck.length || fullRun.finished;
     el('resume').textContent = fullRun.unlimited ? 'Resume Unlimited' : 'Resume '+fullRun.deck.length+'-puzzle run';
@@ -2249,15 +2259,14 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       el('difficulty-note').textContent = difficultyFor==='quick' ? 'Choose a difficulty for one puzzle.' : 'Choose a difficulty for a 10-puzzle run that starts with easier puzzles.';
     }
     el('streak').textContent = streak.count+' day'+(streak.count===1 ? '' : 's')+' in a row';
-    const next = new Date(Date.parse(today+'T00:00:00Z')+dayLength);
-    el('daily-reset').textContent = 'Next daily set '+next.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+    el('daily-reset').textContent = 'New puzzles at midnight Alberta Time';
     el('device-scores').innerHTML = savedTable('10-puzzle bests',deviceScores.current.bests)+
       (deviceScores.unlimited.bests.length ? savedTable('Unlimited bests',deviceScores.unlimited.bests) : '')+
       (deviceScores.legacy.bests.length ? savedTable('15-puzzle bests',deviceScores.legacy.bests) : '');
     el('timer-option').checked = optionsState.timer;
     el('analytics-option').checked = optionsState.analytics;
     if (statsCollector) el('analytics-notice').textContent =
-      'Share aggregate puzzle, play, invite and return counts, plus optional discovery answers. This browser uses local flags to count repeat visits. The game sends no names, contact details, player IDs or puzzle answers. Turn this off to stop sharing and clear its local statistics.';
+      'Share aggregate puzzle, play, invite and return counts, plus optional discovery answers. This browser uses local flags to count repeat visits. The game sends no names, contact details, player IDs or puzzle answers. Turn this off to stop sharing and clear its local statistics. Daily scoring still uses active time on this device.';
     el('usage-export').hidden = !optionsState.analytics;
   }
 
@@ -2341,7 +2350,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     }
     if (result.solved) {
       const award = pointsAvailable();
-      state.feedback = {text:result.text+(view==='quick' ? '' : ' · +'+award+(award===1 ? ' point' : ' points')),kind:'ok',complete:true,solved:true};
+      state.feedback = {text:result.text,kind:'ok',complete:true,solved:true,award};
       state.score += award;
       state.solved++;
       if (type===14) render();
@@ -2554,7 +2563,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     const params = new URLSearchParams(location.search);
     const day = linkedDay();
     const cohort = params.get('cohort');
-    dailyInvite = day && params.get('via')==='invite' ? {day,cohort:validDay(cohort) ? cohort : null} : null;
+    dailyInvite = day && params.get('via')==='invite' ? {day,cohort:validDay(cohort,todayUTC()) ? cohort : null} : null;
     const medium = (params.get('utm_medium') || '').toLowerCase();
     entrySource = dailyInvite ? 'invite' : medium==='social' ? 'social' : ['organic','search','cpc'].includes(medium) ? 'search' : medium ? 'other' : 'direct';
     const source = entrySource;
@@ -2600,9 +2609,9 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   function checkpointActive(now = performance.now(),wasVisible = !document.hidden) {
     const delta = wasVisible ? Math.max(0,Math.min(now,timing.input+idleMs)-timing.last) : 0;
     timing.last = now;
-    timing.session += delta;
+    if (optionsState.analytics) timing.session += delta;
     if (view!=='home' && !state.finished && !state.feedback?.complete && state.deck.length) {
-      timing.puzzle += delta;
+      if (optionsState.analytics) timing.puzzle += delta;
       state.activeMs = (state.activeMs ?? 0)+delta;
     }
   }
@@ -2667,7 +2676,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   }
   function updateTimer() {
     const timer = el('timer');
-    timer.hidden = (!optionsState.timer && !(view==='daily' && state.version===2)) || view==='home' || state.finished;
+    timer.hidden = !optionsState.timer || view==='home' || state.finished;
     if (!timer.hidden) timer.textContent = 'Active time '+timeLabel(Math.floor((state.activeMs ?? 0)/1000));
   }
   function updateStreak(now = new Date()) {
@@ -2849,6 +2858,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     el('discovery').hidden = true;
   });
   el('analytics-option').addEventListener('change',event=>{
+    checkpointActive();
+    timing.session = timing.puzzle = 0;
     optionsState.analytics = event.target.checked;
     usage = {days:{}};
     storageWrite(statsKey,usage);
@@ -2886,7 +2897,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     if (optionsState.timer || optionsState.analytics || (view==='daily' && state.version===2)) checkpointActive();
     updateTimer();
     const day = localDay(new Date());
-    if (view==='home' && streak.day!==day) {
+    if (view==='home' && (streak.day!==day || displayedDailyDay!==todayDaily())) {
       updateStreak();
       renderHome();
       save();
@@ -2899,5 +2910,87 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   } else boot(window.openai?.widgetState);
 })();
 </script>
+<style id="mg-layout-style">
+    
+    :root { color-scheme: dark; background: #181818; }
+    #mind-games { color-scheme: dark; }
+  
+    #mind-games { border: 0; border-radius: 0; }
+    #mind-games .mg-top {
+      justify-content: flex-end;
+      border-bottom: 0;
+      min-height: 54px; padding-block: 8px;
+    }
+    #mind-games .mg-top .mg-top-actions { gap: 8px; }
+    #mind-games .mg-top .mg-small {
+      border: 1px solid var(--mg-line);
+      border-radius: 5px;
+      background: var(--mg-panel);
+    }
+    #mind-games .mg-top .mg-small:hover { text-decoration: underline; }
+    #mind-games .mg-brand { display: none; }
+    #mind-games .mg-main { padding-top: 16px; }
+    #mind-games .mg-home {
+      grid-template-columns: minmax(0,1fr) minmax(0,.85fr);
+      min-height: 0; align-items: start; column-gap: clamp(20px,5vw,56px); row-gap: 28px;
+    }
+    #mind-games .mg-masthead { grid-column: 1/-1; width: 100%; text-align: center; }
+    #mind-games .mg-masthead h1 {
+      font-size: clamp(39px,10vw,86px);
+      font-weight: 700; letter-spacing: -.065em; overflow-wrap: anywhere;
+    }
+    #mind-games .mg-masthead p {
+      max-width: 62ch; margin: 10px auto 0;
+      font: 400 clamp(15px,2.4vw,20px)/1.4 Georgia,serif;
+    }
+    #mind-games .mg-home-controls { min-width: 0; }
+    #mind-games .mg-home-controls .mg-streak { margin: 0 0 10px; }
+    #mind-games .mg-play-modes .mg-daily-hero {
+      justify-self: start; width: auto; min-height: 44px;
+      padding: 7px 16px; border-radius: 5px;
+      font: 700 14px/1.25 system-ui,sans-serif;
+    }
+    #mind-games .mg-daily-guide {
+      padding: clamp(12px,3vw,20px);
+      border: 0; border-radius: 0; background: var(--mg-panel);
+    }
+    #mind-games .mg-daily-guide h2 {
+      max-width: none; padding-block: 0 7px;
+      border-bottom: 1px solid var(--mg-line);
+      font: 700 23px/1.15 Georgia,serif; letter-spacing: -.025em;
+    }
+    #mind-games .mg-daily-guide li { padding-block: 6px; }
+    #mind-games .mg-settings { max-width: min(100%,38ch); margin-top: 12px; }
+    #mind-games .mg-settings summary { font-size: 14px; font-weight: 650; }
+    #mind-games #mg-privacy-settings label {
+      display: flex; align-items: center; gap: 7px; margin: 6px 0;
+      font-size: 12px; line-height: 1.35;
+    }
+    #mind-games #mg-privacy-settings input[type=checkbox] {
+      flex: 0 0 13px; width: 13px;
+      height: 13px; min-height: 0; padding: 0; margin: 0;
+      accent-color: var(--mg-action);
+    }
+    #mind-games #mg-privacy-settings .mg-meta { font-size: 12px; }
+    #mind-games #mg-round .mg-card {
+      border: 0; border-radius: 0;
+      
+    }
+    #mind-games #mg-round .mg-format { border-radius: 3px; }
+    #mind-games .mg-points-slot { display: flex; justify-content: flex-end; }
+    #mind-games #mg-points-popup:not(:empty) {
+      margin-top: 9px; padding: 4px 10px; border-radius: 6px;
+      color: var(--mg-on-action); background: var(--mg-action);
+      font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums;
+      animation: mg-points-enter 160ms ease-out;
+    }
+    
+    @keyframes mg-points-enter { from {transform: translateY(4px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+    @media(prefers-reduced-motion: reduce) { #mind-games #mg-points-popup:not(:empty) { animation: none; } }
+    @media(max-width: 560px) {
+      #mind-games .mg-home {grid-template-columns: minmax(0,1fr); row-gap: 22px;}
+      #mind-games .mg-top .mg-small, #mind-games .mg-play-modes .mg-daily-hero {min-height: max(44px,44px);}
+    }
+  </style>
 </body>
 </html>
