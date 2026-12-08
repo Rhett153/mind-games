@@ -9,7 +9,7 @@
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
 body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 </style>
-<meta name="mind-games-build" content="56b66405981f7bbd11a7025d4658420bbe68aa3efadf34216cdc57521f63b4b3">
+<meta name="mind-games-build" content="0cfcb9f499af6a6855261fa94560c09cfbe3985b5f602c569eac5c7c139129cd">
 </head>
 <body>
 <style>
@@ -2900,10 +2900,11 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     let lastCheck = 0;
     let pending = false;
     const canReload = () => booted && !document.hidden && (view==='home' || state.finished);
-    return async () => {
-      if (!currentBuild || location.origin!==site.origin || location.pathname!==site.pathname || !canReload() || pending) return;
+    return async (resumed = false) => {
+      const onDemo = location.origin===site.origin && (location.pathname===site.pathname || location.pathname===site.pathname+'index.html');
+      if (!currentBuild || !onDemo || !canReload() || pending) return;
       const now = Date.now();
-      if (now-lastCheck<60000) return;
+      if (now-lastCheck<(resumed ? 5000 : 60000)) return;
       lastCheck = now;
       pending = true;
       try {
@@ -2929,6 +2930,13 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       }
     };
   })();
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden) checkForRelease(true);
+  });
+  window.addEventListener('pageshow',event=>{
+    if (event.persisted) checkForRelease(true);
+  });
+  window.addEventListener('focus',()=>checkForRelease(true));
   window.setInterval(()=>{
     if (document.hidden) return;
     checkForRelease();
