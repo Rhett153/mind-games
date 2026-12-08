@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Play the shared Mind Games Daily. Seven puzzles build from quick warmups to a hard code, with wager trivia along the way.">
+<meta name="description" content="Play the shared Mind Games Daily. Seven puzzles build from quick warmups to a hard finale, with wager trivia along the way.">
 <title>Mind Games</title>
 <style>
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
 body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 </style>
-<meta name="mind-games-build" content="0cfcb9f499af6a6855261fa94560c09cfbe3985b5f602c569eac5c7c139129cd">
+<meta name="mind-games-build" content="45b4cb809c69731cf72f78917f264e7c1ecedc83846780828f118643d6bbcc94">
 </head>
 <body>
 <style>
@@ -337,7 +337,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     <section class="mg-home" id="mg-home">
       <div class="mg-masthead">
         <h1>Mind Games</h1>
-        <p>Seven puzzles. Wager on trivia, then work up to the final code.</p>
+        <p>Seven puzzles. Wager on trivia, then work up to the final challenge.</p>
       </div>
       <div class="mg-home-controls">
         <div id="mg-play-choices">
@@ -1995,7 +1995,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     [[2,0],[2,3],[2,4],[2,5],[2,6]],
     [[6,4],[6,5],[12,12],[12,13],[13,1],[11,5]]
   ];
-  function dailyDeck(day,version = dailyVersion(day)) {
+  function baseDailyDeck(day,version) {
     const number = challengeNumber(day)-1;
     if (version===2) {
       const offset = (Date.parse(day)-Date.parse(dailyV2Start))/dayLength;
@@ -2017,6 +2017,22 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     });
     // Keep today's and older share links in their original order.
     return day<'2026-12-04' ? deck : [deck[1],deck[0],deck[2]];
+  }
+
+  const dailyGuestStart = '2026-12-09';
+  function dailyDeck(day,version = dailyVersion(day)) {
+    const deck = baseDailyDeck(day,version);
+    if (version!==2 || day<dailyGuestStart) return deck;
+
+    // Stagger Sudoku and chess so the usual lineup returns between guest puzzles.
+    const offset = (Date.parse(day)-Date.parse(dailyGuestStart))/dayLength;
+    const slot = offset%4;
+    if (slot===0 || slot===2) {
+      const [type,position] = slot===0 ? [8,4] : [14,6];
+      const pool = modePools[type][modes.hard.tier];
+      deck[position] = {...makeItem(type,pool[Math.floor(offset/4)%pool.length]),mode:'hard'};
+    }
+    return deck;
   }
 
   function daily(day = todayDaily(),practise = false,version = dailyVersion(day)) {
