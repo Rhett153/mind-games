@@ -2639,8 +2639,9 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     } else if (event==='skip' || event==='incorrect') {
       send(event==='incorrect' ? 'wrong' : 'skip',puzzle);
     } else if (event==='active-puzzle' && Math.round(seconds)>0) {
-      const difficulty = view==='daily' ? '' : '|'+state.mode;
-      send('time',puzzle+'|'+Math.min(86400,Math.round(seconds))+difficulty);
+      const dailyGroup = state.version===2 ? '|daily:'+state.day+':'+(state.position+1) : '';
+      const timingGroup = view==='daily' ? dailyGroup : '|'+state.mode;
+      send('time',puzzle+'|'+Math.min(86400,Math.round(seconds))+timingGroup);
     }
   }
   function track(action,seconds = 0) {
