@@ -9,6 +9,7 @@
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
 body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 </style>
+<meta name="mind-games-build" content="96a9dfc4099c04d623a2fb60650b3556e51cb01aa866a2f9f7a0cb0763eff333">
 </head>
 <body>
 <style>
@@ -2893,8 +2894,39 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     }
   });
   window.addEventListener('pagehide',recordSession);
+  const checkForRelease = (()=>{
+    const currentBuild = document.querySelector('meta[name="mind-games-build"]')?.content;
+    const site = new URL(canonical);
+    let lastCheck = 0;
+    let pending = false;
+    const canReload = () => booted && !document.hidden && (view==='home' || state.finished);
+    return async () => {
+      if (!currentBuild || location.origin!==site.origin || location.pathname!==site.pathname || !canReload() || pending) return;
+      const now = Date.now();
+      if (now-lastCheck<60000) return;
+      lastCheck = now;
+      pending = true;
+      try {
+        const response = await fetch(site.href,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
+        if (!response.ok) return;
+        const html = await response.text();
+        const newBuild = html.match(/<meta name="mind-games-build" content="([a-f0-9]{64})">/)?.[1];
+        if (!newBuild || newBuild===currentBuild || !canReload()) return;
+        const next = new URL(location.href);
+        if (next.searchParams.get('release')===newBuild) return;
+        next.searchParams.set('release',newBuild);
+        save();
+        location.replace(next.href);
+      } catch {
+        // A connection error can be retried on the next interval.
+      } finally {
+        pending = false;
+      }
+    };
+  })();
   window.setInterval(()=>{
     if (document.hidden) return;
+    checkForRelease();
     if (optionsState.timer || optionsState.analytics || (view==='daily' && state.version===2)) checkpointActive();
     updateTimer();
     const day = localDay(new Date());
