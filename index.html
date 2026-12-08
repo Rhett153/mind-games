@@ -372,6 +372,9 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
           </div>
           <button class="mg-button mg-primary" id="mg-check" data-action="check" type="button">Check answer</button>
         </div>
+        <p id="mg-discovery" class="mg-meta" hidden><label for="mg-discovery-answer">How did you hear about Mind Games? (optional)</label>
+          <select id="mg-discovery-answer"><option value="">Choose an answer</option><option value="friend">Friend or group chat</option><option value="social">Social media</option><option value="search">Search</option><option value="other">Other</option></select>
+        </p>
       </article>
     </section>
     <section id="mg-results" class="mg-results mg-card" hidden>
@@ -408,8 +411,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       <p class="mg-daily-symbols" id="mg-daily-symbols"></p>
       <p class="mg-meta" id="mg-daily-note"></p>
       <div class="mg-mode-buttons">
-        <button class="mg-button mg-primary" data-action="share-score" type="button">Share score</button>
-        <button class="mg-button" data-action="copy-link" type="button">Copy challenge link</button>
+        <button class="mg-button mg-primary" data-action="share-score" type="button">Challenge a friend</button>
+        <button class="mg-button" data-action="copy-link" type="button">Copy invite link</button>
         <button class="mg-button" data-action="daily-practice" type="button">Practise this set</button>
         <button class="mg-button" data-action="modes" type="button">Home</button>
       </div>
@@ -2143,13 +2146,20 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   }
 
   const scoreSymbols = outcomes => outcomes.map(solved => solved ? '🟩' : '⬜').join('');
-  const challengeLink = day => canonical+'?daily='+day;
+  const challengeLink = day => {
+    const link = new URL(canonical);
+    link.searchParams.set('daily',day);
+    link.searchParams.set('via','invite');
+    const first = optionsState.analytics && storageRead(growthKey)?.first;
+    if (first && daysSince(first.day)<=7) link.searchParams.set('cohort',first.day);
+    return link.href;
+  };
 
   async function shareDaily(copyLink) {
     const {score,outcomes} = dailyResult();
     const title = 'Mind Games Daily #'+challengeNumber(state.day);
     const link = challengeLink(state.day);
-    const text = copyLink ? link : title+' · '+score+' points\n'+scoreSymbols(outcomes)+'\n'+link;
+    const text = copyLink ? link : 'Can you beat my '+score+' points on '+title+'?\n'+scoreSymbols(outcomes)+'\n'+link;
     try {
       if (!copyLink && typeof navigator.share==='function') await navigator.share({title,text});
       else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
@@ -2157,6 +2167,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       el('share-status').textContent = !copyLink && typeof navigator.share==='function' ? 'Score shared.' : copyLink ? 'Challenge link copied.' : 'Score card copied.';
       el('share-copy').hidden = true;
       track(copyLink ? 'copy-link' : 'score-share');
+      sendGrowth('share','daily');
     } catch (error) {
       if (error?.name==='AbortError') return;
       const copy = el('share-copy');
@@ -2189,7 +2200,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     el('timer-option').checked = optionsState.timer;
     el('analytics-option').checked = optionsState.analytics;
     if (statsCollector) el('analytics-notice').textContent =
-      'Share anonymous counts of plays, shown puzzles, skips, wrong attempts, and active time per puzzle and difficulty. Your browser also keeps 30 days of play statistics. You can turn tracking off here.';
+      'Share aggregate puzzle, play, invite and return counts, plus optional discovery answers. This browser uses local flags to count repeat visits. The game sends no names, contact details, player IDs or puzzle answers. Turn this off to stop sharing and clear its local statistics.';
     el('usage-export').hidden = !optionsState.analytics;
   }
 
@@ -2197,6 +2208,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     const started = state.deck.length>0;
     const home = view==='home' || !started;
     const finished = !home && state.finished;
+    el('discovery').hidden = true;
     el('home').hidden = !home;
     el('round').hidden = home || finished;
     el('results').hidden = !finished || view!=='full';
@@ -2258,7 +2270,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     const game = games[type];
     const data = variant();
     const result = game.check(data);
-    track(result.incomplete ? 'incomplete' : result.solved ? 'correct' : result.redraw ? 'stage-complete' : 'incorrect');
+    if (!result.solved) track(result.incomplete ? 'incomplete' : result.redraw ? 'stage-complete' : 'incorrect');
     if (result.redraw) {
       state.feedback = null;
       render();
@@ -2272,6 +2284,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       state.score += award;
       state.solved++;
       if (type===14) render();
+      track('correct');
     } else if (result.incomplete) {
       state.feedback = {text:result.text,kind:'error'};
     } else {
@@ -2432,6 +2445,90 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     return 'Solution — '+solution+'. '+reason;
   }
 
+  const growthKey = 'mind-games:aggregate-growth-v1';
+  const discoveryChoices = ['friend','social','search','other'];
+  let entrySource = 'direct';
+  let dailyInvite = null;
+  const onPublicDemo = () => location.origin===new URL(canonical).origin;
+  const daysSince = day => (Date.parse(todayUTC())-Date.parse(day))/dayLength;
+
+  function sendCount(body) {
+    if (!statsCollector || typeof fetch!=='function') return;
+    return fetch(statsCollector,{
+      method:'POST',mode:'no-cors',body,credentials:'omit',referrerPolicy:'no-referrer',keepalive:true
+    }).catch(()=>{});
+  }
+
+  function sendGrowth(event,group) {
+    if (optionsState.analytics && onPublicDemo()) sendCount('grow|'+event+'|'+group);
+  }
+
+  function updateGrowth(collect) {
+    if (!optionsState.analytics || !onPublicDemo()) return;
+    const update = () => {
+      if (!optionsState.analytics) return;
+      const ledger = storageRead(growthKey) ?? {seen:{}};
+      const today = todayUTC();
+      for (const [key,day] of Object.entries(ledger.seen)) if (daysSince(day)>=30) delete ledger.seen[key];
+      const messages = [];
+      const once = (key,event,group) => {
+        if (ledger.seen[key]) return;
+        ledger.seen[key] = today;
+        messages.push([event,group]);
+      };
+      const afterSave = collect(ledger,once,today,messages);
+      storageWrite(growthKey,ledger);
+      if (!storageRead(growthKey)) return;
+      for (const [event,group] of messages) sendGrowth(event,group);
+      afterSave?.();
+    };
+    if (navigator.locks) navigator.locks.request(growthKey,update).catch(()=>{});
+    else update();
+  }
+
+  function growthLanding() {
+    const params = new URLSearchParams(location.search);
+    const day = linkedDay();
+    const cohort = params.get('cohort');
+    dailyInvite = day && params.get('via')==='invite' ? {day,cohort:validDay(cohort) ? cohort : null} : null;
+    const medium = (params.get('utm_medium') || '').toLowerCase();
+    entrySource = dailyInvite ? 'invite' : medium==='social' ? 'social' : ['organic','search','cpc'].includes(medium) ? 'search' : medium ? 'other' : 'direct';
+    const source = entrySource;
+    const invited = dailyInvite;
+    updateGrowth((ledger,once,today)=>{
+      once('land:'+today+':'+source,'land',source);
+      if (invited) once('invite-open:'+day,'invite-open','daily');
+    });
+  }
+
+  function growthProgress(action) {
+    if (!['puzzle-open','correct','incorrect','daily-finish','quick-complete','full-complete'].includes(action) || view==='home' || state.practise) return;
+    const mode = view==='daily' ? 'daily' : view+'-'+state.mode;
+    const source = entrySource;
+    const group = source+':'+mode;
+    const position = state.position;
+    const invited = view==='daily' && state.day===dailyInvite?.day ? dailyInvite : null;
+    const run = state;
+    updateGrowth((ledger,once,today,messages)=>{
+      if (action==='puzzle-open') {
+        once('start:'+today+':'+group,'start',group);
+        if (ledger.first && daysSince(ledger.first.day)===1) once('return:'+today,'return',ledger.first.source);
+      }
+      if (action.endsWith('-complete') || action==='daily-finish') once('complete:'+today+':'+group,'complete',group);
+      if (invited && (action==='correct' || action==='incorrect')) once('invite-play:'+invited.day,'invite-play','daily');
+      if (action!=='correct') return;
+      if (position===0) once('solve:'+today+':'+group,'solve',group);
+      if (invited) once('invite-solve:'+invited.day,'invite-solve','daily');
+      if (ledger.first) return;
+      ledger.first = {day:today,source};
+      messages.push(['activate',source]);
+      if (invited?.cohort && daysSince(invited.cohort)<=7) messages.push(['refer',invited.cohort]);
+      return () => {
+        if (state===run && state.position===position && !state.finished && state.feedback?.solved) el('discovery').hidden = false;
+      };
+    });
+  }
+
   const idleMs = 45000;
   const timing = {last:0,input:0,session:0,puzzle:0,firstMove:true};
   const deviceClass = () => window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'desktop';
@@ -2455,10 +2552,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     for (const day of Object.keys(usage.days)) if (day<cutoff) delete usage.days[day];
   }
   function reportCount(event,puzzle,seconds) {
-    if (!statsCollector || typeof fetch!=='function') return;
-    const send = (name,id) => fetch(statsCollector,{
-      method:'POST', mode:'no-cors', body:name+'|'+id, credentials:'omit', referrerPolicy:'no-referrer', keepalive:true
-    }).catch(()=>{});
+    const send = (name,id) => sendCount(name+'|'+id);
     if (event==='puzzle-open') {
       const countFirstPlay = () => {
         const day = todayUTC();
@@ -2478,6 +2572,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   }
   function track(action,seconds = 0) {
     if (!optionsState.analytics) return;
+    growthProgress(action);
     trimUsage();
     const day = usage.days[todayUTC()] ??= {};
     const puzzle = view==='home' || state.finished || !current() ? 'none' : current().type+':'+current().index;
@@ -2595,6 +2690,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       track('load',load ? load.domInteractive/1000 : 0);
     }
     updateStreak();
+    growthLanding();
     const link = linkedDay();
     if (link) daily(link);
     else if (payload?.view==='full' && fullRun.deck.length) activate('full',fullRun);
@@ -2681,11 +2777,23 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
     updateTimer();
     save();
   });
+  el('discovery-answer').addEventListener('change',event=>{
+    const answer = event.target.value;
+    if (!discoveryChoices.includes(answer)) return;
+    updateGrowth((ledger,once)=>once('discovery','discovery',answer));
+    el('discovery').hidden = true;
+  });
   el('analytics-option').addEventListener('change',event=>{
     optionsState.analytics = event.target.checked;
     usage = {days:{}};
     storageWrite(statsKey,usage);
-    if (optionsState.analytics) track('opt-in');
+    if (optionsState.analytics) {
+      growthLanding();
+      track('opt-in');
+    } else {
+      storageWrite(growthKey,null);
+      el('discovery').hidden = true;
+    }
     el('usage-export').hidden = !optionsState.analytics;
     save();
   });
