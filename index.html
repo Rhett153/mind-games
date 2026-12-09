@@ -9,7 +9,7 @@
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
 body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 </style>
-<meta name="mind-games-build" content="daa2f6a021a46f7ef563a0107511ad97eee25465b6d44195dd58c8f1ec3ef1cb">
+<meta name="mind-games-build" content="c083d772764805eca3eb561e608f847e02749ea99c0819ff5d6ee85024f0bdf5">
 </head>
 <body>
 <style>
@@ -276,7 +276,23 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 #mind-games .mg-settings label { display: block; margin: 10px 0; }
 #mind-games .mg-settings input:not([type=checkbox]), #mind-games .mg-share-copy { width: 100%; }
 #mind-games .mg-settings .mg-meta { max-width: none; }
-#mind-games .mg-daily-symbols { font-size: 26px; letter-spacing: .25em; }
+#mind-games .mg-daily-symbols {
+  display: flex; flex-wrap: wrap; gap: 12px clamp(6px, 2vw, 12px);
+  list-style: none; margin: 16px 0 20px; padding: 0;
+}
+#mind-games .mg-daily-symbols li {
+  display: grid; justify-items: center; align-content: start; gap: 5px;
+  min-width: 38px; color: var(--mg-muted); font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#mind-games .mg-result-tile {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px;
+  border: 1px solid var(--mg-line); background: var(--mg-panel); font-size: 17px; font-weight: 700;
+}
+#mind-games .mg-result-tile.solved {
+  background: light-dark(#b4d49f,#3c614a); color: light-dark(#1c422a,#ecfae9);
+  border-color: light-dark(#a0c58a,#668a72);
+}
 #mind-games .mg-card > .mg-mode-buttons { margin-top: 12px; }
 #mind-games .mg-marker-actions { margin-top: 6px; }
 #mind-games .mg-secondary-actions { flex-wrap: wrap; }
@@ -303,7 +319,6 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 #mind-games .mg-task input[name=code] { max-width: 15ch; letter-spacing: .4em; font-variant-numeric: tabular-nums; }
 #mind-games #mg-attempts { padding-inline-start: 22px; font-variant-numeric: tabular-nums; }
 #mind-games #mg-attempts li { padding: 4px 0; }
-#mind-games .mg-daily-symbols { max-width: 100%; overflow-wrap: anywhere; }
 #mind-games #mg-daily-breakdown { font-variant-numeric: tabular-nums; }
 @media (max-width: 360px) { #mind-games .mg-wager-picks { grid-template-columns: 1fr; } }
 @media (pointer: coarse) {
@@ -434,7 +449,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
       <p id="mg-daily-breakdown"></p>
       <p id="mg-daily-goal" class="mg-meta" hidden></p>
       <p id="mg-weekly-goal" class="mg-meta"></p>
-      <p class="mg-daily-symbols" id="mg-daily-symbols"></p>
+      <ol class="mg-daily-symbols" id="mg-daily-symbols" role="list" aria-label="Daily puzzle results"></ol>
       <p class="mg-meta" id="mg-daily-note"></p>
       <div class="mg-mode-buttons">
         <button class="mg-button mg-primary" data-action="share-score" type="button">Challenge a friend</button>
@@ -2971,16 +2986,27 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     const saved = dailyResults[dailyKey(state.day,state.version)];
     if (!state.rematch && saved && (!state.practise || forShare)) return saved;
     const outcomes = state.outcomes ?? [];
-    if (state.version!==2) return {score:state.score,outcomes};
+    const tryCounts = outcomes.map((solved,i)=>solved ? state.tryCounts?.[i] ?? null : null);
+    if (state.version!==2) return {score:state.score,outcomes,tryCounts};
     const activeSeconds = Math.floor(state.activeMs/1000);
     const speed = Math.max(0,1-Math.max(0,activeSeconds-120)/480);
     const timeBonus = Math.floor(120*speed*outcomes.filter(Boolean).length/state.deck.length);
-    return {score:state.score+timeBonus,puzzlePoints:state.score,timeBonus,activeSeconds,outcomes:[...outcomes],
+    return {score:state.score+timeBonus,puzzlePoints:state.score,timeBonus,activeSeconds,outcomes:[...outcomes],tryCounts,
       wagers:state.wagers ?? {},recoveries:state.recoveries ?? 0};
   }
   const timeLabel = seconds => Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s';
 
   const scoreSymbols = outcomes => outcomes.map(solved => solved ? '🟩' : '⬜').join('');
+  function dailyTiles(outcomes,tryCounts = []) {
+    return outcomes.map((solved,i)=>{
+      const tries = tryCounts[i];
+      const caption = solved ? (Number.isInteger(tries) && tries>0 ?
+        tries+(tries===1 ? ' try' : ' tries') : '') : 'Skipped';
+      const status = 'Puzzle '+(i+1)+' '+(solved ? 'solved' : 'skipped');
+      return '<li><span class="mg-result-tile'+(solved ? ' solved' : '')+'" role="img" aria-label="'+status+'">'+
+        (solved ? '✓' : '–')+'</span>'+(caption ? '<span>'+caption+'</span>' : '')+'</li>';
+    }).join('');
+  }
   function weeklyDailies(today = todayDaily()) {
     const date = new Date(today+'T00:00:00Z');
     date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
@@ -3084,15 +3110,14 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
         el('quick-heading').textContent = state.solved ? 'Quick puzzle solved' : 'Quick puzzle complete';
         el('quick-summary').textContent = 'Today’s Daily is ready when you are.';
       } else {
-        const {score,outcomes,puzzlePoints,timeBonus,activeSeconds,recoveries} = dailyResult();
+        const {score,outcomes,puzzlePoints,timeBonus,activeSeconds,recoveries,tryCounts} = dailyResult();
         el('daily-heading').textContent = (state.rematch ? 'Daily rematch #' : 'Daily challenge #')+challengeNumber(state.day);
         el('daily-score').textContent = score.toLocaleString();
         const solvedCount = outcomes.filter(Boolean).length;
         const solved = solvedCount+' of '+outcomes.length+' solved';
         el('daily-breakdown').textContent = activeSeconds===undefined ? solved :
           solved+' · '+puzzlePoints+' puzzle points · +'+timeBonus+' time bonus · '+timeLabel(activeSeconds)+' active';
-        el('daily-symbols').textContent = scoreSymbols(outcomes);
-        el('daily-symbols').setAttribute('aria-label',outcomes.map(solved => solved ? 'Solved' : 'Skipped').join(', '));
+        el('daily-symbols').innerHTML = dailyTiles(outcomes,tryCounts);
         el('daily-note').textContent = state.practise ? 'Practice complete.' :
           state.rematch ? 'Your rematch result is saved on this device.' : 'Your first result is saved on this device.';
         el('daily-goal').hidden = outcomes.length!==7;
@@ -3214,6 +3239,10 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       state.wagers[state.position] = {category:state.card.category,stake:state.card.stake};
     }
     state.outcomes ??= [];
+    if (view==='daily' && state.feedback.solved) {
+      state.tryCounts ??= [];
+      state.tryCounts[state.position] = state.card.misses+1;
+    }
     state.outcomes.push(Boolean(state.feedback.solved));
     state.finished = lastPuzzle();
     track('puzzle-complete');
