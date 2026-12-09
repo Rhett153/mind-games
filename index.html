@@ -9,7 +9,7 @@
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
 body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 </style>
-<meta name="mind-games-build" content="566a8cc2111b547cdffc14d21cf392036eea816d3c13a3eb80d54f9025429b84">
+<meta name="mind-games-build" content="daa2f6a021a46f7ef563a0107511ad97eee25465b6d44195dd58c8f1ec3ef1cb">
 </head>
 <body>
 <style>
@@ -391,6 +391,7 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
         <div class="mg-points-slot"><div id="mg-points-popup" role="status" aria-atomic="true"></div></div>
         <div id="mg-hint" class="mg-hint" aria-live="polite"></div>
         <details id="mg-solution" hidden><summary>Why this works</summary><p id="mg-explanation"></p></details>
+        <button class="mg-small" id="mg-daily-like" data-action="daily-like" type="button" hidden>More like this</button>
         <div class="mg-actions">
           <div class="mg-secondary-actions">
             <button class="mg-button" id="mg-skip" data-action="skip" type="button">Skip</button>
@@ -938,7 +939,8 @@ body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
   ];
 
   const current = () => state.deck[state.position];
-  const variant = () => bank[current().type].variants[current().index];
+  const variant = () => current().authored ? dailyEditions[state.day].cards[state.position].data :
+    bank[current().type].variants[current().index];
   const rules = () => bank[current().type];
   const newCard = () => ({revealed:1, marks:[], attempts:[], from:'', to:'', chessStep:0, category:null, questionIndex:null, wagerTier:null, stake:0, misses:0, hintsUsed:0, hintText:'', draft:{}});
   const initial = () => ({mode:'medium',modeDraws:{},scoreHistory:{},personalBests:[],wagerHistory:{},deck:[],position:0,solved:0,score:0,number:0,card:newCard(),feedback:null,finished:false});
@@ -1635,6 +1637,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
 
   function selectWagerQuestion(category,tier) {
     if (dailyWager()) {
+      if (current().authored) return 0;
       const slot = expandedWagerSlot();
       if (slot>=0) {
         const offset = dailyOffset(state.day)+3*wagerCategories.indexOf(category)+16*slot;
@@ -1656,6 +1659,13 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
   function wagerQuestion(legacyQuestions) {
     const {category, stake, questionIndex, wagerTier} = state.card;
     if (typeof category==='number') return legacyQuestions[category];
+    if (current().authored) {
+      const {question,answer,options,reason} = legacyQuestions[category];
+      const key = mainAnswer(answer);
+      const clue = /^\d{4}$/.test(key) ? ' It was in the '+key.slice(0,3)+'0s.' :
+        ' It starts with '+key[0].toUpperCase()+'.';
+      return [category,question+(wagerTier===1 ? clue : ''),answer,null,wagerTier===0 ? options : null,reason];
+    }
     const slot = expandedWagerSlot();
     if (slot>=0) {
       const pool = dailyWagerCards[category];
@@ -2111,6 +2121,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     },
     {
       draw: code => (easyMode() ? prompt('The first digit is '+code[0]+'.') : '') +
+        (current().authored ? prompt('Use every previous guess to rule out codes that would give different counts.') : '')+
         prompt('Each incorrect guess costs '+codePenalty()+' available points.') + field('code','Three different digits, 1–'+activeMode().codeLimit,digit,3) + '<ol id="mg-attempts" aria-label="Previous guesses">' +
         state.card.attempts.map(({guess,exact,other}) => '<li>' + guess + ' — ' + exact + ' in place, ' + other + ' elsewhere</li>').join('') + '</ol>',
       check: code => {
@@ -2131,7 +2142,9 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
           }
           attempts.insertAdjacentHTML('beforeend','<li>' + guess + ' — ' + exact + ' in place, ' + other + ' elsewhere</li>');
         }
-        return wrong(exact + ' in the right position · ' + other + ' elsewhere. Try another guess.');
+        const remaining = current().authored ? possibleDailyCodes.filter(candidate=>codeMatchesAttempts(candidate,state.card.attempts)).length : 0;
+        const guidance = current().authored ? ' '+remaining+(remaining===1 ? ' code fits all your clues.' : ' codes fit all your clues.') : ' Try another guess.';
+        return wrong(exact + ' in the right position · ' + other + ' elsewhere.'+guidance);
       },
       solution: code => code
     },
@@ -2678,6 +2691,14 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
   const existingHardCodes = new Set(modePools[12][2].map(index => bank[12].variants[index]));
   const distinctCodes = indices(123,987).map(String).filter(code =>
     !code.includes('0') && new Set(code).size===3 && !existingHardCodes.has(code));
+  const possibleDailyCodes = [...distinctCodes,...existingHardCodes];
+  function codeMatchesAttempts(candidate,attempts) {
+    return attempts.every(({guess,exact,other}) => {
+      const digits = [...guess];
+      return digits.filter((digit,i)=>digit===candidate[i]).length===exact &&
+        digits.filter(digit=>candidate.includes(digit)).length===exact+other;
+    });
+  }
   const dailyCodeVariants = dailyVariants(12,indices(0,63).map(index => distinctCodes[(137*index)%distinctCodes.length]));
   const dailyOffset = day => (Date.parse(day)-Date.parse(dailyExpandedStart))/dayLength;
 
@@ -2702,6 +2723,11 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
 
   const dailyGuestStart = '2026-12-09';
   function dailyDeck(day,version = dailyVersion(day)) {
+    if (version===2 && day>=authoredDailyStart) {
+      return (dailyEditions[day]?.cards ?? []).map(({type,mode},slot) => ({
+        type,mode,authored:true,index:200+(challengeNumber(day)%60)*7+slot,permutation:[]
+      }));
+    }
     if (version===2 && day>=dailyExpandedStart) return expandedDailyDeck(day);
     const deck = baseDailyDeck(day,version);
     if (version!==2 || day<dailyGuestStart) return deck;
@@ -2716,6 +2742,9 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     }
     return deck;
   }
+
+  const authoredDailyStart = '2026-12-09';
+  const dailyEditions = /* DAILY_EDITIONS_START */ {"2026-12-09":{"cards":[{"type":0,"mode":"easy","data":["You have three pairs of gloves and find one more glove. How many individual gloves do you have?",["Five","Six","Seven","Eight"],"Seven","A dozen gloves makes six complete pairs.","True","Three pairs make six gloves. Add the single glove to get seven.","A dozen is twelve, and twelve divided by two is six."]},{"type":4,"mode":"easy","data":[["I can bend when too much weight presses down.","You may hear me click before a car starts.","I fasten a belt or a seat belt."],"buckle|a buckle"]},{"type":5,"mode":"medium","data":{"Nature":{"question":"Which protective body covering grows in overlapping plates on a pangolin?","answer":"scales|scale|keratin scales","options":["shell plates","fur","scales","feathers"],"reason":"Pangolin scales are hardened keratin, the same protein that forms human nails."},"Science":{"question":"Which form of energy tends to increase when a cyclist speeds up on a flat road?","answer":"kinetic energy|kinetic","options":["chemical energy","gravitational potential energy","sound energy","kinetic energy"],"reason":"Kinetic energy is the energy of movement, so it increases as the cyclist speeds up."},"Arts":{"question":"In a drawing, what do artists call the empty area around and between the subjects?","answer":"negative space|negative","options":["negative space","foreground","hatching","perspective"],"reason":"Negative space is the area around a figure. Drawing its shape can help you get the figure’s outline right."},"Space":{"question":"Which object’s gravity keeps Earth in its orbit?","answer":"the Sun|Sun","options":["Mars","the Sun","the Moon","Jupiter"],"reason":"Earth’s motion and the Sun’s gravity together keep Earth in orbit around the Sun."},"Games":{"question":"In standard double-six dominoes, what is the highest number of dots you can see on one end of a tile?","answer":"six|6","options":["seven","twelve","six","four"],"reason":"A double-six set uses values from blank to six on each end. The largest tile total is twelve."},"Geography":{"question":"What is the name of the line of latitude at zero degrees?","answer":"equator|the equator","options":["prime meridian","Tropic of Cancer","Arctic Circle","equator"],"reason":"Latitude measures distance north or south of the equator. Longitude measures east or west from the prime meridian."},"Food":{"question":"What is the kitchen term for the thin, colored outer layer grated from a lemon peel?","answer":"zest|lemon zest","options":["zest","pith","pulp","rind"],"reason":"Zest contains fragrant oils. Pith is the thicker white layer just below it."},"History":{"question":"What stone bearing the same decree in Greek, Demotic and hieroglyphic writing helped scholars read Egyptian hieroglyphs?","answer":"Rosetta Stone|the Rosetta Stone","options":["Moabite Stone","Rosetta Stone","Code of Hammurabi","Behistun Inscription"],"reason":"The three versions gave scholars a way to compare the Egyptian scripts with a language they could read."},"Words":{"question":"What is the term for a blended word like “brunch,” made from “breakfast” and “lunch”?","answer":"portmanteau|blend|word blend","options":["homophone","antonym","portmanteau","acronym"],"reason":"A portmanteau combines parts of words and brings some of both meanings with it."},"Ocean":{"question":"What is the usual name for the coastal area where river water mixes with seawater?","answer":"estuary|an estuary","options":["trench","lagoon","continental shelf","estuary"],"reason":"The mix is called brackish water. An estuary often shifts in saltiness with the tide."},"Music":{"question":"What musical term describes how fast or slow a piece is played?","answer":"tempo","options":["tempo","pitch","timbre","dynamics"],"reason":"Tempo is the speed of the beat. Dynamics are about how loudly or softly the music is played."}}},{"type":6,"mode":"medium","data":{"across":["A small piece of rock, or the hard center of a peach.","STONE"],"down":[["What fills a lake and falls as rain.","WATER"],["A sweet food made by bees.","HONEY"]]}},{"type":8,"mode":"hard","data":["0200","0310","0103","0020"]},{"type":5,"mode":"hard","data":{"Nature":{"question":"Which plant tissue transports water and dissolved minerals from roots to leaves?","answer":"xylem|xylem tissue","options":["stomata","cuticle","xylem","phloem"],"reason":"Xylem carries water and minerals. Phloem moves sugars between the parts of a plant that make, use or store them."},"Science":{"question":"Two blocks are the same size. One weighs 90 grams and the other 30 grams. How many times as dense is the heavier block?","answer":"3|three|3 times|three times|3x","options":["two","six","nine","3"],"reason":"Density is mass divided by volume. With equal volumes, the ratio is 90 divided by 30."},"Arts":{"question":"Which art term, from Italian words for “light” and “dark,” describes strong contrasts of light and shadow?","answer":"chiaroscuro","options":["chiaroscuro","impasto","sfumato","foreshortening"],"reason":"Chiaroscuro uses the contrast between light and dark to give a subject depth or drama."},"Space":{"question":"When the Moon moves from new Moon to first quarter, what fraction of its visible disk is lit at first quarter?","answer":"one half|half|1/2|50%|50 percent","options":["none","one half","one quarter","three quarters"],"reason":"First quarter describes how far the Moon is through its cycle. About half of the visible disk looks lit at that point."},"Games":{"question":"In chess, what is the name of the pawn capture where the captured pawn is removed from a square other than the destination square?","answer":"en passant|en passant capture","options":["promotion","underpromotion","en passant","castling"],"reason":"A pawn can capture en passant immediately after a neighboring pawn advances two squares past it."},"Geography":{"question":"An aircraft starts at 170° east longitude and flies exactly 25° farther east without changing latitude. What longitude does it reach?","answer":"165 degrees west|165 west|165w|165°W","options":["155°W","175°E","195°W","165 degrees west"],"reason":"After 10 degrees the aircraft crosses the 180-degree meridian. Another 15 degrees east puts it at 165 degrees west."},"Food":{"question":"In classic mayonnaise, what part of the egg contains lecithin that helps keep oil and water mixed?","answer":"yolk|egg yolk|egg yolks|the yolk","options":["yolk","white","shell","shell membrane"],"reason":"Lecithin in the yolk helps stabilize the small oil droplets in the mixture."},"History":{"question":"What term did later writers give the trade routes connecting China and other parts of Asia with the Mediterranean, named for a prized textile?","answer":"Silk Road|the Silk Road|Silk Routes|Silk Route","options":["Amber Road","Silk Road","Spice Islands","Royal Road"],"reason":"The Silk Road was a network of routes. Silk was one of many goods carried along it."},"Words":{"question":"When a headline says “The White House announced,” the building stands for the administration. What is this figure of speech?","answer":"metonymy","options":["hyperbole","onomatopoeia","metonymy","simile"],"reason":"Metonymy uses the name of something closely associated with the thing meant. The building stands for the people in the administration."},"Ocean":{"question":"What is the term for a layer of water where salinity changes rapidly with depth?","answer":"halocline|a halocline","options":["thermocline","seafloor","neap tide","halocline"],"reason":"A halocline is defined by a sharp change in saltiness. A thermocline is defined by a sharp change in temperature."},"Music":{"question":"Which minor key shares the same key signature as G major?","answer":"E minor|Em","options":["E minor","A minor","D minor","G minor"],"reason":"G major and E minor each use one sharp, F-sharp. E is three semitones below G."}}},{"type":12,"mode":"hard","data":"749"}]}} /* DAILY_EDITIONS_END */;
 
   function validWagers(wagers,deck) {
     return Object.fromEntries(Object.entries(wagers ?? {}).filter(([position,choice]) => {
@@ -2737,10 +2766,15 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
 
   function daily(day = todayDaily(),practise = false,version = dailyVersion(day),rematch = null) {
     if (!validDay(day)) return;
+    const deck = dailyDeck(day,version);
+    if (!deck.length) {
+      activate('home');
+      return;
+    }
     if (rematch && !practise) {
       const same = rematchRun?.day===day && rematchRun.version===version &&
         JSON.stringify(rematchRun.rematch)===JSON.stringify(rematch);
-      if (!same) rematchRun = {...newRun('easy',dailyDeck(day,version)),day,version,rematch};
+      if (!same) rematchRun = {...newRun('easy',deck),day,version,rematch};
       dailyRun = rematchRun;
       activate('daily',dailyRun);
       return;
@@ -2748,7 +2782,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     const key = dailyKey(day,version);
     const existing = dailyRuns[key];
     const result = dailyResults[key];
-    dailyRun = !practise && existing ? existing : {...newRun('easy',dailyDeck(day,version)),day,practise,version,rematch};
+    dailyRun = !practise && existing ? existing : {...newRun('easy',deck),day,practise,version,rematch};
     if (!practise && result) Object.assign(dailyRun,result,{finished:true});
     else if (!practise) dailyRuns[key] = dailyRun;
     activate('daily',dailyRun);
@@ -2863,6 +2897,12 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     details.hidden = !feedback?.complete;
     if (!feedback?.complete) details.open = false;
     el('explanation').textContent = feedback?.complete ? explainSolution(current().type,variant()) : '';
+    const like = el('daily-like');
+    const rated = state.card.liked;
+    like.hidden = !feedback?.complete || view!=='daily' || !current().authored || state.practise ||
+      state.rematch || !optionsState.analytics || !onPublicDemo();
+    like.disabled = Boolean(rated);
+    like.textContent = rated ? 'Preference saved' : 'More like this';
     const hintText = feedback?.complete ? '' : state.card.hintText;
     if (el('hint').textContent!==hintText) el('hint').textContent = hintText;
   }
@@ -2992,11 +3032,13 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
   function renderHome() {
     const today = displayedDailyDay = todayDaily();
     const key = dailyKey(today,dailyVersion(today));
+    const lineup = dailyDeck(today);
     el('resume').hidden = !fullRun.deck.length || fullRun.finished;
     el('resume').textContent = fullRun.unlimited ? 'Resume Unlimited' : 'Resume '+fullRun.deck.length+'-puzzle run';
-    el('daily-start').textContent = dailyResults[key] ? 'Daily results' :
+    el('daily-start').disabled = !lineup.length;
+    el('daily-start').textContent = !lineup.length ? 'Daily coming soon' : dailyResults[key] ? 'Daily results' :
       dailyRuns[key] ? 'Resume Daily Play' : 'Start today’s Daily';
-    el('lineup').innerHTML = dailyDeck(today).map(({type,mode},index)=>'<li><span class="mg-step">'+(index+1)+'</span><span>'+escape(bank[type].title)+'</span>'+
+    el('lineup').innerHTML = lineup.map(({type,mode},index)=>'<li><span class="mg-step">'+(index+1)+'</span><span>'+escape(bank[type].title)+'</span>'+
       (mode ? '<span class="mg-tier mg-tier-'+mode+'">'+modes[mode].label+'</span>' : '')+'</li>').join('');
     el('play-choices').hidden = Boolean(difficultyFor);
     el('difficulty').hidden = !difficultyFor;
@@ -3012,7 +3054,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     el('timer-option').checked = optionsState.timer;
     el('analytics-option').checked = optionsState.analytics;
     if (statsCollector) el('analytics-notice').textContent =
-      'Share aggregate puzzle, play, invite and return counts, plus optional discovery answers. This browser uses local flags to count repeat visits. The game sends no names, contact details, player IDs or puzzle answers. Turn this off to stop sharing and clear its local statistics. Daily scoring still uses active time on this device.';
+      'Share aggregate puzzle, play, invite and return counts, plus optional discovery and puzzle preferences. This browser uses local flags to count repeat visits. The game sends no names, contact details, player IDs or puzzle answers. Turn this off to stop sharing and clear its local statistics. Daily scoring still uses active time on this device.';
     el('usage-export').hidden = !optionsState.analytics;
   }
 
@@ -3096,6 +3138,9 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     const data = variant();
     const revealingWager = type===5 && state.card.category===null;
     const result = game.check(data);
+    if (type===5 && current().authored && !state.practise && !state.rematch && !result.incomplete) {
+      sendGrowth(revealingWager ? 'wager-pick' : result.solved ? 'wager-solve' : 'wager-wrong',state.card.category.toLowerCase());
+    }
     if (!result.incomplete && !revealingWager) track('answer-attempt');
     if (!result.solved) track(result.incomplete ? 'incomplete' : result.redraw ? 'stage-complete' : 'incorrect');
     if (result.redraw) {
@@ -3268,7 +3313,10 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       () => 'The picture satisfies the clue. The shuffled caption does not affect the answer.',
       () => 'The events happened in that order. The last number answers the year question.',
       () => 'The last clue ties the answer to a familiar meaning: '+data[0].at(-1),
-      () => 'This was the '+wagerQuestion(data)[0]+' question: '+wagerQuestion(data)[1],
+      () => {
+        const [category,question,,,,reason] = wagerQuestion(data);
+        return reason ?? ('This was the '+category+' question: '+question);
+      },
       () => {
         const [across,down] = crossword(data).entries;
         const shared = across[3].find(name=>down[3].includes(name));
@@ -3411,6 +3459,9 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
       send('shown',puzzle);
     } else if (event==='skip' || event==='incorrect') {
       send(event==='incorrect' ? 'wrong' : 'skip',puzzle);
+    } else if (view==='daily' && current().authored && !state.practise && !state.rematch &&
+        (event==='correct' || event==='daily-like')) {
+      send(event==='correct' ? 'solved' : 'like',puzzle);
     } else if (event==='active-puzzle' && Math.round(seconds)>0) {
       const dailyGroup = state.version===2 ? '|daily:'+state.day+':'+(state.position+1) : '';
       const timingGroup = view==='daily' ? dailyGroup : '|'+state.mode;
@@ -3493,14 +3544,15 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
 
   function normalRun(saved,lengths) {
     if (!saved || !Array.isArray(saved.deck) || !(lengths.includes(saved.deck.length) || (saved.unlimited===true && lengths.includes(fullLength) && saved.deck.length>=fullLength && saved.deck.length%fullLength===0)) ||
-        !saved.deck.every(({type,index})=>Boolean(bank[type]?.variants[index])) ||
+        !saved.deck.every(({type,index,authored},slot)=>authored ? dailyEditions[saved.day]?.cards[slot]?.type===type :
+          Boolean(bank[type]?.variants[index])) ||
         !Number.isInteger(saved.position) || saved.position<0 || saved.position>=Math.max(1,saved.deck.length)) return null;
     const card = {...newCard(),...saved.card};
     card.attempts = card.attempts.slice(-40);
     const item = saved.deck[saved.position];
     if (item?.type===5) {
       if (card.stake>=1 && card.stake<=3) card.stake = wagerValues[card.stake-1];
-      if (/^\d+$/.test(card.draft.category)) card.draft.category = bank[5].variants[item.index][Number(card.draft.category)]?.[0] ?? '';
+      if (!item.authored && /^\d+$/.test(card.draft.category)) card.draft.category = bank[5].variants[item.index][Number(card.draft.category)]?.[0] ?? '';
       const stake = Number(card.draft.stake);
       if (stake>=1 && stake<=3) card.draft.stake = String(wagerValues[stake-1]);
     }
@@ -3606,6 +3658,13 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     'daily-practice':()=>daily(state.day,true,state.version ?? 1,state.rematch),
     'share-score':()=>shareDaily(false),
     'copy-link':()=>shareDaily(true),
+    'daily-like':()=>{
+      if (el('daily-like').hidden || state.card.liked) return;
+      state.card.liked = true;
+      track('daily-like');
+      drawFeedback();
+      save();
+    },
     usage:downloadUsage,
     check,hint:requestHint,skip,next,retry,finish:finishUnlimited,clue:reveal,picture:pickPicture,
     square:button=>pickSquare(button.dataset.square),toggle:toggleMark
