@@ -9,7 +9,7 @@
 :root { color-scheme: light dark; background: light-dark(#fff,#181818); }
 body { margin: 0 auto; max-width: 1050px; padding: clamp(6px, 2vw, 16px); }
 </style>
-<meta name="mind-games-build" content="c083d772764805eca3eb561e608f847e02749ea99c0819ff5d6ee85024f0bdf5">
+<meta name="mind-games-build" content="c3aaf39be719a04981214455712b0b836183ad410342c06932e47f82f26b70cf">
 </head>
 <body>
 <style>
@@ -3475,6 +3475,7 @@ Aaron Copland|Copland;Appalachian Spring;is the ballet score that incorporates t
     for (const day of Object.keys(usage.days)) if (day<cutoff) delete usage.days[day];
   }
   function reportCount(event,puzzle,seconds) {
+    if (view==='daily' && state.practise) return;
     const send = (name,id) => sendCount(name+'|'+id);
     if (event==='puzzle-open') {
       const countFirstPlay = () => {
