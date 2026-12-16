@@ -64,7 +64,13 @@ async function draft(day, catalog) {
     }),
     signal: AbortSignal.timeout(180_000),
   });
-  if (!response.ok) throw Error('Daily authoring service returned HTTP ' + response.status + '.');
+  if (!response.ok) {
+    const details = await response.json().catch(() => null);
+    const code = details?.error?.code;
+    const reason = ['insufficient_quota', 'rate_limit_exceeded', 'model_not_found', 'invalid_api_key'].includes(code)
+      ? ' (' + code + ')' : '';
+    throw Error('Daily authoring service returned HTTP ' + response.status + reason + '.');
+  }
   const result = await response.json();
   assert.equal(result.status, 'completed', 'The authoring response was incomplete.');
   const json = result.output.flatMap(item => item.content ?? [])
