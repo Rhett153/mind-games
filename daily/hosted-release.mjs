@@ -24,7 +24,10 @@ const prompt = 'Author one original Mind Games Daily for the requested date. Ret
   'true/false statement. The hard quiz has the same format with more reasoning. Same Answer has three ' +
   'independent short clues pointing to one common word. Each Category & Wager has all eleven categories ' +
   'from the example, a new self-contained question per category, exactly four options including one ' +
-  'acceptable answer, common acceptable text variants separated by |, and a concise explanation. Make ' +
+  'acceptable answer, common acceptable text variants separated by |, and a concise explanation. ' +
+  'The game compares options after lowercasing, removing accents, and removing all characters except ' +
+  'letters a–z and digits. All four normalized options must be nonempty and pairwise distinct. ' +
+  'Use different words or clearly different whole numbers with consistent units. Make ' +
   'the second wager harder. Crosswords have one five-letter Across and two five-letter Down answers. ' +
   'Across letter 2 matches first Down letter 3; Across letter 4 matches second Down letter 3. Use only ' +
   'common unambiguous words, with down clues that match the exact inflections. Secret Code has three ' +
@@ -34,7 +37,7 @@ const prompt = 'Author one original Mind Games Daily for the requested date. Ret
   'Use the format examples for these two card types when requested. Keep trivia defensible using stable facts or explicitly ' +
   'stated rules and quantities. Avoid recent questions, repeating clue patterns, and HTML.';
 
-async function draft(day, catalog) {
+async function draft(day, catalog, validationFeedback) {
   if (fixtureFolder) return JSON.parse(readFileSync(join(fixtureFolder, day + '.json'), 'utf8'));
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw Error('Hosted authoring requires the repository secret OPENAI_API_KEY.');
@@ -58,7 +61,7 @@ async function draft(day, catalog) {
     body: JSON.stringify({
       model: process.env.MIND_GAMES_MODEL || 'gpt-6.1-terra',
       store: false,
-      input: [{role:'developer',content:prompt},{role:'user',content:JSON.stringify({date:day, types, example, formatExamples, recent:prompts})}],
+      input: [{role:'developer',content:prompt},{role:'user',content:JSON.stringify({date:day, types, example, formatExamples, recent:prompts, validationFeedback})}],
       text: {format:{type:'json_object'}},
       max_output_tokens: 10_000,
     }),
@@ -95,12 +98,22 @@ try {
     writeFileSync(join(folder, date + '.json'), JSON.stringify({date, ...data}));
   }
   for (const date of dates.filter(date => !existing[date])) {
-    const edition = await draft(date, catalog);
-    assert.equal(edition.date, date);
-    const candidate = JSON.stringify(edition.cards);
-    assert.ok(candidate.length < 36_000 && !/[<>]/.test(candidate), 'Unexpected text in generated cards.');
-    writeFileSync(join(folder, date + '.json'), JSON.stringify({date, cards: edition.cards}));
-    catalog[date] = loadEditions(folder)[date];
+    let validationFeedback;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const edition = await draft(date, catalog, validationFeedback);
+      try {
+        assert.equal(edition.date, date);
+        const candidate = JSON.stringify(edition.cards);
+        assert.ok(candidate.length < 36_000 && !/[<>]/.test(candidate), 'Unexpected text in generated cards.');
+        writeFileSync(join(folder, date + '.json'), JSON.stringify({date, cards: edition.cards}));
+        catalog[date] = loadEditions(folder)[date];
+        break;
+      } catch (error) {
+        if (fixtureFolder || attempt === 3 || error.code === 'ENOSPC' || error.code === 'EACCES') throw error;
+        validationFeedback = error.message.slice(0, 500);
+        console.log('Regenerating ' + date + ' after validation rejected draft ' + attempt + '.');
+      }
+    }
   }
   const validated = loadEditions(folder);
   for (const date of dates) assert.equal(validated[date]?.cards.length, 7, 'Missing release coverage for ' + date);
