@@ -1,0 +1,95 @@
+name: Mind Games Daily
+
+on:
+  schedule:
+    # Alberta remains on UTC−06:00. Run before midnight, with a second attempt.
+    - cron: '17 2 * * *'
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the validated release
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [index.html]
+
+concurrency:
+  group: mind-games-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && (vars.MIND_GAMES_HOSTED_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && !inputs.publish))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      build: ${{ steps.stage.outputs.build }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Author and validate the next three Daily editions
+        if: github.event_name != 'push'
+        env:
+          OPENAI_API_KEY: '${{ secrets.OPENAI_API_KEY }}'
+          MIND_GAMES_MODEL: '${{ vars.MIND_GAMES_MODEL }}'
+        run: node daily/hosted-release.mjs
+      - name: Commit only index.html
+        if: github.event_name == 'schedule' || inputs.publish
+        run: |
+          git add -- index.html
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish Mind Games Daily'
+          git push origin HEAD:refs/heads/main
+      - name: Stage only the public game
+        id: stage
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          marker=$(sed -n 's/.*<meta name="mind-games-build" content="\([a-f0-9]*\)">.*/\1/p' index.html)
+          [[ "$marker" =~ ^[a-f0-9]{64}$ ]]
+          echo "build=$marker" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
+        with:
+          path: _site
+  pages:
+    if: github.event_name != 'workflow_dispatch' || inputs.publish
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: '${{ steps.deploy.outputs.page_url }}'
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - name: Verify that the public demo serves the deployed build
+        env:
+          SITE_URL: '${{ steps.deploy.outputs.page_url }}'
+          BUILD: '${{ needs.release.outputs.build }}'
+        run: |
+          [[ "$BUILD" =~ ^[a-f0-9]{64}$ ]]
+          for attempt in {1..8}; do
+            if curl --fail --silent --show-error --max-time 20 "${SITE_URL%/}/?run=$GITHUB_RUN_ID&attempt=$attempt" > "$RUNNER_TEMP/mind-games.html" &&
+              grep -Fq "<meta name=\"mind-games-build\" content=\"$BUILD\">" "$RUNNER_TEMP/mind-games.html"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'The public Pages response never matched the staged build.' >&2
+          exit 1
