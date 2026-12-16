@@ -67,7 +67,13 @@ async function draft(day, catalog) {
   if (!response.ok) {
     const details = await response.json().catch(() => null);
     const code = details?.error?.code;
-    const reason = ['insufficient_quota', 'rate_limit_exceeded', 'model_not_found', 'invalid_api_key'].includes(code)
+    const knownCodes = [
+      'insufficient_quota', 'rate_limit_exceeded', 'slow_down', 'credit_balance_exhausted',
+      'organization_spend_limit_exceeded', 'project_spend_limit_exceeded',
+      'api_key_spend_limit_exceeded', 'organization_usage_limit_exceeded',
+      'model_not_found', 'invalid_api_key',
+    ];
+    const reason = knownCodes.includes(code)
       ? ' (' + code + ')' : '';
     throw Error('Daily authoring service returned HTTP ' + response.status + reason + '.');
   }
