@@ -56,7 +56,7 @@ async function draft(day, catalog) {
     method: 'POST',
     headers: {authorization: 'Bearer ' + key, 'content-type': 'application/json'},
     body: JSON.stringify({
-      model: process.env.MIND_GAMES_MODEL || 'gpt-5-mini',
+      model: process.env.MIND_GAMES_MODEL || 'gpt-6.1-terra',
       store: false,
       input: [{role:'developer',content:prompt},{role:'user',content:JSON.stringify({date:day, types, example, formatExamples, recent:prompts})}],
       text: {format:{type:'json_object'}},
