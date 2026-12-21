@@ -1,0 +1,43 @@
+name: Mind Games Maintenance
+
+on:
+  schedule:
+    # Alberta is UTC−06:00. Check daily at 12:30 p.m. and review Mondays at 12:45 p.m.
+    - cron: '30 18 * * *'
+    - cron: '45 18 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 18 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check the live game and scheduled deployment
+        env:
+          GH_TOKEN: '${{ github.token }}'
+        run: node daily/hosted-maintenance.mjs health
+  review:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '45 18 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Review recent puzzles for one concrete improvement
+        env:
+          OPENAI_API_KEY: '${{ secrets.OPENAI_API_KEY }}'
+          MIND_GAMES_MODEL: '${{ vars.MIND_GAMES_MODEL }}'
+        run: node daily/hosted-maintenance.mjs review
