@@ -39,5 +39,6 @@ jobs:
       - name: Review recent puzzles for one concrete improvement
         env:
           OPENAI_API_KEY: '${{ secrets.OPENAI_API_KEY }}'
+          MIND_GAMES_REVIEW_TOKEN: '${{ secrets.MIND_GAMES_REVIEW_TOKEN }}'
           MIND_GAMES_MODEL: '${{ vars.MIND_GAMES_MODEL }}'
         run: node daily/hosted-maintenance.mjs review
