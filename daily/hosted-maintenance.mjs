@@ -5,6 +5,7 @@ import {embeddedEditions} from './editions.mjs';
 
 const site = 'https://rhett153.github.io/mind-games/';
 const repository = 'https://api.github.com/repos/Rhett153/mind-games';
+const collector = 'https://script.google.com/macros/s/AKfycbzbPwkCWQyMg-FoXZ762tJBSXuIYEiNx-7hnWwALkuRzfrbcDVK-2cEp9KQlOy019cTJQ/exec';
 const day = 86_400_000;
 const albertaOffset = 6 * 3_600_000;
 const now = Date.now();
@@ -28,15 +29,42 @@ new Script(script);
 assert.match(script, /const todayDaily = \(now = new Date\(\)\) => new Date\(now\.getTime\(\)-6\*60\*60\*1000\)\.toISOString\(\)\.slice\(0,10\);/, 'The Alberta midnight rule changed.');
 assert.equal(catalog[today]?.cards.length, 7, 'Today’s Daily is missing or incomplete.');
 
+const reviewFormats = new Map([
+  [0,'Quick Quiz'], [4,'Same Answer'], [5,'Category & Wager'], [6,'Mini Crossword'],
+  [8,'Sudoku'], [12,'Secret Code'], [14,'Chess Tactic'],
+]);
+
+async function dashboardFocus(token) {
+  assert.match(token, /^[a-f0-9]{64}$/, 'The dashboard review token has an invalid format.');
+  let response = await fetch(collector, {
+    ...options, method:'POST', redirect:'manual',
+    headers:{'content-type':'text/plain'}, body:'review|' + token
+  });
+  if ([302, 303].includes(response.status)) {
+    const location = new URL(response.headers.get('location'));
+    assert.ok(location.protocol === 'https:' && location.hostname === 'script.googleusercontent.com', 'Unexpected dashboard response destination.');
+    response = await fetch(location, {...options, redirect:'error'});
+  }
+  assert.ok(response.ok, 'The dashboard rankings could not be retrieved.');
+  const data = await response.json().catch(() => null);
+  const names = new Set(reviewFormats.values());
+  const valid = rows => Array.isArray(rows) && rows.length<=3 && rows.every(name=>names.has(name));
+  assert.ok(data?.version === 1 && valid(data.skips) && valid(data.wrong), 'The dashboard rankings were unavailable or invalid.');
+  return new Set([...data.skips, ...data.wrong]);
+}
+
 if (process.argv[2] === 'review') {
   const key = process.env.OPENAI_API_KEY;
   assert.ok(key, 'The weekly review needs the repository OpenAI API secret.');
+  const token = process.env.MIND_GAMES_REVIEW_TOKEN;
+  const focus = token ? await dashboardFocus(token) : new Set();
+  if (!token) summarize('Dashboard rankings are pending setup. This review uses the public puzzle catalog.');
+  else summarize(focus.size ? 'Anonymous dashboard rankings guided the puzzle selection.' : 'The latest dashboard sample had too little activity to rank.');
   const recent = Object.entries(catalog).filter(([date]) => date <= today).sort().slice(-7);
   const sample = recent.map(([date, {cards}]) => [date, cards.flatMap(({type, data}, slot) => {
-    if (type === 4) return [{slot:slot+1, format:'Same Answer', clues:data[0], accepted:data[1]}];
-    if (type === 6) return [{slot:slot+1, format:'Crossword', across:data.across, down:data.down}];
-    if (type === 0) return [{slot:slot+1, format:'Quick Quiz', prompt:data[0], options:data[1], answer:data[2]}];
-    return [];
+    const format = reviewFormats.get(type);
+    if (!format || (focus.size ? !focus.has(format) : ![0,4,6].includes(type))) return [];
+    return [{slot:slot+1, format, puzzle:data}];
   })]);
   const response = await fetch('https://api.openai.com/v1/responses', {
     method:'POST',
